@@ -106,10 +106,43 @@ window.PlaqueScore = function (announce) {
     }
     if(b%4===3&&p>10)play(t,215-(p-10)*19,63,.13,.14,'sine',musicBus,true);
   }
+  // Separate boss composition: a low minor ostinato, dissonant stabs,
+  // progressively faster drums, and a rising alarm that cuts at impact.
+  let threat=0;
+  const bossBass=[38,38,41,38,44,43,38,37,34,34,37,34,41,40,37,36];
+  const bossLead=[62,0,65,0,68,67,65,0,61,0,64,0,67,68,0,73];
+  function bossArrange(t,i){
+    const p=i%16, b=Math.floor(i/16), high=threat>.60, urgent=threat>.87;
+    const bass=bossBass[(p+(b%2?8:0))%16];
+    if(p%2===0||high||p===7||p===15){
+      play(t,hz(bass),0,.087,.15+threat*.07,'square',musicBus,true);
+      if(p%4===0||urgent)play(t,hz(bass-12),hz(bass-12)*.84,.14,.24,'triangle',musicBus,true);
+    }
+    if([0,5,8,11].includes(p)||high&&p%2===0)play(t,125,32,.13,.34,'sine',musicBus,true);
+    if(p===4||p===12||urgent&&p%2===1)grit(t,.105,urgent?.12:.17,'bandpass',1160+threat*1500,musicBus,true);
+    if(high||p%2===0)grit(t,.042,.027+threat*.026,'highpass',5600,musicBus,true);
+    if(p===0||p===8||high&&p===12){
+      for(const offset of [0,3,6])play(t,hz(bass+24+offset),0,.18,.046+threat*.026,'sawtooth',musicBus,true);
+    }
+    const melodic=bossLead[p];
+    if(melodic&&(high||p<9)){
+      const m=melodic+(urgent?12:0);
+      play(t,hz(m),hz(m)*.987,.12,.08+threat*.035,'square',musicBus,true);
+    }
+    if(urgent&&p%4===0)play(t,hz(73+p/4),hz(82+p/4),.125,.063,'triangle',musicBus,true);
+  }
+  function climax(){
+    active=false;freeze();
+    if(!musicOn||!ac||ac.state!=='running')return;
+    const t=ac.currentTime+.01;
+    // Cut the rhythm on impact, then a descending chip chord and sub hit.
+    [50,53,56,62].forEach((n,j)=>play(t+j*.012,hz(n),hz(n-12),.58,.085,'square',musicBus));
+    play(t,91,30,.7,.21,'sine',musicBus);
+  }
   function pump(){
     if(!active||!musicOn||!ac||ac.state!=='running')return;
     if(next<ac.currentTime)next=ac.currentTime+.025;
-    while(next<ac.currentTime+.135){if(mode==='title')titleArrange(next,note++);else arrange(next,note++);next+=(mode==='title'?60/154:beat)/4;}
+    while(next<ac.currentTime+.135){if(mode==='title')titleArrange(next,note++);else if(mode==='boss')bossArrange(next,note++);else arrange(next,note++);next+=(mode==='title'?60/154:mode==='boss'?60/(112+threat*65):beat)/4;}
   }
   function freeze(){
     for(const v of scheduled){try{v.stop();}catch{}}
@@ -128,7 +161,11 @@ window.PlaqueScore = function (announce) {
     musicOn=m;fxOn=s;
     if(!m)freeze();else if(active)resume();
   }
-  const setPhase=n=>{phase=n;};
+  const setPhase=n=>{
+    phase=n;
+    if(n===3&&mode!=='boss'){freeze();mode='boss';note=0;threat=0;resume();}
+  };
+  const pressure=n=>{threat=Math.min(1,Math.max(0,n));};
   function fx(kind){
     if(!fxOn||!ac||ac.state!=='running')return;
     const t=ac.currentTime+.008;
@@ -144,15 +181,16 @@ window.PlaqueScore = function (announce) {
       case 'bossHit':grit(t,.16,.17,'bandpass',770,fxBus);play(t,92,41,.18,.18,'sine',fxBus);break;
       case 'warp':grit(t,.25,.17,'bandpass',2200,fxBus);play(t,144,1350,.28,.18,'sawtooth',fxBus);play(t+.16,440,103,.23,.12,'triangle',fxBus);break;
       case 'finisher':play(t,150,1120,.2,.17,'triangle',fxBus);play(t+.09,1680,185,.23,.22,'sawtooth',fxBus);break;
-      case 'explosion':grit(t,.27,.32,'lowpass',1200,fxBus);play(t,150,31,.48,.33,'sine',fxBus);grit(t+.08,.18,.11,'bandpass',2350,fxBus);break;
+      case 'explosion':grit(t,.265,.32,'lowpass',800,fxBus);play(t,135,27,.72,.37,'sine',fxBus);grit(t+.08,.245,.19,'bandpass',2350,fxBus);grit(t+.25,.26,.115,'lowpass',1370,fxBus);play(t+.29,82,30,.36,.15,'triangle',fxBus);break;
       case 'roll':play(t,210,560,.22,.10,'triangle',fxBus);break;
       case 'charge':play(t,252,620,.26,.14,'triangle',fxBus);play(t+.14,800,1300,.19,.08,'sine',fxBus);break;
       case 'cue':[523,659,784].forEach((n,i)=>play(t+i*.08,n,0,.24,.22,'sine',fxBus));break;
+      case 'front':play(t,659,880,.19,.105,'triangle',fxBus);break;
       case 'count':play(t,475,0,.115,.18,'triangle',fxBus);break;
       case 'launch':[293,440,659].forEach((n,i)=>play(t+i*.055,n,n*1.4,.27,.19,'triangle',fxBus));break;
       case 'win':[523,659,784,1047].forEach((n,i)=>play(t+i*.105,n,0,.39,.19,'triangle',fxBus));break;
       case 'cargo':play(t,784,1047,.17,.20,'sine',fxBus);play(t+.14,1319,0,.25,.16,'triangle',fxBus);break;
     }
   }
-  return {unlock,begin,title,resume,pause,configure,setPhase,fx};
+  return {unlock,begin,title,resume,pause,configure,setPhase,pressure,climax,fx};
 };

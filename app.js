@@ -39,6 +39,7 @@ let hangarTab='weapons';
 const cues = ['Your top left','Your top right','Your bottom right','Your bottom left'];
 const surfaces = ['Outside surfaces','Inside surfaces','Chewing surfaces'];
 const brushHints = ['Brush the outside to charge your shield.','Brush the inside to hold the shield.','Brush the chewing surfaces to power the counterattack.'];
+const FRONT_AT=5400;
 const KEY = 'plaque-toon-v1';
 const dateKey = (d = new Date()) => [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
 const yesterday = () => {const d=new Date();d.setDate(d.getDate()-1);return dateKey(d);};
@@ -83,8 +84,14 @@ const go = (view, focus) => {
  if(focus) $(focus).focus({preventScroll:true});
 };
 const mission=$('mission');
-const score=window.PlaqueScore?.(status=>{app.dataset.audio=status;});
-const playFx=(kind)=>score?.fx(kind);
+let pendingAutoOpening=save.music;
+const score=window.PlaqueScore?.(status=>{
+ app.dataset.audio=status;
+ if(status==='running'&&app.dataset.view==='home'&&pendingAutoOpening&&save.music){
+   pendingAutoOpening=false;openingStarted=true;setOpeningState(true);
+ }
+});
+const playFx=(kind)=>{if(kind==='explosion')score?.climax();score?.fx(kind);};
 const syncAudio=()=>{
  if($('music'))$('music').checked=save.music;
  if($('sound'))$('sound').checked=save.sound;
@@ -96,20 +103,30 @@ const syncAudio=()=>{
  score?.configure(save.music,save.sound);
 };
 const unlock=()=>{if(save.sound||save.music)score?.unlock();};
-const opening=()=>{
- const home=$('home');
- if(openingStarted&&$('title-play').getAttribute?.('aria-pressed')==='true'){
-   openingStarted=false;score?.pause();$('title-play').setAttribute('aria-pressed','false');$('title-play').textContent='♪ Play opening';return;
- }
- openingStarted=true;
- // This button is the explicit iPhone audio gesture, even if the last run was muted.
- save.music=true;syncAudio();persist();unlock();score?.title();
- $('title-play').setAttribute('aria-pressed','true');$('title-play').textContent='Pause opening';
- home.classList.remove?.('feature-reel');
- void home.offsetWidth;
- home.classList.add('feature-reel');
+const intro=$('title-play');
+const setOpeningState=playing=>{
+ intro.setAttribute('aria-pressed',String(playing));
+ intro.textContent=playing?'Pause opening':'♪ Tap for sound';
 };
-$('title-play').onclick=opening;
+function startOpening(){
+ pendingAutoOpening=false;
+ if(openingStarted){unlock();return;}
+ openingStarted=true;unlock();score?.title();setOpeningState(true);
+ const home=$('home');home.classList.remove?.('feature-reel');void home.offsetWidth;home.classList.add('feature-reel');
+}
+intro.onclick=()=>{
+ if(openingStarted){pendingAutoOpening=false;openingStarted=false;score?.pause();setOpeningState(false);return;}
+ if(!save.music){save.music=true;syncAudio();persist();}
+ startOpening();
+};
+let pendingOpeningGesture=true;
+const firstTap=e=>{
+ if(!pendingOpeningGesture||app.dataset.view!=='home'||e.target?.closest?.('#title-play,#settings-open,#sound-toggle'))return;
+ pendingOpeningGesture=false;
+ if(save.music)startOpening();
+};
+document.addEventListener('click',firstTap,true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')firstTap(e);},true);
 const flight=window.PlaqueFlight?.($('flight-canvas'),mission,app,playFx);
 const setMouth=(zone)=>{
  $('mouth')?.querySelectorAll?.('[data-mouth]').forEach((el,index)=>{el.classList.toggle('lit',index===zone);el.classList.toggle('finished',index<zone);});
@@ -118,9 +135,9 @@ let run=null, tickId=null;
 const resetClock=()=>{clearInterval(tickId);tickId=null;};
 function launch() {
  if(save.cargo){score?.pause();debrief(false);return;}
- unlock();score?.pause();
- run={mode:'count',until:performance.now()+5000,remain:0,paused:false,q:-1,surface:-1,digit:-1};
- delete mission.dataset.quarter;delete mission.dataset.final;
+ unlock();if(!openingStarted)score?.pause();
+ run={mode:'count',until:performance.now()+5000,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false};
+ delete mission.dataset.quarter;delete mission.dataset.final;delete mission.dataset.front;delete mission.dataset.finale;
  mission.dataset.held='true';$('count').hidden=false;
  $('pause').disabled=false;$('abort').disabled=false;
  $('pause').textContent='Pause';$('pause').setAttribute('aria-pressed','false');
@@ -133,7 +150,7 @@ function launch() {
  resetClock();tickId=setInterval(tick,90);tick();
 }
 function tick() {
- if(!run||run.paused)return;
+ if(!run||run.paused||run.mode==='finale')return;
  const now=performance.now();
  let left=run.until-now;
  if(run.mode==='count'){
@@ -142,13 +159,14 @@ function tick() {
    $('count').hidden=true;mission.dataset.held='false';score?.begin();playFx('launch');
  }
  if(left<=0){
-   resetClock();$('timer').textContent='0:00';$('cue').textContent='Brushing complete!';$('cue-detail').textContent='Watch the final shot.';$('call-sign').textContent='ALL FOUR QUARTERS COMPLETE';setMouth(4);
+   resetClock();run.mode='finale';mission.dataset.held='false';delete mission.dataset.front;
+   $('timer').textContent='0:00';$('cue').textContent='Brushing complete!';$('cue-detail').textContent='Watch the final shot.';$('call-sign').textContent='ALL FOUR QUARTERS COMPLETE';setMouth(4);
    for(const item of $('quarters').children)item.className='done';
-   $('pause').disabled=true;$('abort').disabled=true;
+   $('pause').disabled=true;$('abort').disabled=true;score?.pressure(1);
    if(flight){
      let concluded=false;
      const done=()=>{if(concluded)return;concluded=true;clearTimeout(backstop);complete();};
-     const backstop=setTimeout(done,1350);
+     const backstop=setTimeout(done,2850);
      flight.finish(done);
    }else complete();
    return;
@@ -161,28 +179,34 @@ function tick() {
  const q=Math.min(3,Math.floor((120000-left)/30000));
  const surface=Math.min(2,Math.floor(((120000-left)%30000)/10000));
  if(q!==run.q){
-   run.q=q;run.surface=-1;mission.dataset.quarter=String(q);score?.setPhase(q);setMouth(q);
+   run.q=q;run.surface=-1;run.front=false;mission.dataset.quarter=String(q);score?.setPhase(q);setMouth(q);
    $('cue').textContent='Brush '+cues[q].charAt(0).toLowerCase()+cues[q].slice(1);
    [...$('quarters').children].forEach((el,i)=> {el.className=i<q?'done':i===q?'active':'';});
    $('quarters').setAttribute('aria-label','Brushing quarter '+(q+1)+' of 4');
    if(q>0)playFx('cue');
  }
- if(surface!==run.surface){
-   run.surface=surface;
-   $('call-sign').textContent='QUARTER '+(q+1)+' OF 4 · '+surfaces[surface].toUpperCase();
-   $('cue-detail').textContent=brushHints[surface];
-   mission.dataset.surface=String(surface);
+ const sectionMs=(120000-left)%30000;
+ const front=surface<2&&sectionMs%10000>=FRONT_AT;
+ if(q===3)score?.pressure(sectionMs/30000);
+ if(surface!==run.surface||front!==run.front){
+   run.surface=surface;run.front=front;
+   const level=q<2?'upper':'lower';
+   $('call-sign').textContent='QUARTER '+(q+1)+' OF 4 · '+(front?'FRONT TEETH':surfaces[surface].toUpperCase());
+   $('cue-detail').textContent=front?'Brush '+(surface===0?'the front of':'behind')+' your '+level+' front teeth on this side.':brushHints[surface];
+   mission.dataset.surface=String(surface);mission.dataset.front=String(front);
+   if(front)playFx('front');
  }
+
 
 }
 function pause(force) {
- if(!run || (force && run.paused))return;
+ if(!run || run.mode==='finale' || (force && run.paused))return;
  if(!run.paused) {run.remain=Math.max(0,run.until-performance.now());run.paused=true;}
  else {unlock();run.until=performance.now()+run.remain;run.paused=false;}
  $('pause').textContent=run.paused?'Resume':'Pause';
  $('pause').setAttribute('aria-pressed',String(run.paused));
  mission.dataset.held=String(run.paused||run.mode==='count');
- if(run.paused)score?.pause();else if(run.mode==='brush')score?.resume();
+ if(run.paused)score?.pause();else if(run.mode==='brush'||run.mode==='count'&&openingStarted)score?.resume();
  if(!run.paused)tick();
 }
 function complete() {
@@ -353,6 +377,11 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pagehide',()=>{if(run)pause(true);});
 deck();
+if(save.music){
+ score?.title();
+ // Browsers that permit autoplay start here. On iPhone the first gesture
+ // retries the unlock without overriding the stored mute preference.
+}
 const celArt=window.PLAQUE_ART || {};
 for(const [id,prop] of Object.entries({launch:'--cel-launch',asteroid:'--cel-asteroid',hyper:'--cel-hyper',cargo:'--cel-cargo',robot:'--cel-robot',mothership:'--cel-mothership',hangar:'--cel-hangar',hero:'--cel-hero',hangarShip:'--cel-hangar-ship',expressions:'--cel-expressions',scout:'--cel-scout',bossSprite:'--cel-boss-sprite'})){
  if(!celArt[id]) continue;

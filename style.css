@@ -353,3 +353,14 @@ button.cargo-chest:disabled{cursor:default}
 @keyframes fitting-float{from{transform:translate(-53%,3%)}to{transform:translate(-47%,-7%)}}
 @media(prefers-reduced-motion:reduce){#kit-preview :is(.preview-fighter,.preview-glow,.preview-badge,.preview-exhaust){animation:none!important}}
 .reduced #kit-preview :is(.preview-fighter,.preview-glow,.preview-badge,.preview-exhaust){animation:none!important}
+
+/* Finisher is its own shot, after the timer and before the debrief. */
+.blast-bloom{display:none;position:absolute;z-index:5;pointer-events:none;left:var(--blast-x,50%);top:var(--blast-y,36%);width:clamp(105px,53vw,245px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff7c5 0%,#ffb25b 21%,#fa6d38af 43%,#5a285899 61%,transparent 73%);transform:translate(-50%,-50%);mix-blend-mode:screen}
+.mission[data-finale=detonated] .blast-bloom{display:block;animation:core-burst 1.42s cubic-bezier(.14,.65,.3,1) both}
+.mission[data-finale=charging] .player .trail{filter:brightness(1.6)}
+.mission[data-front=true] #cue-detail{color:#fff1a5;font-weight:900}
+.mission[data-front=true] #sector-tag{color:#fff1ab}
+.mission[data-front=true] .mouth .lit{filter:brightness(1.35) drop-shadow(0 0 4px #ffe9a1)}
+@keyframes core-burst{0%{transform:translate(-50%,-50%) scale(.12);opacity:.83}24%{transform:translate(-50%,-50%) scale(1.1);opacity:.86}100%{transform:translate(-50%,-50%) scale(2.3);opacity:0}}
+@media(prefers-reduced-motion:reduce){.mission[data-finale=detonated] .blast-bloom{animation:none;opacity:.6}}
+.reduced .mission[data-finale=detonated] .blast-bloom{animation:none;opacity:.6}
