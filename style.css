@@ -221,3 +221,57 @@ button.cargo-chest:disabled{cursor:default}
 @keyframes poster-push{from{transform:scale(1.012)}to{transform:translate(-.3%,.55%) scale(1.045)}}
 /* The same airframe is shown on the title, in the hangar and over the asteroid field. */
 .art-hero .cel-craft{background-image:var(--cel-hero,none);background-size:72% auto}
+
+/* Opening reel and timed wing shields. No sensor or interaction in the mission. */
+.home .actions .side-actions{display:grid;grid-template-columns:1.27fr 1fr;gap:8px;width:100%}
+.home .actions .side-actions .secondary{width:100%;min-width:0;min-height:42px;padding:5px 4px;font-size:clamp(.76rem,3.4vw,1rem)}
+.home .actions .side-actions #title-play{background:#34213ffc;border-color:#ffad98}
+.home .actions .side-actions #title-play[aria-pressed=true]{border-color:#a9f8d2}
+.opening-reel{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.opening-reel i{display:block;position:absolute;pointer-events:none;opacity:0}
+.reel-fighter{left:14%;top:39%;width:74%;aspect-ratio:1.65;background:var(--cel-hero,none) center / contain no-repeat;filter:drop-shadow(0 0 10px #8bfff8)}
+.reel-robot{right:4%;top:57%;width:30%;aspect-ratio:.84;background:var(--cel-robot,none) 0% center / 200% auto no-repeat;filter:drop-shadow(0 3px 9px #110c27)}
+.reel-sweep{inset:-25%;background:conic-gradient(from 60deg,transparent 0 17%,#88ffea48 23%,transparent 32% 56%,#ffc38343 60%,transparent 67% 100%);mix-blend-mode:screen;transform-origin:50% 52%}
+.reel-glint{inset:12% -18%;background:linear-gradient(115deg,transparent 0 46%,#fff0bb45 49%,transparent 53% 100%);mix-blend-mode:screen}
+.feature-reel .reel-sweep{animation:reel-sweep 3.4s .07s ease-out both}
+.feature-reel .reel-fighter{animation:reel-flyby 1.63s .24s cubic-bezier(.09,.63,.63,1) both}
+.feature-reel .reel-robot{animation:reel-robot 2.7s 1.14s ease-out both,reel-blink .55s 1.25s steps(1,jump-end) 4}
+.feature-reel .reel-glint{animation:reel-glint 2.8s .43s ease-out both}
+.feature-reel .mast h1{animation:movie-wordmark .75s .32s cubic-bezier(.11,.81,.28,1.12) both}
+.feature-reel .cover::before{animation:poster-opening 3.3s ease-out both,poster-push 12s 3.3s ease-in-out infinite alternate}
+@keyframes reel-sweep{0%{opacity:0;rotate:-37deg}25%,53%{opacity:.69}100%{opacity:0;rotate:37deg}}
+@keyframes reel-flyby{0%{opacity:0;transform:translate(-18%,91%) scale(1.5) rotate(-18deg)}18%{opacity:1}82%{opacity:.87}100%{opacity:0;transform:translate(31%,-56%) scale(.065) rotate(8deg)}}
+@keyframes reel-robot{0%{opacity:0;transform:translateX(62%) scale(1.15)}15%,77%{opacity:1;transform:translateX(0) scale(1.12)}100%{opacity:0;transform:translateY(16px) scale(.93)}}
+@keyframes reel-blink{0%,59%{background-position:0% center}60%,100%{background-position:100% center}}
+@keyframes reel-glint{0%{opacity:0;translate:-38% 0}26%{opacity:1}100%{opacity:0;translate:48% 0}}
+@keyframes poster-opening{0%{opacity:.36;transform:scale(1.14)}49%{opacity:.85}100%{opacity:1;transform:scale(1.012)}}
+.sector-shield{position:absolute;z-index:1;pointer-events:none;transform:translate(-50%,-50%);width:34%;aspect-ratio:1.40;opacity:0;display:grid;place-items:center;font:850 clamp(.49rem,2.4vw,.67rem) ui-monospace,monospace;letter-spacing:.12em;color:#ffead2;transition:left .32s,top .32s,opacity .2s}
+.sector-shield[data-live=true]{opacity:.83}
+.sector-shield i{position:absolute;inset:0;border:1px solid #fbbca4bb;border-radius:27% 27% 37% 37%;background:radial-gradient(ellipse at center,#e2828125,transparent 72%);box-shadow:0 0 14px #ed897588,inset 0 0 12px #f899773d}
+.sector-shield::before,.sector-shield::after{content:"";position:absolute;width:19%;height:19%;border-top:3px solid #ffd3a8;border-left:3px solid #ffd3a8;top:-3px;left:-3px;z-index:1}
+.sector-shield::after{top:auto;bottom:-3px;left:auto;right:-3px;transform:rotate(180deg)}
+.sector-shield b{position:absolute;left:0;right:0;bottom:-1.15em;text-align:center;text-shadow:0 2px #160f25}
+.sector-shield[data-surface="1"] i{border-color:#a0f2e2;background-color:#87f0d51c;box-shadow:0 0 17px #91ead7aa}
+.sector-shield[data-surface="2"] i{border-color:#ffe49b;background-color:#f8db942f;box-shadow:0 0 15px #ffe0a4ad;animation:shield-charge .86s ease-in-out infinite alternate}
+.brush-copy .charge{height:4px;width:96%;border-radius:10px;background:#533c61;box-shadow:0 0 0 1px #99789bbb;margin-top:6px;overflow:hidden}
+.brush-copy .charge i{display:block;width:0;height:100%;background:linear-gradient(90deg,#dba8ff,#ffb387,#fff0b9);transition:width .15s linear}
+@keyframes shield-charge{to{box-shadow:0 0 25px #ffe0a4ad;transform:scale(1.055)}}
+/* Frame the fly-by as a separate shot before dissolving back to the movie poster. */
+.feature-reel .opening-reel .reel-sweep{
+ inset:0;
+ background:
+  radial-gradient(circle at 25% 22%,#ffebca 0 1px,transparent 2px),
+  radial-gradient(circle at 62% 38%,#d6faff 0 1px,transparent 2px),
+  radial-gradient(circle at 81% 19%,#dcf4ff 0 1px,transparent 3px),
+  radial-gradient(circle at 35% 68%,#ffd5b5 0 1px,transparent 3px),
+  radial-gradient(ellipse at 65% 38%,#493657,#10182f 63%,#0b1127);
+ mix-blend-mode:normal;
+ animation:reel-scene-cut 1.99s .11s ease-out both;
+}
+.feature-reel .reel-robot{
+ border:2px solid #ffd0a1;
+ border-radius:12px;
+ background-color:#19162eca;
+ box-shadow:0 3px #0b0d23;
+}
+@keyframes reel-scene-cut{0%{opacity:0}12%,72%{opacity:1}100%{opacity:0}}

@@ -14,7 +14,12 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   const caption=scene.querySelector('#alien-caption');
   const stageCard=scene.querySelector('.scene-event');
   const stageCopy=scene.querySelector('#scene-caption');
-  const events=['SCOUTS INBOUND','ATTACK FORMATION','HYPERSPACE RUN','MOTHERSHIP IN RANGE'];
+  const events=['TOP LEFT UNDER ATTACK','TOP RIGHT UNDER ATTACK','HYPERSPACE · BOTTOM RIGHT','MOTHERSHIP · BOTTOM LEFT'];
+  const zones=[{label:'TOP LEFT',left:true,top:true},{label:'TOP RIGHT',left:false,top:true},{label:'BOTTOM RIGHT',left:false,top:false},{label:'BOTTOM LEFT',left:true,top:false}];
+  const defence=scene.querySelector('#sector-shield'),defenceTag=scene.querySelector('#sector-tag');
+  let lastSurface=-1;
+  const zonePoint=(q)=>({x:w*(zones[q].left?.24:.76),y:h*(zones[q].top?.30:.65)});
+  const moment=()=>Math.min(2,Math.floor(Math.max(0,progress%30000)/10000));
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   let frame=0, active=false, last=0, clock=0, progress=0, nextVolley=.55, dpr=1, w=0, h=0;
   let lasers=[], sparks=[], aliens=[], nextWave=.12, nextImpact=-5, nextEnemySound=-5, nextBossShot=0, lastCut=-8, cutUntil=0, shownQ=-1, bannerUntil=0, dodges=0;
@@ -118,8 +123,8 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   function spawn(lane,index,q){
     const el=scout.cloneNode(false);el.removeAttribute('id');el.className='scout-live';
     scout.parentElement.append(el);
-    const z={el,lane,spawn:clock+index*.20,t:0,x:vanishing.x,y:vanishing.y,angle:0,width:8,
-      travel:rand(3,4.1)-(q===2?.38:0),shotAt:rand(.7,1.02)+index*.11,shot2At:rand(1.65,2.2),hp:q===0?2:3,destroyed:false,hitUntil:0};
+    const z={el,lane,section:q,surface:moment(),spawn:clock+index*.20,t:0,x:vanishing.x,y:vanishing.y,angle:0,width:8,
+      travel:rand(3,4.1)-(q===2?.38:0),shotAt:rand(1.17,1.53)+index*.09,shot2At:rand(1.94,2.45),hp:q===0?2:3,destroyed:false,hitUntil:0};
     aliens.push(z);
   }
   function updateAliens(dt,q){
@@ -142,18 +147,22 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       // A near-frontal approach: fore-to-aft depth grows, not a translation from
       // above the screen. The formation fans slightly while the nose stays frontal.
       const depth=.24*t+.76*t*t;
-      const fan=(z.lane-.50)*w*1.11;
-      const intercept=(livePilot.x-vanishing.x)*.09;
-      z.x=vanishing.x+fan*Math.min(1,Math.pow(t,1.10)*1.19)+intercept*depth;
-      z.y=vanishing.y+(h*.81-vanishing.y)*depth;
+      const laneCentre=zonePoint(z.section);
+      const side=zones[z.section].left?-1:1;
+      const shift=z.surface===0?side*.025:z.surface===1?-side*.030:0;
+      const targetX=laneCentre.x+((z.lane-.5)*.60+shift)*w;
+      const targetY=laneCentre.y+(z.surface===2?.088:z.surface===1?.038:-.036)*h+(z.lane-.5)*h*.13;
+      const fan=targetX-vanishing.x;
+      z.x=vanishing.x+fan*Math.min(1,Math.pow(t,1.03)*1.30);
+      z.y=vanishing.y+(targetY-vanishing.y)*Math.min(1,depth*1.21);
       z.angle=0;
-      z.width=Math.min(w*.42,192)*(.046+.94*Math.pow(t,1.55));
+      z.width=Math.min(w*.29,132)*(.057+.94*Math.pow(t,1.52));
       z.el.style.opacity=String(Math.min(1,.27+t*7,Math.max(.08,(1-t)*8)));
       z.el.dataset.hit=String(clock<z.hitUntil);
       z.el.dataset.firing=String(age>=z.shotAt-.22&&(age<z.shotAt+.16)||age>=z.shot2At-.22&&age<z.shot2At+.16);
       place(z.el,z.x,z.y,z.width,z.angle);
       if(z.y>h*.1){
-        if(age>=z.shotAt&& !z.firstShot){z.firstShot=true;enemyShot(z.x,z.y+z.width*.13,livePilot.x,livePilot.y,415+q*68);reaction(0,'INCOMING FIRE');}
+        if(age>=z.shotAt&& !z.firstShot){z.firstShot=true;enemyShot(z.x,z.y+z.width*.13,livePilot.x,livePilot.y,415+q*68);reaction(0,zones[q].label+' UNDER FIRE');}
         if(age>=z.shot2At&& !z.secondShot && age<z.travel-.38){z.secondShot=true;enemyShot(z.x,z.y+z.width*.13,livePilot.x,livePilot.y,430+q*68);}
       }
       return true;
@@ -191,11 +200,11 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     const target=aliens.find(z=>!z.destroyed&&z.t>.47&&z.y>0&&Math.hypot(b.x-z.x,(b.y-z.y)*1.12)<Math.max(12,z.width*.30));
     if(target){
       target.hp--;target.hitUntil=clock+.12;
-      if(target.hp<=0){target.destroyed=true;flash(target.x,target.y,'burst');reaction(1,'SCOUT DOWN');if(clock-nextImpact>.32){fx('hit');nextImpact=clock;}}
+      if(target.hp<=0){target.destroyed=true;flash(target.x,target.y,'burst');reaction(1,moment()===2?'COUNTERATTACK HIT':'SCOUT DOWN');if(clock-nextImpact>.32){fx('hit');nextImpact=clock;}}
       else flash(b.x,b.y,'hit');
       return true;
     }
-    if(isBoss&&Math.hypot(b.x-bx,(b.y-by)*1.2)<Math.min(w*.16,70)){
+    if(isBoss&&Math.hypot(b.x-bx,(b.y-by)*1.2)<Math.min(w*.245,99)){
       flash(b.x,b.y,'hit');
       bossHP=Math.max(13,bossHP-4.7);
       boss.dataset.hit='true';lastBossImpact=clock;
@@ -252,8 +261,9 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       if(pilotTarget||useBoss){turn++;targetAt=clock+.62;}else targetAt=clock+.067;
     }
     if(pilotX===null||calm)pilotX=middleX;
-    const goal=finale?bx:kind==='boss'?bx:pilotTarget?pilotTarget.x:vanishing.x;
-    const aimX=clamp(goal,w*.18,w*.82);
+    const targetCoreX=clamp(bx-bossWidth*.19,w*.20,w*.47);
+    const goal=finale?bx:kind==='boss'?targetCoreX:pilotTarget?pilotTarget.x:zonePoint(q).x;
+    const aimX=clamp(goal,w*.21,w*.79);
     if(!held&&!calm)pilotX+=clamp((aimX-pilotX)*8,-w*.88,w*.88)*dt;
     const x=pilotX,y=h*(q===3?.81:.76),angle=0;
     const shipSize=Math.min(w*(q===3?.55:.65),q===3?275:322);
@@ -261,10 +271,27 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     boss.style.opacity=finale&&finale.burst?'0':String(Math.min(1,.22+enter*4));
     if(clock-lastBossImpact>.12)boss.dataset.hit='false';
     if(hpBar)hpBar.style.width=bossHP+'%';
+    if(defence){
+      const point=zonePoint(q);
+      defence.style.left=point.x+'px';defence.style.top=point.y+'px';
+      defence.dataset.live=String(progress>0&&!finale);
+      defence.dataset.surface=String(moment());
+      defence.style.setProperty('--charge-level',String((progress%30000)/30000));
+    }
     if(q!==shownQ&&progress>0){
-      shownQ=q;bannerUntil=clock+1.34;
+      shownQ=q;lastSurface=-1;bannerUntil=clock+1.28;
       if(stageCopy)stageCopy.textContent=events[q];
-      if(q>0){nextWave=Math.min(nextWave,clock+.20);if(q===2)fx('warp');if(q===3)nextBossShot=clock+1.35;}
+      if(defenceTag)defenceTag.textContent=zones[q].label;
+      if(q>0){
+        for(const z of aliens){z.destroyed=true;z.el.remove();}aliens=[];
+        pilotTarget=null;targetAt=clock+.20;nextWave=clock+.13;
+        if(q===2)fx('warp');
+        if(q===3)nextBossShot=clock+1.35;
+      }
+    }
+    if(progress>0 && moment()!==lastSurface && !finale){
+      lastSurface=moment();
+      if(lastSurface===2){fx('charge');reaction(1,'COUNTERATTACK READY',true);}
     }
     if(stageCard)stageCard.dataset.visible=String(!calm&&clock<bannerUntil);
     if(cut&&clock>=cutUntil)cut.dataset.visible='false';
@@ -281,13 +308,13 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       if(step>0 && !finale){
         updateAliens(step,q);
         if(q===3&&clock>=nextBossShot){
-          for(const off of [-.16,0,.16])enemyShot(bx+off*bossWidth,by+17,x+off*shipSize*.8,y,392);
+          for(const off of [-.16,0,.16])enemyShot(bx+off*bossWidth,by+17,zonePoint(q).x+off*shipSize*.8,y,392);
           nextBossShot=clock+rand(1.25,1.72);reaction(2,'MOTHERSHIP VOLLEY');
         }
         if(clock>=nextVolley){
           const hasTarget=kind==='boss'?emergence>.65:pilotTarget && !pilotTarget.destroyed && pilotTarget.y<y-h*.065;
           if(hasTarget&&Math.abs(aimX-x)<w*.067){
-            const tx=kind==='boss'?bx:pilotTarget.x;
+            const tx=kind==='boss'?targetCoreX:pilotTarget.x;
             const ty=kind==='boss'?by:pilotTarget.y+12;
             fire(x,y,0,shipSize,tx,ty);nextVolley=clock+[.44,.38,.31,.42][q];
           }
@@ -318,7 +345,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   function start(){
     if(active)stop();
     active=true;last=0;clock=0;progress=0;nextVolley=.29;nextWave=.10;nextImpact=-5;nextEnemySound=-5;nextBossShot=0;
-    lastCut=-8;cutUntil=0;shownQ=-1;bannerUntil=0;dodges=0;shieldTo=0;
+    lastCut=-8;cutUntil=0;shownQ=-1;lastSurface=-1;bannerUntil=0;dodges=0;shieldTo=0;
     lasers=[];sparks=[];pilotX=null;pilotTarget=null;targetAt=0;kind='scout';turn=0;bossHP=100;lastBossImpact=-4;finale=null;
     scout.style.visibility='hidden';ship.dataset.shield='false';
     if(cut)cut.dataset.visible='false';if(stageCard)stageCard.dataset.visible='false';

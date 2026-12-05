@@ -9,7 +9,7 @@ const pilots = [
 ];
 const cues = ['Your top left','Your top right','Your bottom right','Your bottom left'];
 const surfaces = ['Outside surfaces','Inside surfaces','Chewing surfaces'];
-const brushHints = ['Start along the outside of this quarter.','Now get the inside of the same teeth.','Finish this quarter on the chewing surfaces.'];
+const brushHints = ['Brush the outside to charge your shield.','Brush the inside to hold the shield.','Brush the chewing surfaces to power the counterattack.'];
 const KEY = 'plaque-toon-v1';
 const dateKey = (d = new Date()) => [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
 const yesterday = () => {const d=new Date();d.setDate(d.getDate()-1);return dateKey(d);};
@@ -31,9 +31,11 @@ const deck = () => {
  app.style.setProperty('--paint',defined.paint);
  app.dataset.craft=defined.id;
 };
+let openingStarted=false;
 const go = (view, focus) => {
  for (const section of document.querySelectorAll('.screen')) section.hidden=section.id!==view;
  app.dataset.view=view;
+ if(view==='home'&&openingStarted&&save.music)score?.title();
  if(focus) $(focus).focus({preventScroll:true});
 };
 const mission=$('mission');
@@ -50,6 +52,20 @@ const syncAudio=()=>{
  score?.configure(save.music,save.sound);
 };
 const unlock=()=>{if(save.sound||save.music)score?.unlock();};
+const opening=()=>{
+ const home=$('home');
+ if(openingStarted&&$('title-play').getAttribute?.('aria-pressed')==='true'){
+   openingStarted=false;score?.pause();$('title-play').setAttribute('aria-pressed','false');$('title-play').textContent='♪ Play opening';return;
+ }
+ openingStarted=true;
+ // This button is the explicit iPhone audio gesture, even if the last run was muted.
+ save.music=true;syncAudio();persist();unlock();score?.title();
+ $('title-play').setAttribute('aria-pressed','true');$('title-play').textContent='Pause opening';
+ home.classList.remove?.('feature-reel');
+ void home.offsetWidth;
+ home.classList.add('feature-reel');
+};
+$('title-play').onclick=opening;
 const flight=window.PlaqueFlight?.($('flight-canvas'),mission,app,playFx);
 const setMouth=(zone)=>{
  $('mouth')?.querySelectorAll?.('[data-mouth]').forEach((el,index)=>{el.classList.toggle('lit',index===zone);el.classList.toggle('finished',index<zone);});
@@ -57,14 +73,15 @@ const setMouth=(zone)=>{
 let run=null, tickId=null;
 const resetClock=()=>{clearInterval(tickId);tickId=null;};
 function launch() {
- if(save.cargo){debrief(false);return;}
- unlock();
+ if(save.cargo){score?.pause();debrief(false);return;}
+ unlock();score?.pause();
  run={mode:'count',until:performance.now()+5000,remain:0,paused:false,q:-1,surface:-1,digit:-1};
  delete mission.dataset.quarter;delete mission.dataset.final;
  mission.dataset.held='true';$('count').hidden=false;
  $('pause').disabled=false;$('abort').disabled=false;
  $('pause').textContent='Pause';$('pause').setAttribute('aria-pressed','false');
  $('timer').textContent='2:00';
+ $('brush-charge').firstElementChild?.style.setProperty('width','0%');
  $('call-sign').textContent='GROUND CONTROL';$('cue').textContent='Get your brush ready';setMouth(-1);$('cue-detail').textContent='Launch in five seconds.';
  for(const el of $('quarters').children) el.className='';
  go('mission');
@@ -95,12 +112,13 @@ function tick() {
  const seconds=Math.ceil(left/1000);
  $('timer').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
  mission.dataset.final=String(seconds<=10);
+ $('brush-charge').firstElementChild?.style.setProperty('width',String((120000-left)%30000/300)+'%');
  flight?.setProgress(Math.max(0,120000-left));
  const q=Math.min(3,Math.floor((120000-left)/30000));
  const surface=Math.min(2,Math.floor(((120000-left)%30000)/10000));
  if(q!==run.q){
    run.q=q;run.surface=-1;mission.dataset.quarter=String(q);score?.setPhase(q);setMouth(q);
-   $('cue').textContent=cues[q];
+   $('cue').textContent='Brush '+cues[q].charAt(0).toLowerCase()+cues[q].slice(1);
    [...$('quarters').children].forEach((el,i)=> {el.className=i<q?'done':i===q?'active':'';});
    $('quarters').setAttribute('aria-label','Brushing quarter '+(q+1)+' of 4');
    if(q>0)playFx('cue');
@@ -109,6 +127,7 @@ function tick() {
    run.surface=surface;
    $('call-sign').textContent='QUARTER '+(q+1)+' OF 4 · '+surfaces[surface].toUpperCase();
    $('cue-detail').textContent=brushHints[surface];
+   mission.dataset.surface=String(surface);
  }
 
 }
@@ -182,9 +201,9 @@ $('confirm').addEventListener('close',()=>{if($('confirm').returnValue==='end'){
 $('claim').onclick=claim;
 $('chest-art').onclick=claim;
 $('debrief-home').onclick=()=>go('home','launch');
-$('hangar-open').onclick=()=>hangar();
+$('hangar-open').onclick=()=>{score?.pause();hangar();};
 for(const el of document.querySelectorAll('[data-home]'))el.onclick=()=>{deck();go('home','launch');};
-$('settings-open').onclick=()=>go('settings','music');
+$('settings-open').onclick=()=>{score?.pause();go('settings','music');};
 syncAudio();
 $('music').onchange=e=>{save.music=e.currentTarget.checked;syncAudio();persist();unlock();};
 $('sound').onchange=e=>{save.sound=e.currentTarget.checked;syncAudio();persist();unlock();if(save.sound)playFx('cue');};
@@ -194,11 +213,14 @@ $('sound-toggle').onclick=()=>{
 $('motion').checked=save.motion;
 $('motion').onchange=e=>{save.motion=e.currentTarget.checked;persist();app.classList.toggle('reduced',save.motion);};
 app.classList.toggle('reduced',save.motion);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)pause(true);});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){if(run)pause(true);else score?.pause();}
+ else if(!run&&openingStarted&&save.music&&app.dataset.view==='home')score?.title();
+});
 window.addEventListener('pagehide',()=>{if(run)pause(true);});
 deck();
 const celArt=window.PLAQUE_ART || {};
-for(const [id,prop] of Object.entries({launch:'--cel-launch',asteroid:'--cel-asteroid',hyper:'--cel-hyper',cargo:'--cel-cargo',mothership:'--cel-mothership',hangar:'--cel-hangar',hero:'--cel-hero',hangarShip:'--cel-hangar-ship',expressions:'--cel-expressions',scout:'--cel-scout',bossSprite:'--cel-boss-sprite'})){
+for(const [id,prop] of Object.entries({launch:'--cel-launch',asteroid:'--cel-asteroid',hyper:'--cel-hyper',cargo:'--cel-cargo',robot:'--cel-robot',mothership:'--cel-mothership',hangar:'--cel-hangar',hero:'--cel-hero',hangarShip:'--cel-hangar-ship',expressions:'--cel-expressions',scout:'--cel-scout',bossSprite:'--cel-boss-sprite'})){
  if(!celArt[id]) continue;
  const img = new Image();
  img.onload = () => {app.style.setProperty(prop, 'url("' + celArt[id] + '")');app.classList.add('art-'+id);};
