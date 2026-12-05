@@ -39,7 +39,8 @@ let hangarTab='weapons';
 const cues = ['Your top left','Your top right','Your bottom right','Your bottom left'];
 const surfaces = ['Outside surfaces','Inside surfaces','Chewing surfaces'];
 const brushHints = ['Brush the outside to charge your shield.','Brush the inside to hold the shield.','Brush the chewing surfaces to power the counterattack.'];
-const FRONT_AT=5400;
+const MISSION_MS=120000, SECTION_MS=24000, BOSS_PHASE=4, CARD_MS=3800;
+const frontHints=['Gently brush across the top front teeth, then behind them.','Gently brush across the bottom front teeth, then behind them.'];
 const KEY = 'plaque-toon-v1';
 let raw = {};
 try { raw = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
@@ -75,10 +76,13 @@ const deck = () => {
  $('active-loadout').textContent=defined.name+' · '+armoury.find(p=>p.id===save.weapon).name;
 };
 let openingStarted=false;
+const runOpening=()=>{
+ const home=$('home');home.classList.remove?.('feature-reel');void home.offsetWidth;home.classList.add('feature-reel');
+};
 const go = (view, focus) => {
  for (const section of document.querySelectorAll('.screen')) section.hidden=section.id!==view;
  app.dataset.view=view;
- if(view==='home'&&openingStarted&&save.music)score?.title();
+ if(view==='home'){runOpening();if(openingStarted&&save.music)score?.title();}
  if(focus) $(focus).focus({preventScroll:true});
 };
 const mission=$('mission');
@@ -110,7 +114,7 @@ function startOpening(){
  pendingAutoOpening=false;
  if(openingStarted){unlock();return;}
  openingStarted=true;unlock();score?.title();setOpeningState(true);
- const home=$('home');home.classList.remove?.('feature-reel');void home.offsetWidth;home.classList.add('feature-reel');
+ runOpening();
 }
 intro.onclick=()=>{
  if(openingStarted){pendingAutoOpening=false;openingStarted=false;score?.pause();setOpeningState(false);return;}
@@ -126,9 +130,17 @@ const firstTap=e=>{
 document.addEventListener('click',firstTap,true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')firstTap(e);},true);
 const flight=window.PlaqueFlight?.($('flight-canvas'),mission,app,playFx);
-const setMouth=(zone)=>{
+const setMouth=(zone,front=-1)=>{
  $('mouth')?.querySelectorAll?.('[data-mouth]').forEach((el,index)=>{el.classList.toggle('lit',index===zone);el.classList.toggle('finished',index<zone);});
+ $('mouth')?.querySelectorAll?.('[data-front-mouth]').forEach((el,index)=>{el.classList.toggle('lit',zone===BOSS_PHASE&&index===front);});
 };
+function phaseCard(q,lower=false){
+ const card=$('phase-card');
+ $('phase-index').textContent=q===BOSS_PHASE?'FINAL PHASE · MOTHERSHIP':'BRUSHING ZONE '+(q+1)+' OF 4';
+ $('phase-title').textContent=q===BOSS_PHASE?(lower?'BOTTOM FRONT':'FRONT TEETH'):cues[q].toUpperCase();
+ $('phase-instruction').textContent=q===BOSS_PHASE?(lower?'Brush the front and behind':'TOP FRONT, THEN BOTTOM FRONT'):'Switch to this part of your mouth';
+ card.hidden=false;card.classList.remove?.('arrive');void card.offsetWidth;card.classList.add('arrive');
+}
 let run=null, tickId=null;
 const resetClock=()=>{clearInterval(tickId);tickId=null;};
 function launch() {
@@ -142,7 +154,7 @@ function launch() {
  $('timer').textContent='2:00';
  $('brush-charge').firstElementChild?.style.setProperty('width','0%');
  $('call-sign').textContent='GROUND CONTROL';$('cue').textContent='Get your brush ready';setMouth(-1);$('cue-detail').textContent='Launch in five seconds.';
- for(const el of $('quarters').children) el.className='';
+ for(const el of $('quarters').children) el.className='';$('phase-card').hidden=true;
  go('mission');
  flight?.start(armoury.find(p=>p.id===save.weapon));
  resetClock();tickId=setInterval(tick,90);tick();
@@ -153,12 +165,12 @@ function tick() {
  let left=run.until-now;
  if(run.mode==='count'){
    if(left>0){const n=Math.ceil(left/1000);if(n!==run.digit){run.digit=n;$('count').textContent=n;playFx('count');}return;}
-   run.mode='brush';run.until+=120000;left=run.until-now;
+   run.mode='brush';run.until+=MISSION_MS;left=run.until-now;
    $('count').hidden=true;mission.dataset.held='false';score?.begin();playFx('launch');
  }
  if(left<=0){
-   resetClock();run.mode='finale';recordBrush();mission.dataset.held='false';delete mission.dataset.front;
-   $('timer').textContent='0:00';$('cue').textContent='Brushing complete!';$('cue-detail').textContent='Watch the final shot.';$('call-sign').textContent='ALL FOUR QUARTERS COMPLETE';setMouth(4);
+   resetClock();run.mode='finale';$('phase-card').hidden=true;recordBrush();mission.dataset.held='false';delete mission.dataset.front;
+   $('timer').textContent='0:00';$('cue').textContent='Brushing complete!';$('cue-detail').textContent='Watch the final shot.';$('call-sign').textContent='ALL FIVE PHASES COMPLETE';setMouth(5);
    for(const item of $('quarters').children)item.className='done';
    $('pause').disabled=true;$('abort').disabled=true;score?.pressure(1);
    if(flight){
@@ -172,29 +184,30 @@ function tick() {
  const seconds=Math.ceil(left/1000);
  $('timer').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
  mission.dataset.final=String(seconds<=10);
- $('brush-charge').firstElementChild?.style.setProperty('width',String((120000-left)%30000/300)+'%');
- flight?.setProgress(Math.max(0,120000-left));
- const q=Math.min(3,Math.floor((120000-left)/30000));
- const surface=Math.min(2,Math.floor(((120000-left)%30000)/10000));
+ const ms=MISSION_MS-left;
+ const q=Math.min(BOSS_PHASE,Math.floor(ms/SECTION_MS));
+ const sectionMs=ms-q*SECTION_MS;
+ const front=q===BOSS_PHASE;
+ const surface=front?Math.min(1,Math.floor(sectionMs/(SECTION_MS/2))):Math.min(2,Math.floor(sectionMs/(SECTION_MS/3)));
+ $('brush-charge').firstElementChild?.style.setProperty('width',String(100*sectionMs/SECTION_MS)+'%');
+ if(front)score?.pressure(sectionMs/SECTION_MS);
  if(q!==run.q){
-   run.q=q;run.surface=-1;run.front=false;mission.dataset.quarter=String(q);score?.setPhase(q);setMouth(q);
-   $('cue').textContent='Brush '+cues[q].charAt(0).toLowerCase()+cues[q].slice(1);
-   [...$('quarters').children].forEach((el,i)=> {el.className=i<q?'done':i===q?'active':'';});
-   $('quarters').setAttribute('aria-label','Brushing quarter '+(q+1)+' of 4');
-   if(q>0)playFx('cue');
+   run.q=q;run.surface=-1;mission.dataset.quarter=String(q);mission.dataset.front=String(front);score?.setPhase(q);
+   [...$('quarters').children].forEach((el,i)=>{el.className=i<q?'done':i===q?'active':'';});
+   $('quarters').setAttribute('aria-label',front?'Phase 5 of 5: front teeth':'Phase '+(q+1)+' of 5: '+cues[q]);
+   run.cardUntil=ms+CARD_MS;phaseCard(q);playFx(front?'bossCue':'cue');
+ }else if(ms>=run.cardUntil){$('phase-card').hidden=true;}
+ if(surface!==run.surface){
+   run.surface=surface;
+   mission.dataset.surface=String(surface);
+   mission.dataset.frontRow=front?(surface===0?'top':'bottom'):'';
+   setMouth(q,front?surface:-1);
+   $('call-sign').textContent=front?'MOTHERSHIP · FRONT TEETH':'ZONE '+(q+1)+' OF 4 · '+surfaces[surface].toUpperCase();
+   $('cue').textContent=front?(surface===0?'Brush your top front teeth':'Brush your bottom front teeth'):'Brush '+cues[q].charAt(0).toLowerCase()+cues[q].slice(1);
+   $('cue-detail').textContent=front?frontHints[surface]:brushHints[surface];
+   if(front&&surface===1){run.cardUntil=ms+CARD_MS;phaseCard(q,true);playFx('front');}
  }
- const sectionMs=(120000-left)%30000;
- const front=surface<2&&sectionMs%10000>=FRONT_AT;
- if(q===3)score?.pressure(sectionMs/30000);
- if(surface!==run.surface||front!==run.front){
-   run.surface=surface;run.front=front;
-   const level=q<2?'upper':'lower';
-   $('call-sign').textContent='QUARTER '+(q+1)+' OF 4 · '+(front?'FRONT TEETH':surfaces[surface].toUpperCase());
-   $('cue-detail').textContent=front?'Brush '+(surface===0?'the front of':'behind')+' your '+level+' front teeth on this side.':brushHints[surface];
-   mission.dataset.surface=String(surface);mission.dataset.front=String(front);
-   if(front)playFx('front');
- }
-
+ flight?.setProgress(ms);
 
 }
 function pause(force) {
@@ -371,7 +384,7 @@ document.addEventListener('visibilitychange',()=>{
  else if(!run&&openingStarted&&save.music&&app.dataset.view==='home')score?.title();
 });
 window.addEventListener('pagehide',()=>{if(run)pause(true);});
-deck();
+deck();runOpening();
 if(save.music){
  score?.title();
  // Browsers that permit autoplay start here. On iPhone the first gesture

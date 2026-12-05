@@ -163,7 +163,7 @@ window.PlaqueScore = function (announce) {
   }
   const setPhase=n=>{
     phase=n;
-    if(n===3&&mode!=='boss'){freeze();mode='boss';note=0;threat=0;resume();}
+    if(n===4&&mode!=='boss'){freeze();mode='boss';note=0;threat=0;resume();}
   };
   const pressure=n=>{threat=Math.min(1,Math.max(0,n));};
   function fx(kind){
@@ -178,13 +178,23 @@ window.PlaqueScore = function (announce) {
       case 'spread':play(t,440,93,.16,.115,'sawtooth',fxBus);grit(t,.15,.095,'bandpass',2300,fxBus);break;
       case 'enemy':play(t,242,515,.18,.12,'square',fxBus);play(t+.05,410,132,.18,.07,'triangle',fxBus);grit(t,.063,.075,'highpass',1900,fxBus);break;
       case 'hit':grit(t,.22,.22,'lowpass',1740,fxBus);grit(t+.04,.11,.078,'bandpass',2500,fxBus);play(t,125,38,.26,.19,'triangle',fxBus);break;
+      case 'scoutBurst':
+      case 'heavyBurst': {
+        const heavy=kind==='heavyBurst',n=heavy?.21:.15;
+        grit(t,n,.24,'bandpass',heavy?1120:2120,fxBus);
+        [219,147,98,72].forEach((pitch,i)=>play(t+i*.031,pitch*(heavy?.78:1),pitch*.68,.054,.115-i*.016,'square',fxBus));
+        if(heavy){grit(t+.068,.17,.19,'lowpass',1120,fxBus);play(t,121,46,.21,.18,'triangle',fxBus);}
+        else grit(t+.11,.069,.085,'lowpass',1020,fxBus);
+        break;
+      }
       case 'bossHit':grit(t,.16,.17,'bandpass',770,fxBus);play(t,92,41,.18,.18,'sine',fxBus);break;
       case 'warp':grit(t,.25,.17,'bandpass',2200,fxBus);play(t,144,1350,.28,.18,'sawtooth',fxBus);play(t+.16,440,103,.23,.12,'triangle',fxBus);break;
       case 'finisher':play(t,150,1120,.2,.17,'triangle',fxBus);play(t+.09,1680,185,.23,.22,'sawtooth',fxBus);break;
-      case 'explosion':grit(t,.265,.32,'lowpass',800,fxBus);play(t,135,27,.72,.37,'sine',fxBus);grit(t+.08,.245,.19,'bandpass',2350,fxBus);grit(t+.25,.26,.115,'lowpass',1370,fxBus);play(t+.29,82,30,.36,.15,'triangle',fxBus);break;
+      case 'explosion':[196,131,98,65].forEach((n,i)=>play(t+i*.055,n,n*.76,.09,.125,'square',fxBus));grit(t,.265,.32,'lowpass',800,fxBus);play(t,135,27,.72,.37,'sine',fxBus);grit(t+.08,.245,.19,'bandpass',2350,fxBus);grit(t+.25,.26,.115,'lowpass',1370,fxBus);play(t+.29,82,30,.36,.15,'triangle',fxBus);break;
       case 'roll':play(t,210,560,.22,.10,'triangle',fxBus);break;
       case 'charge':play(t,252,620,.26,.14,'triangle',fxBus);play(t+.14,800,1300,.19,.08,'sine',fxBus);break;
       case 'cue':[523,659,784].forEach((n,i)=>play(t+i*.08,n,0,.24,.22,'sine',fxBus));break;
+      case 'bossCue':[294,392,587].forEach((n,i)=>play(t+i*.098,n,0,.25,.133,'square',fxBus));break;
       case 'front':play(t,659,880,.19,.105,'triangle',fxBus);break;
       case 'count':play(t,475,0,.115,.18,'triangle',fxBus);break;
       case 'launch':[293,440,659].forEach((n,i)=>play(t+i*.055,n,n*1.4,.27,.19,'triangle',fxBus));break;
