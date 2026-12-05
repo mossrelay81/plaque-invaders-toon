@@ -217,10 +217,93 @@ function claim() {
  $('reward-detail').textContent=bonus?'Includes a seven-day streak bonus!':'Spend crystals on weapons and custom gear in the hangar.';
  unlock();playFx('cargo');debrief(true);
 }
+const fitting=$('kit-preview');
+let previewKit=null, demoFrame=0, demoUntil=0, demoNext=0, demoShots=[], demoFlash=0;
+const stopDemo=()=>{if(demoFrame)cancelAnimationFrame(demoFrame);demoFrame=0;demoUntil=0;demoNext=0;demoShots=[];demoFlash=0;};
+const ownedFor=cat=>cat==='ships'?save.owned:save.inventory[cat];
+const actionText=(cat,p)=>save[equippedKey[cat]]===p.id?'Equipped':ownedFor(cat).includes(p.id)?'Equip':'Buy · '+p.cost+' ◆';
+function openPreview(cat,p,from){
+ const owned=ownedFor(cat).includes(p.id),equipped=save[equippedKey[cat]]===p.id;
+ previewKit={cat,p,from};
+ $('preview-name').textContent=p.name;
+ $('preview-detail').textContent=p.label;
+ $('preview-balance').textContent=save.gems+' crystals available';
+ const buy=$('preview-buy');
+ buy.textContent=actionText(cat,p);
+ buy.disabled=equipped||(!owned&&save.gems<p.cost);
+ $('preview-note').textContent=equipped?'Already in your loadout.':!owned&&save.gems<p.cost?'Earn '+(p.cost-save.gems)+' more crystals to unlock.':'Previewing won’t spend crystals.';
+ const bay=$('preview-bay');bay.dataset.category=cat;
+ const craft=cat==='ships'?p:ships.find(x=>x.id===save.craft);
+ const pilot=cat==='pilot'?p:gear.find(x=>x.id===save.gear);
+ const engine=cat==='trails'?p:trails.find(x=>x.id===save.trail);
+ bay.dataset.craft=craft.id;bay.dataset.hull=craft.frame||'stock';
+ bay.dataset.gear=pilot.id;bay.dataset.engine=engine.id;
+ for(const [prop,val] of [['--paint',craft.paint],['--pilot-colour',pilot.paint],['--engine-colour',engine.paint]])bay.style.setProperty(prop,val);
+ $('preview-badge').textContent=pilot.icon;$('test-fire').hidden=cat!=='weapons';
+ stopDemo();fitting.showModal();paintDemo(performance.now());
+}
+function paintDemo(now){
+ const canvas=$('preview-canvas'),ctx=canvas.getContext?.('2d');
+ if(!ctx||!previewKit||previewKit.cat!=='weapons')return;
+ const W=canvas.width,H=canvas.height,kit=previewKit.p,forward=H*.78;
+ const targets=kit.spread?[[70,95],[135,65],[200,50],[265,65],[330,95]]:[[200,63]];
+ ctx.clearRect(0,0,W,H);
+ for(const [x,y] of targets){
+   const glow=now<demoFlash;
+   ctx.beginPath();ctx.moveTo(x,y-9);ctx.lineTo(x+15,y);ctx.lineTo(x,y+9);ctx.lineTo(x-15,y);ctx.closePath();
+   ctx.fillStyle=glow?kit.paint:'#492852';ctx.strokeStyle=glow?'#fff8d2':'#f5acd4';ctx.lineWidth=2;ctx.fill();ctx.stroke();
+ }
+ if(now<demoUntil&&now>=demoNext){
+   demoNext=now+420*kit.rate;
+   for(let i=0;i<kit.count;i++){
+     const mix=2*i/(kit.count-1)-1,x=200+(kit.spread?Math.sign(mix):mix)*26;
+     const angle=kit.spread?mix*Math.PI/4:Math.atan2(200+mix*(kit.id==='triad'?20:3)-x,forward-63);
+     demoShots.push({x,at:now,angle,hit:false,mix});
+   }
+   playFx(kit.id==='pulse'?'player':kit.id);
+ }
+ const speed=kit.speed*.46;
+ demoShots=demoShots.filter(b=>{
+   const distance=(now-b.at)*speed/1000,dx=Math.sin(b.angle),dy=-Math.cos(b.angle);
+   const x=b.x+dx*distance,y=forward+dy*distance;
+   if(x<0||x>W||y<0)return false;
+   if(!b.hit&&targets.some(([tx,ty])=>Math.hypot(tx-x,ty-y)<(kit.missile?22:13))){
+     b.hit=true;demoFlash=now+(kit.missile?130:65);
+     if(!kit.spread)return false;
+   }
+   const length=kit.missile?19:kit.id==='nova'?28:12;
+   const stroke=(colour,width,len)=>{
+     ctx.beginPath();ctx.moveTo(x-dx*len,y-dy*len);ctx.lineTo(x,y);
+     ctx.strokeStyle=colour;ctx.lineWidth=width;ctx.lineCap='round';ctx.stroke();
+   };
+   stroke(kit.paint,kit.missile?7:kit.id==='nova'?10:5,length);
+   stroke('#fff7dc',2,kit.missile?6:length);
+   return true;
+ });
+ if(now<demoUntil||demoShots.length)demoFrame=requestAnimationFrame(paintDemo);else demoFrame=0;
+}
+$('test-fire').onclick=()=>{
+ if(!previewKit||previewKit.cat!=='weapons')return;
+ unlock();stopDemo();const now=performance.now();demoUntil=now+1450;paintDemo(now);
+};
+$('preview-back').onclick=()=>fitting.close();
+fitting.addEventListener('close',()=>{
+ const previous=previewKit;previewKit=null;stopDemo();
+ if(previous)$(previous.from)?.focus({preventScroll:true});
+});
+$('preview-buy').onclick=()=>{
+ if(!previewKit)return;
+ const {cat,p,from}=previewKit, key=equippedKey[cat], list=ownedFor(cat), owned=list.includes(p.id);
+ if(save[key]===p.id||(!owned&&save.gems<p.cost))return;
+ if(!owned){save.gems-=p.cost;list.push(p.id);}
+ save[key]=p.id;persist();deck();unlock();playFx('cargo');
+ $('notice').textContent=p.name+' equipped';
+ fitting.close();hangar(from);
+};
 function hangar(keepFocus) {
  $('hangar-gems').textContent=save.gems;
- const fleet=$('fleet'),items=hangarCatalog[hangarTab],key=equippedKey[hangarTab];
- const ownedList=hangarTab==='ships'?save.owned:save.inventory[hangarTab];
+ const fleet=$('fleet'),cat=hangarTab,items=hangarCatalog[cat],key=equippedKey[cat];
+ const ownedList=ownedFor(cat);
  fleet.replaceChildren();
  for(const tab of document.querySelectorAll('[data-hangar]'))tab.setAttribute('aria-pressed',String(tab.dataset.hangar===hangarTab));
  for(const p of items) {
@@ -234,17 +317,12 @@ function hangar(keepFocus) {
    if(hangarTab==='pilot')icon.classList.add('visor-mini');
    const data=document.createElement('div'),name=document.createElement('strong'),label=document.createElement('small');
    name.textContent=p.name;label.textContent=p.label;data.append(name,label);
-   const button=document.createElement('button');button.id='kit-'+p.id;button.className='secondary';
-   button.textContent=equipped?'Equipped':owned?'Equip':p.cost+' ◆';
-   button.setAttribute('aria-label',equipped?p.name+' equipped':owned?'Equip '+p.name:'Unlock '+p.name+' for '+p.cost+' crystals');
-   button.setAttribute('aria-disabled',String(equipped||(!owned&&save.gems<p.cost)));
-   button.addEventListener('click',()=>{
-     if(equipped||(!owned&&save.gems<p.cost))return;
-     if(!owned){save.gems-=p.cost;ownedList.push(p.id);}
-     save[key]=p.id;persist();deck();unlock();playFx('cargo');
-     $('notice').textContent=p.name+' equipped';hangar(button.id);
-   });
-   row.append(icon,data,button);fleet.append(row);
+   const button=document.createElement('button');button.id='kit-'+p.id;button.className='kit-hit';
+   button.setAttribute('aria-label','Preview '+p.name);
+   button.addEventListener('click',()=>openPreview(cat,p,button.id));
+   const price=document.createElement('span');price.className='kit-price';
+   price.textContent=equipped?'Equipped':owned?'Owned':p.cost+' ◆';
+   button.append(icon,data,price);row.append(button);fleet.append(row);
  }
  go('hangar',keepFocus||'hangar-weapons');
 }

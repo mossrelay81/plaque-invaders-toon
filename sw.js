@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='plaque-toon-hangar-v1';
-const assets=['./','./index.html','./style.css?v=hangar1','./app.js?v=hangar1','./flight.js?v=hangar1','./score.js?v=hangar1','./art.js?v=hangar1','./manifest.webmanifest','./icon-512.png'];
+const CACHE='plaque-toon-hangar-v2';
+const assets=['./','./index.html','./style.css?v=hangar2','./app.js?v=hangar2','./flight.js?v=hangar2','./score.js?v=hangar2','./art.js?v=hangar2','./manifest.webmanifest','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('plaque-toon-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
