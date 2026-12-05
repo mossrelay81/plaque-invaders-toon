@@ -19,6 +19,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   let frame=0, active=false, last=0, clock=0, progress=0, nextVolley=.55, dpr=1, w=0, h=0;
   let lasers=[], sparks=[], aliens=[], nextWave=.12, nextImpact=-5, nextEnemySound=-5, nextBossShot=0, lastCut=-8, cutUntil=0, shownQ=-1, bannerUntil=0, dodges=0;
   let livePilot={x:0,y:0,angle:0,width:0};
+  let vanishing={x:0,y:0}, focusKey='', focusCache=null;
   let stars=[], rocks=[];
   const rand=(a,b)=>a+(b-a)*Math.random();
   const poly=[
@@ -33,6 +34,21 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     w=nw;h=nh;dpr=Math.min(2,window.devicePixelRatio||1);
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function focusPoint(q){
+    // The converging trails in the asteroid painting meet here, in art coordinates.
+    // Project that pixel through the same cover crop and background-position as CSS.
+    const key=w+':'+h+':'+q;
+    if(key===focusKey&&focusCache)return focusCache;
+    focusKey=key;
+    const fullW=mission.clientWidth||w,fullH=mission.clientHeight||h;
+    const pictureW=Math.max(fullW,fullH*2/3),pictureH=pictureW*1.5;
+    const offsetX=scene.offsetLeft||0,offsetY=scene.offsetTop||0;
+    const bgX=(fullW-pictureW)*.5+pictureW*.507;
+    const bgY=(fullH-pictureH)*(q===3?.45:.49)+pictureH*.455;
+    field.style.setProperty('--field-origin-x',bgX.toFixed(1)+'px');
+    field.style.setProperty('--field-origin-y',bgY.toFixed(1)+'px');
+    return focusCache={x:bgX-offsetX,y:bgY-offsetY};
   }
   function seed(starsN=58){
     stars=Array.from({length:starsN},()=>({a:rand(0,Math.PI*2),z:rand(.8,6),speed:rand(.7,1.25),bright:rand(.18,.85)}));
@@ -100,8 +116,8 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   function spawn(lane,index,q){
     const el=scout.cloneNode(false);el.removeAttribute('id');el.className='scout-live';
     scout.parentElement.append(el);
-    const z={el,lane,spawn:clock+index*.20,t:0,x:w*lane,y:h*.08,angle:0,width:30,
-      travel:rand(3,4.1)-(q===2?.38:0),shotAt:rand(.7,1.02)+index*.11,shot2At:rand(1.65,2.2),hp:q===0?2:3,destroyed:false,dodge:index%2?1:-1,hitUntil:0};
+    const z={el,lane,spawn:clock+index*.20,t:0,x:vanishing.x,y:vanishing.y,angle:0,width:8,
+      travel:rand(3,4.1)-(q===2?.38:0),shotAt:rand(.7,1.02)+index*.11,shot2At:rand(1.65,2.2),hp:q===0?2:3,destroyed:false,hitUntil:0};
     aliens.push(z);
   }
   function updateAliens(dt,q){
@@ -121,18 +137,22 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       if(age<0){z.el.style.visibility='hidden';return true;}
       z.el.style.visibility='visible';
       const t=age/z.travel;z.t=t;
-      const pursuit=clamp((t-.18)*.94,0,.68);
-      const target=w*z.lane*(1-pursuit)+livePilot.x*pursuit+Math.sin(age*3.1+z.lane*9)*w*.065+z.dodge*Math.max(0,t-.70)*w*.86;
-      z.x+=(target-z.x)*Math.min(1,dt*5);
-      z.y=h*(-.13+t*.89);
-      z.angle=clamp((target-z.x)/80,-.56,.56)+z.dodge*t*.2;
-      z.width=Math.min(w*.47,206)*(.27+t*.83);
+      // A near-frontal approach: fore-to-aft depth grows, not a translation from
+      // above the screen. The formation fans slightly while the nose stays frontal.
+      const depth=.24*t+.76*t*t;
+      const fan=(z.lane-.50)*w*.42;
+      const intercept=(livePilot.x-vanishing.x)*.10;
+      z.x=vanishing.x+(fan+intercept)*depth;
+      z.y=vanishing.y+(h*.81-vanishing.y)*depth;
+      z.angle=0;
+      z.width=Math.min(w*.42,192)*(.046+.94*Math.pow(t,1.55));
+      z.el.style.opacity=String(Math.min(1,.27+t*7,Math.max(.08,(1-t)*8)));
       z.el.dataset.hit=String(clock<z.hitUntil);
       z.el.dataset.firing=String(age>=z.shotAt-.22&&(age<z.shotAt+.16)||age>=z.shot2At-.22&&age<z.shot2At+.16);
       place(z.el,z.x,z.y,z.width,z.angle);
       if(z.y>h*.1){
-        if(age>=z.shotAt&& !z.firstShot){z.firstShot=true;enemyShot(z.x,z.y+4,livePilot.x,livePilot.y,415+q*68);reaction(0,'INCOMING FIRE');}
-        if(age>=z.shot2At&& !z.secondShot && age<z.travel-.38){z.secondShot=true;enemyShot(z.x,z.y+3,livePilot.x,livePilot.y,430+q*68);}
+        if(age>=z.shotAt&& !z.firstShot){z.firstShot=true;enemyShot(z.x,z.y+z.width*.13,livePilot.x,livePilot.y,415+q*68);reaction(0,'INCOMING FIRE');}
+        if(age>=z.shot2At&& !z.secondShot && age<z.travel-.38){z.secondShot=true;enemyShot(z.x,z.y+z.width*.13,livePilot.x,livePilot.y,430+q*68);}
       }
       return true;
     });
@@ -166,7 +186,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       }
       return false;
     }
-    const target=aliens.find(z=>!z.destroyed&&z.y>0&&Math.hypot(b.x-z.x,(b.y-z.y)*1.12)<Math.max(12,z.width*.30));
+    const target=aliens.find(z=>!z.destroyed&&z.t>.47&&z.y>0&&Math.hypot(b.x-z.x,(b.y-z.y)*1.12)<Math.max(12,z.width*.30));
     if(target){
       target.hp--;target.hitUntil=clock+.12;
       if(target.hp<=0){target.destroyed=true;flash(target.x,target.y,'burst');reaction(1,'SCOUT DOWN');if(clock-nextImpact>.32){fx('hit');nextImpact=clock;}}
@@ -218,10 +238,13 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     const angle=calm?0:.33*Math.cos(motionTime*1.21)+.11*Math.cos(motionTime*2.38);
     const shipSize=Math.min(w*(q===3?.55:.65),q===3?275:322)*(1+.10*Math.cos(motionTime*1.78));
     livePilot={x,y,angle,width:shipSize};
-    const bx=middleX+(calm?0:w*.118*Math.sin(motionTime*.96));
-    const emergence=Math.min(1,Math.max(0,(progress-90000)/1300));
-    const by=h*(.26-(1-emergence)*.39)+(calm?0:h*.058*Math.sin(motionTime*1.16));
-    const bossWidth=Math.min(w*1.20,620)*(.82+.16*emergence+.04*Math.sin(motionTime*1.1));
+    vanishing=focusPoint(q);
+    const enter=Math.min(1,Math.max(0,(progress-90000)/2200));
+    const emergence=enter*enter*(3-2*enter);
+    const bx=vanishing.x+(calm?0:w*.036*Math.sin(motionTime*.96)*emergence);
+    const by=vanishing.y+(h*.34-vanishing.y)*emergence+(calm?0:h*.022*Math.sin(motionTime*1.16)*emergence);
+    const bossWidth=Math.min(w*1.20,620)*(.048+.95*emergence);
+    boss.style.opacity=String(Math.min(1,.22+enter*4));
     if(q!==shownQ&&progress>0){
       shownQ=q;bannerUntil=clock+1.34;
       if(stageCopy)stageCopy.textContent=events[q];
@@ -230,14 +253,15 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     if(stageCard)stageCard.dataset.visible=String(!calm&&clock<bannerUntil);
     if(cut&&clock>=cutUntil)cut.dataset.visible='false';
     place(ship,x,y,shipSize,angle);
-    place(boss,bx,by,bossWidth,calm?0:.07*Math.sin(motionTime*.96));
+    place(boss,bx,by,bossWidth,0);
+    hp.style.opacity=q===3?String(Math.min(1,enter*1.75)):'1';
     hp.style.top=(q===3?Math.min(h*.61,by+bossWidth*.32):h*.48)+'px';
-    field.style.setProperty('--field-x',calm?'0px':(Math.sin(motionTime*.63)*17)+'px');
+    field.style.setProperty('--field-x','0px');
     field.style.setProperty('--field-zoom',String(calm?1:1.055+.049*(1+Math.sin(motionTime*.76))));
     ctx.clearRect(0,0,w,h);
     if(!calm){
       const step=held?0:dt;
-      drawForward(step,speed,q,middleX+(x-middleX)*.22,h*.27);
+      drawForward(step,speed,q,vanishing.x,vanishing.y);
       if(step>0){
         updateAliens(step,q);
         if(q===3&&clock>=nextBossShot){
@@ -256,7 +280,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       drawFire(step,q===3,bx,by);
     }else{
       for(const z of aliens)z.el.remove();aliens=[];
-      if(q<3){scout.style.visibility='visible';place(scout,w*.69,h*.27,w*.33,0);}
+      if(q<3){scout.style.visibility='visible';place(scout,vanishing.x,vanishing.y,w*.25,0);}
       else scout.style.visibility='hidden';
     }
     frame=requestAnimationFrame(paint);

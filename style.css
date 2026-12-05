@@ -184,3 +184,4 @@ h1 em{color:inherit}.ribbon{letter-spacing:.21em;font-size:clamp(.73rem,3.4vw,1.
 @keyframes pilot-scare{0%{background-position:0% center;scale:1}13%,100%{background-position:50% center;scale:1.08}}
 @keyframes pilot-grin{0%{background-position:0% center;scale:1}22%,100%{background-position:100% center;scale:1.06}}
 .scene-event{top:34%}
+.live-flight .flight-back::before{transform-origin:var(--field-origin-x,50%) var(--field-origin-y,45%)}
