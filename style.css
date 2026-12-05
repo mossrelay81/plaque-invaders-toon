@@ -275,3 +275,41 @@ button.cargo-chest:disabled{cursor:default}
  box-shadow:0 3px #0b0d23;
 }
 @keyframes reel-scene-cut{0%{opacity:0}12%,72%{opacity:1}100%{opacity:0}}
+
+/* Hangar: arcade equipment cards, with the hangar painting left visible. */
+.show-hangar .hangar-crystals{margin:6px 0 14px;color:#bfffe8}
+.active-loadout{font-size:.875rem;color:#ffe0b5;margin:0 0 12px;text-shadow:0 1px 3px #090918}
+.hangar-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 12px}
+.hangar-tabs button{min-height:44px;min-width:0;padding:3px;border:1px solid #9b9ab9;border-radius:8px;background:#171a39f2;color:#ffe8ca;font-weight:850;font-size:.84rem}
+.hangar-tabs button[aria-pressed=true]{color:#101730;background:#a2fae9;border-color:#d5fff4;box-shadow:0 0 12px #73f5d466}
+.show-hangar #fleet{grid-template-columns:minmax(0,1fr);gap:7px}
+.kit-card{display:grid;grid-template-columns:41px minmax(0,1fr) auto;gap:9px;align-items:center;padding:7px 8px;text-align:left;background:#111830ef;border:1px solid #676b94;border-left:3px solid var(--kit);border-radius:9px;min-height:65px}
+.kit-card[data-equipped=true]{border-color:#a2fae9;background:#162c3a}
+.kit-card[data-rarity=rare]{background:linear-gradient(110deg,#251d44,#151a32)}
+.kit-card[data-rarity=elite]{background:linear-gradient(110deg,#402547,#181a36 76%);box-shadow:inset 0 0 12px #e696bd26}
+.kit-icon{display:grid;place-items:center;width:40px;height:38px;color:var(--kit);font-size:1.62rem;text-shadow:0 0 9px var(--kit);font-weight:950}
+.kit-card strong,.kit-card small{display:block;overflow-wrap:anywhere}
+.kit-card strong{font-size:.97rem;line-height:1.1;margin-bottom:4px}
+.kit-card small{font-size:.82rem;line-height:1.16;color:#dedcf0}
+.kit-card .secondary{min-height:44px;min-width:70px;padding:4px 6px;font-size:.8rem;color:#111a32;background:#ffeac6;border-radius:7px;white-space:nowrap;}
+.kit-card .secondary[aria-disabled=true]{background:#222a44;color:#e4d5bd;cursor:default}
+.kit-card[data-equipped=true] .secondary{background:#224352;color:#a2fae9}
+.ship-mini,.hull-overlay{--silhouette:polygon(50% 0,64% 38%,95% 69%,100% 91%,68% 83%,50% 100%,32% 83%,0 91%,5% 69%,36% 38%);clip-path:var(--silhouette);background:linear-gradient(105deg,#1b2443 25%,var(--kit,var(--paint)) 28% 43%,#fbf9df 46% 55%,var(--kit,var(--paint)) 58% 72%,#202743 75%)}
+.ship-mini[data-hull=razor],[data-hull=razor] .hull-overlay{--silhouette:polygon(50% 0%,61% 37%,100% 86%,96% 100%,62% 73%,50% 92%,38% 73%,4% 100%,0% 86%,39% 37%)}
+.ship-mini[data-hull=atlas],[data-hull=atlas] .hull-overlay{--silhouette:polygon(36% 8%,64% 8%,69% 36%,82% 20%,97% 43%,100% 92%,73% 97%,64% 81%,36% 81%,27% 97%,0 92%,3% 43%,18% 20%,31% 36%)}
+.ship-mini[data-hull=eclipse],[data-hull=eclipse] .hull-overlay{--silhouette:polygon(50% 0%,66% 36%,100% 58%,94% 94%,69% 76%,50% 99%,31% 76%,6% 94%,0% 58%,34% 36%)}
+.player .hull-overlay{display:none;position:absolute;inset:13% 12% 9%;z-index:2}
+.cabinet[data-hull]:not([data-hull=stock]) .player .hull-overlay,#cabinet[data-hull]:not([data-hull=stock]) .player .hull-overlay{display:block}
+#cabinet[data-hull]:not([data-hull=stock]) .player :is(svg,.cel-player){visibility:hidden}
+.cockpit-glow{display:none;position:absolute;left:45%;top:32%;width:10%;height:20%;border-radius:65% 65% 30% 30%;z-index:4;background:linear-gradient(155deg,#fff,var(--pilot-colour) 46%,#1b213c 75%);box-shadow:0 0 9px var(--pilot-colour)}
+#cabinet:not([data-gear=cadet]) .cockpit-glow,#cabinet[data-hull]:not([data-hull=stock]) .cockpit-glow{display:block}
+.visor-mini{border-radius:50% 50% 42% 42%;border:2px solid var(--kit);background:#252d48;height:32px;font-size:1rem}
+.pilot-insignia{position:absolute;left:12px;bottom:9px;z-index:6;display:grid;place-items:center;width:31px;height:31px;border:1px solid currentColor;background:#12152fe8;color:var(--pilot-colour);border-radius:50%;font-weight:900;text-shadow:0 0 7px currentColor}
+#cabinet[data-gear=cadet] .pilot-insignia{display:none}
+#cabinet:is([data-gear=dragon],[data-gear=star]) :is(.cockpit-glow,.pilot-insignia){animation:elite-gear 1.7s ease-in-out infinite alternate}
+#cabinet:not([data-engine=standard]) .player .trail{background:linear-gradient(#fffae7,var(--engine-colour) 28%,transparent 97%)}
+#cabinet[data-engine=aurora] .player .trail{background:linear-gradient(#fff,#72ffe0 27%,#b168ff 52%,transparent 96%);animation:elite-gear 2s infinite alternate}
+#cabinet[data-engine=prism] .player .trail{background:linear-gradient(#fff,#ff9ed0,#ffc566,#74ffc6,#9f9aff,transparent);animation:elite-gear 1.2s infinite alternate}
+@keyframes elite-gear{from{filter:saturate(1)}to{filter:hue-rotate(35deg) brightness(1.48)}}
+@media(prefers-reduced-motion:reduce){#cabinet .pilot-insignia,#cabinet .cockpit-glow,#cabinet .player .trail{animation:none!important}}
+#cabinet.reduced .pilot-insignia,#cabinet.reduced .cockpit-glow,#cabinet.reduced .player .trail{animation:none!important}

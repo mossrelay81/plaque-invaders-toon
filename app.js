@@ -1,12 +1,41 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
 const app = $('cabinet');
-const pilots = [
+const ships = [
  {id:'comet',name:'Comet Mk I',label:'Scarlet patrol',paint:'#eb574d',cost:0},
  {id:'mint',name:'Mint Vector',label:'Glacier squad',paint:'#4dcbbc',cost:25},
  {id:'sun',name:'Sunflare',label:'Solar rescue',paint:'#ffbc45',cost:55},
- {id:'violet',name:'Violet Ghost',label:'Night division',paint:'#a585ee',cost:90}
+ {id:'violet',name:'Violet Ghost',label:'Night division paint',paint:'#a585ee',cost:90},
+ {id:'razor',name:'Razorwing',label:'Interceptor with swept wings',paint:'#78ebff',cost:110,frame:'razor'},
+ {id:'atlas',name:'Atlas Heavy',label:'Armoured twin-engine gunship',paint:'#ff9559',cost:165,frame:'atlas'},
+ {id:'eclipse',name:'Eclipse Zero',label:'Stealth wing with luminous edges',paint:'#ff93f3',cost:230,frame:'eclipse'}
 ];
+const armoury=[
+ {id:'pulse',name:'Pulse Cannons',label:'Twin laser bolts',cost:0,icon:'Ⅱ',paint:'#ff8b70',damage:1,rate:1,speed:690,count:2},
+ {id:'ion',name:'Ion Repeater',label:'Faster cyan fire; harder hits',cost:20,icon:'ϟ',paint:'#65faff',damage:1.3,rate:.76,speed:760,count:2},
+ {id:'triad',name:'Triad Blaster',label:'Three violet bolts per volley',cost:45,icon:'Ⅲ',paint:'#d38aff',damage:1.6,rate:.74,speed:790,count:3},
+ {id:'nova',name:'Nova Lance',label:'Giant gold plasma bolts',cost:75,icon:'✦',paint:'#ffc758',damage:3,rate:.69,speed:840,count:2},
+ {id:'photon',name:'Photon Torpedoes',label:'Twin guided shots with a blast radius',cost:120,icon:'◈',paint:'#77eaff',damage:4.5,rate:.67,speed:660,count:2,missile:true,radius:40},
+ {id:'spread',name:'FULL SPREAD',label:'Seven missiles, repeatedly, in a 90° forward fan',cost:180,icon:'✺',paint:'#ff8797',damage:5.5,rate:.58,speed:720,count:7,missile:true,radius:29,spread:true}
+];
+const gear=[
+ {id:'cadet',name:'Cadet',label:'Original flight gear',cost:0,icon:'◉',paint:'#9de9f2'},
+ {id:'rescue',name:'Solar Rescue',label:'Gold visor + amber squad patch',cost:20,icon:'☀',paint:'#ffce72'},
+ {id:'glacier',name:'Glacier Ace',label:'Ice-blue visor + diamond patch',cost:40,icon:'◆',paint:'#83ecff'},
+ {id:'phantom',name:'Night Phantom',label:'Violet visor + neon crescent patch',cost:75,icon:'☾',paint:'#c9a2ff'},
+ {id:'dragon',name:'Crimson Dragon',label:'Red visor + animated flame patch',cost:110,icon:'♨',paint:'#ff8574'},
+ {id:'star',name:'Star Commander',label:'Prismatic visor + animated wings badge',cost:160,icon:'✶',paint:'#fff2ad'}
+];
+const trails=[
+ {id:'standard',name:'Standard Ion',label:'Original engine wake',cost:0,icon:'≋',paint:'#83eadd'},
+ {id:'ember',name:'Solar Flare',label:'Hot orange exhaust',cost:25,icon:'♨',paint:'#ff9a5c'},
+ {id:'ice',name:'Comet Ice',label:'Electric blue exhaust',cost:50,icon:'❄',paint:'#83c8ff'},
+ {id:'aurora',name:'Aurora Wake',label:'Shifting emerald and violet',cost:95,icon:'◒',paint:'#9cecc1'},
+ {id:'prism',name:'Prism Drive',label:'Animated rainbow exhaust',cost:145,icon:'✧',paint:'#ff9be8'}
+];
+const hangarCatalog={weapons:armoury,ships,pilot:gear,trails};
+const equippedKey={weapons:'weapon',ships:'craft',pilot:'gear',trails:'trail'};
+let hangarTab='weapons';
 const cues = ['Your top left','Your top right','Your bottom right','Your bottom left'];
 const surfaces = ['Outside surfaces','Inside surfaces','Chewing surfaces'];
 const brushHints = ['Brush the outside to charge your shield.','Brush the inside to hold the shield.','Brush the chewing surfaces to power the counterattack.'];
@@ -17,19 +46,34 @@ let raw = {};
 try { raw = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
 const safeInt = (n) => Number.isSafeInteger(n) && n >= 0 ? n : 0;
 let save = {gems:safeInt(raw.gems),total:safeInt(raw.total),streak:safeInt(raw.streak),
- last:typeof raw.last==='string'?raw.last:'',owned:Array.isArray(raw.owned)?['comet',...raw.owned.filter(id=>id!=='comet'&&pilots.some(p=>p.id===id))]:['comet'],
- craft:raw.craft, sound:raw.audioSet===true?raw.sound!==false:true, music:raw.audioSet===true?raw.music!==false:true, audioSet:true, motion:raw.motion===true,
+ last:typeof raw.last==='string'?raw.last:'',owned:Array.isArray(raw.owned)?['comet',...raw.owned.filter(id=>id!=='comet'&&ships.some(p=>p.id===id))]:['comet'],
+ craft:raw.craft,weapon:raw.weapon,gear:raw.gear,trail:raw.trail,
+ inventory:{weapons:[],pilot:[],trails:[]}, sound:raw.audioSet===true?raw.sound!==false:true, music:raw.audioSet===true?raw.music!==false:true, audioSet:true, motion:raw.motion===true,
  cargo:raw.cargo&&safeInt(raw.cargo.amount)>0?{amount:safeInt(raw.cargo.amount),bonus:raw.cargo.bonus===true}:null};
-if (!save.owned.includes(save.craft)) save.craft='comet';
+for(const [cat,items] of Object.entries(hangarCatalog)){
+ const prior=cat==='ships'?save.owned:raw.inventory?.[cat];
+ const owned=[...new Set([items[0].id,...(Array.isArray(prior)?prior:[]).filter(id=>items.some(p=>p.id===id))])];
+ if(cat==='ships')save.owned=owned;else save.inventory[cat]=owned;
+ if(!owned.includes(save[equippedKey[cat]]))save[equippedKey[cat]]=owned[0];
+}
 const persist = () => {try { localStorage.setItem(KEY,JSON.stringify(save)); } catch { $('notice').textContent='Progress can only be kept while this page is open.'; }};
 const deck = () => {
  $('gems').textContent=save.gems;
  $('streak').textContent=save.last===dateKey() || save.last===yesterday()?save.streak:0;
  $('total').textContent=save.total;
  $('launch').textContent=save.cargo?'Open mission cargo':'Launch mission';
- const defined=pilots.find(p=>p.id===save.craft);
+ const defined=ships.find(p=>p.id===save.craft);
  app.style.setProperty('--paint',defined.paint);
  app.dataset.craft=defined.id;
+ app.dataset.hull=defined.frame||'stock';
+ app.dataset.engine=save.trail;
+ app.dataset.gear=save.gear;
+ const kit=gear.find(p=>p.id===save.gear),wake=trails.find(p=>p.id===save.trail);
+ app.style.setProperty('--pilot-colour',kit.paint);
+ app.style.setProperty('--engine-colour',wake.paint);
+ $('pilot-insignia').textContent=kit.icon;
+ $('pilot-insignia').title=kit.name;
+ $('active-loadout').textContent=defined.name+' · '+armoury.find(p=>p.id===save.weapon).name;
 };
 let openingStarted=false;
 const go = (view, focus) => {
@@ -85,7 +129,7 @@ function launch() {
  $('call-sign').textContent='GROUND CONTROL';$('cue').textContent='Get your brush ready';setMouth(-1);$('cue-detail').textContent='Launch in five seconds.';
  for(const el of $('quarters').children) el.className='';
  go('mission');
- flight?.start();
+ flight?.start(armoury.find(p=>p.id===save.weapon));
  resetClock();tickId=setInterval(tick,90);tick();
 }
 function tick() {
@@ -170,29 +214,41 @@ function claim() {
  const {amount,bonus}=save.cargo;
  save.gems+=amount;save.cargo=null;persist();deck();
  $('reward-text').textContent='+'+amount+' crystals';
- $('reward-detail').textContent=bonus?'Includes a seven-day streak bonus!':'Spend crystals on a new paint job in the hangar.';
+ $('reward-detail').textContent=bonus?'Includes a seven-day streak bonus!':'Spend crystals on weapons and custom gear in the hangar.';
  unlock();playFx('cargo');debrief(true);
 }
 function hangar(keepFocus) {
  $('hangar-gems').textContent=save.gems;
- const fleet=$('fleet');fleet.replaceChildren();
- for(const p of [pilots[1],pilots[3],pilots[0],pilots[2]]) {
-   const owned=save.owned.includes(p.id),equipped=save.craft===p.id;
-   const row=document.createElement('div');row.className='craft';row.dataset.ship=p.id;row.style.setProperty('--paint',p.paint);
-   const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('aria-hidden','true');
-   const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href','#fighter');icon.append(use);
-   const painted=document.createElement('span');painted.className='cel-craft';painted.setAttribute('aria-hidden','true');
+ const fleet=$('fleet'),items=hangarCatalog[hangarTab],key=equippedKey[hangarTab];
+ const ownedList=hangarTab==='ships'?save.owned:save.inventory[hangarTab];
+ fleet.replaceChildren();
+ for(const tab of document.querySelectorAll('[data-hangar]'))tab.setAttribute('aria-pressed',String(tab.dataset.hangar===hangarTab));
+ for(const p of items) {
+   const owned=ownedList.includes(p.id),equipped=save[key]===p.id;
+   const row=document.createElement('div');row.className='kit-card';row.dataset.equipped=String(equipped);
+   row.dataset.rarity=p.cost>=140?'elite':p.cost>=75?'rare':'standard';
+   row.style.setProperty('--kit',p.paint);
+   const icon=document.createElement('span');icon.className='kit-icon';icon.setAttribute('aria-hidden','true');
+   icon.textContent=p.icon||'';
+   if(hangarTab==='ships'){icon.classList.add('ship-mini');icon.dataset.hull=p.frame||'stock';}
+   if(hangarTab==='pilot')icon.classList.add('visor-mini');
    const data=document.createElement('div'),name=document.createElement('strong'),label=document.createElement('small');
    name.textContent=p.name;label.textContent=p.label;data.append(name,label);
-   const button=document.createElement('button');button.id='craft-'+p.id;button.className='secondary';
-   button.textContent=equipped?'Equipped':owned?'Equip':p.cost+' crystals';
+   const button=document.createElement('button');button.id='kit-'+p.id;button.className='secondary';
+   button.textContent=equipped?'Equipped':owned?'Equip':p.cost+' ◆';
    button.setAttribute('aria-label',equipped?p.name+' equipped':owned?'Equip '+p.name:'Unlock '+p.name+' for '+p.cost+' crystals');
    button.setAttribute('aria-disabled',String(equipped||(!owned&&save.gems<p.cost)));
-   button.addEventListener('click',()=>{if(equipped||(!owned&&save.gems<p.cost))return;if(!owned){save.gems-=p.cost;save.owned.push(p.id);}save.craft=p.id;persist();deck();$('notice').textContent=p.name+' equipped';hangar(button.id);});
-   row.append(icon,painted,data,button);fleet.append(row);
+   button.addEventListener('click',()=>{
+     if(equipped||(!owned&&save.gems<p.cost))return;
+     if(!owned){save.gems-=p.cost;ownedList.push(p.id);}
+     save[key]=p.id;persist();deck();unlock();playFx('cargo');
+     $('notice').textContent=p.name+' equipped';hangar(button.id);
+   });
+   row.append(icon,data,button);fleet.append(row);
  }
- go('hangar',keepFocus||'craft-'+save.craft);
+ go('hangar',keepFocus||'hangar-weapons');
 }
+for(const tab of document.querySelectorAll('[data-hangar]'))tab.onclick=()=>{hangarTab=tab.dataset.hangar;hangar(tab.id);};
 $('launch').onclick=launch;
 $('pause').onclick=()=>pause(false);
 let resumeAfterDialog=false;

@@ -134,6 +134,11 @@ window.PlaqueScore = function (announce) {
     const t=ac.currentTime+.008;
     switch(kind){
       case 'player':play(t,1320,240,.115,.15,'sawtooth',fxBus);play(t+.012,710,178,.16,.105,'triangle',fxBus);grit(t,.031,.049,'highpass',3300,fxBus);break;
+      case 'ion':play(t,1140,445,.092,.115,'square',fxBus);break;
+      case 'triad':[1260,960,740].forEach((n,i)=>play(t+i*.018,n,252,.10,.086,'triangle',fxBus));break;
+      case 'nova':play(t,288,120,.18,.19,'sawtooth',fxBus);play(t,1090,370,.12,.09,'triangle',fxBus);grit(t,.10,.067,'bandpass',1900,fxBus);break;
+      case 'photon':play(t,182,530,.19,.15,'triangle',fxBus);grit(t,.17,.11,'bandpass',1350,fxBus);break;
+      case 'spread':play(t,440,93,.16,.115,'sawtooth',fxBus);grit(t,.15,.095,'bandpass',2300,fxBus);break;
       case 'enemy':play(t,242,515,.18,.12,'square',fxBus);play(t+.05,410,132,.18,.07,'triangle',fxBus);grit(t,.063,.075,'highpass',1900,fxBus);break;
       case 'hit':grit(t,.22,.22,'lowpass',1740,fxBus);grit(t+.04,.11,.078,'bandpass',2500,fxBus);play(t,125,38,.26,.19,'triangle',fxBus);break;
       case 'bossHit':grit(t,.16,.17,'bandpass',770,fxBus);play(t,92,41,.18,.18,'sine',fxBus);break;
