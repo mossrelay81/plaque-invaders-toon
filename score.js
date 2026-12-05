@@ -4,9 +4,9 @@ window.PlaqueScore = function (announce) {
   const Audio=window.AudioContext||window.webkitAudioContext;
   let ac, musicBus, fxBus, noise, timer, musicOn=true, fxOn=true, active=false, note=0, next=0, phase=0;
   const scheduled=new Set();
-  const beat=60/138;
-  const pitches=[[50,53,57,60],[46,50,53,57],[53,57,60,64],[48,52,55,58]];
-  const motif=[74,0,77,81,0,77,72,0,74,0,79,77,0,72,69,0];
+  const beat=60/151;
+  const pitches=[[50,53,57,62],[46,50,53,60],[48,52,55,60],[45,49,52,55],[50,53,57,62],[43,46,50,58],[46,50,53,62],[45,49,52,57]];
+  const motif=[0,74,77,81,0,84,81,79,77,0,74,77,72,0,73,0];
   const hz=(n)=>440*2**((n-69)/12);
   function unlock(){
     if(!Audio)return;
@@ -16,7 +16,7 @@ window.PlaqueScore = function (announce) {
         const limiter=ac.createDynamicsCompressor();
         limiter.threshold.value=-13;limiter.ratio.value=7;limiter.connect(ac.destination);
         musicBus=ac.createGain();fxBus=ac.createGain();
-        musicBus.gain.value=.43;fxBus.gain.value=.69;musicBus.connect(limiter);fxBus.connect(limiter);
+        musicBus.gain.value=.56;fxBus.gain.value=.76;musicBus.connect(limiter);fxBus.connect(limiter);
         noise=ac.createBuffer(1,Math.round(ac.sampleRate*.27),ac.sampleRate);
         const samples=noise.getChannelData(0);for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
         ac.onstatechange=()=>announce(ac.state);
@@ -42,19 +42,40 @@ window.PlaqueScore = function (announce) {
     if(track){scheduled.add(src);src.onended=()=>scheduled.delete(src);}
   }
   function arrange(t,i){
-    const p=i%16,bar=Math.floor(i/16),chord=pitches[(bar+(phase===3?2:0))%4];
-    if([0,4,8,12].includes(p))play(t,124,39,.19,.43,'sine',musicBus,true);
-    if(p===4||p===12){grit(t,.13,.105,'bandpass',1900,musicBus,true);play(t,178,110,.075,.09,'triangle',musicBus,true);}
-    if(p%2===0||phase>=2)grit(t,.045,p%2===0?.029:.017,'highpass',4150,musicBus,true);
-    if(p%2===0)play(t,hz(chord[p===6||p===14?2:0]-12),0,.17,p%4===0?.21:.13,'triangle',musicBus,true);
-    const arp=chord[[0,2,1,3,1,2,3,2][p%8]]+(p>7?12:0);
-    play(t,hz(arp+12),0,phase===2?.14:.11,p%4===0?.044:.025,'square',musicBus,true);
-    const m=motif[(p+(bar%2?2:0))%16];
-    if(m&&((phase>0)||bar%2===1)){
-      const lead=m+(phase===2&&bar%2?5:phase===3?-2:0);
-      play(t,hz(lead),hz(lead)*.997,.21,.048,'triangle',musicBus,true);
+    const p=i%16,bar=Math.floor(i/16),ending=bar%4===3;
+    const chord=pitches[(bar+(phase===3?4:0))%pitches.length];
+    if([0,6,8,11,14].includes(p)){
+      play(t,152,35,.18,.40,'sine',musicBus,true);
+      play(t,96,41,.080,.115,'triangle',musicBus,true);
     }
-    if(p===0)for(const n of chord.slice(0,3))play(t,hz(n+12),0,beat*3.8,.019,'triangle',musicBus,true);
+    if(p===4||p===12||ending&&p===15){
+      grit(t,.16,.151,'bandpass',1700,musicBus,true);
+      grit(t+.038,.12,.053,'highpass',2860,musicBus,true);
+      play(t,182,94,.092,.126,'triangle',musicBus,true);
+    }
+    if(p%2===0||phase>=2||ending)grit(t,.052,p%2===0?.040:.022,'highpass',5500,musicBus,true);
+    if(ending&&p>11)play(t,220-(p-12)*29,60,.12,.115,'sine',musicBus,true);
+    if(p%2===0||[3,7,15].includes(p)){
+      const root=chord[p===6||p===14?2:0]-12+(p===15?12:0);
+      play(t,hz(root),0,.12,p%4===0?.19:.125,'triangle',musicBus,true);
+      play(t,hz(root+12),hz(root+12)*.988,.092,.034,'sawtooth',musicBus,true);
+    }
+    const arp=chord[[0,2,1,3,1,2,3,2][p%8]]+(p>7?12:0);
+    play(t,hz(arp+12),0,phase===2?.15:.091,p%4===0?.065:.036,'square',musicBus,true);
+    if(![1,3,5,9,11,13].includes(p)){
+      const m=motif[(p+(bar%2?2:0))%16];
+      if(m){
+        const lead=m+(phase===2&&bar%2?2:phase===3?-5:0);
+        play(t,hz(lead),hz(lead)*1.005,.205,.086,'triangle',musicBus,true);
+        play(t+.018,hz(lead)*.995,0,.18,.029,'square',musicBus,true);
+      }
+    }
+    if(p===0||p===10||ending&&p===14){
+      for(const n of chord.slice(0,3)){
+        play(t,hz(n+12),hz(n+12)*.999,.31,.029,'sawtooth',musicBus,true);
+        play(t+.009,hz(n)*1.003,0,.25,.037,'triangle',musicBus,true);
+      }
+    }
   }
   function pump(){
     if(!active||!musicOn||!ac||ac.state!=='running')return;
@@ -82,9 +103,13 @@ window.PlaqueScore = function (announce) {
     if(!fxOn||!ac||ac.state!=='running')return;
     const t=ac.currentTime+.008;
     switch(kind){
-      case 'player':play(t,890,270,.107,.135,'sawtooth',fxBus);break;
-      case 'enemy':play(t,290,520,.18,.12,'square',fxBus);grit(t,.052,.04,'highpass',1900,fxBus);break;
-      case 'hit':grit(t,.17,.145,'lowpass',1200,fxBus);play(t,115,41,.19,.13,'triangle',fxBus);break;
+      case 'player':play(t,1320,240,.115,.15,'sawtooth',fxBus);play(t+.012,710,178,.16,.105,'triangle',fxBus);grit(t,.031,.049,'highpass',3300,fxBus);break;
+      case 'enemy':play(t,242,515,.18,.12,'square',fxBus);play(t+.05,410,132,.18,.07,'triangle',fxBus);grit(t,.063,.075,'highpass',1900,fxBus);break;
+      case 'hit':grit(t,.22,.22,'lowpass',1740,fxBus);grit(t+.04,.11,.078,'bandpass',2500,fxBus);play(t,125,38,.26,.19,'triangle',fxBus);break;
+      case 'bossHit':grit(t,.16,.17,'bandpass',770,fxBus);play(t,92,41,.18,.18,'sine',fxBus);break;
+      case 'warp':grit(t,.25,.17,'bandpass',2200,fxBus);play(t,144,1350,.28,.18,'sawtooth',fxBus);play(t+.16,440,103,.23,.12,'triangle',fxBus);break;
+      case 'finisher':play(t,150,1120,.2,.17,'triangle',fxBus);play(t+.09,1680,185,.23,.22,'sawtooth',fxBus);break;
+      case 'explosion':grit(t,.27,.32,'lowpass',1200,fxBus);play(t,150,31,.48,.33,'sine',fxBus);grit(t+.08,.18,.11,'bandpass',2350,fxBus);break;
       case 'roll':play(t,210,560,.22,.10,'triangle',fxBus);break;
       case 'cue':[523,659,784].forEach((n,i)=>play(t+i*.08,n,0,.24,.22,'sine',fxBus));break;
       case 'count':play(t,475,0,.115,.18,'triangle',fxBus);break;

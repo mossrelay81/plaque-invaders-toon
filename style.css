@@ -185,3 +185,39 @@ h1 em{color:inherit}.ribbon{letter-spacing:.21em;font-size:clamp(.73rem,3.4vw,1.
 @keyframes pilot-grin{0%{background-position:0% center;scale:1}22%,100%{background-position:100% center;scale:1.06}}
 .scene-event{top:34%}
 .live-flight .flight-back::before{transform-origin:var(--field-origin-x,50%) var(--field-origin-y,45%)}
+/* Feature-film title plate, cargo and a distinct hyperspace cut. */
+.art-hyper .mission[data-quarter="2"] .flight-back::before{
+ background:linear-gradient(180deg,#100d2440,transparent 20%,transparent 86%,#15102e91),var(--cel-hyper) center 49%/cover no-repeat;
+ animation:hyperspace-in .66s ease-out both;
+}
+.live-flight #mothership-live[data-hit=true]{filter:brightness(1.3) drop-shadow(0 0 12px #ffae76)}
+.poster-flare,.poster-trails{pointer-events:none}
+.poster-flares{position:absolute;z-index:2;inset:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse at 19% 58%,#ffa86177 0%,transparent 36%),radial-gradient(ellipse at 91% 29%,#818fd144 0%,transparent 39%);animation:poster-flare 6.7s infinite ease-in-out alternate}
+.poster-trails{position:absolute;z-index:2;inset:18% -18% 16%;pointer-events:none;background:linear-gradient(120deg,transparent 0 39%,#fff0b800 40%,#ffd2a119 43%,transparent 48%,transparent 68%,#c0f9fa10 70%,transparent 74%);transform:translateX(-25%);animation:poster-trails 6.2s ease-in-out infinite}
+.cover::before{background:linear-gradient(180deg,#110e2c0a 0%,transparent 71%,#111028bd 100%),var(--cel-launch,none) center 53%/cover no-repeat}
+.home:not([hidden]) h1{animation:movie-wordmark .88s .10s cubic-bezier(.11,.81,.28,1.12) both}
+.home:not([hidden]) .mast::after{filter:drop-shadow(0 0 9px #e363527c)}
+.home:not([hidden]) .ribbon{animation:panel-entrance .62s .42s ease-out both,poster-subtitle 5.3s 1.1s infinite alternate}
+.home:not([hidden]) .cover::before{animation:cel-intro 1.05s cubic-bezier(.15,.79,.25,1) both,poster-push 13.5s 1.05s ease-in-out infinite alternate}
+.cargo-chest{position:relative;display:flex;align-items:center;justify-content:center;margin:0 auto;width:min(96%,270px);height:clamp(125px,29svh,216px);background:none;z-index:2}
+.art-cargo .cargo-chest .crystal{display:none}
+.art-cargo .cargo-chest{background:var(--cel-cargo) 0% 60% / 200% auto no-repeat;transform-origin:50% 77%;animation:chest-idle 3.2s ease-in-out infinite}
+.art-cargo .cargo-opened .cargo-chest{background-position:100% 60%;animation:chest-pop .62s cubic-bezier(.18,.85,.31,1.19) both}
+.cargo-opened .cargo-rays{width:265px;height:265px;top:92px}
+@keyframes movie-wordmark{0%{opacity:0;transform:translate(-65px,5px) scale(1.31) rotate(-10deg) skewX(-14deg)}55%{opacity:1}100%{opacity:1;transform:rotate(-5deg) skewX(-6deg)}}
+@keyframes poster-flare{0%,100%{opacity:.13;transform:translate(-12px,2px)}55%{opacity:.58;transform:translate(14px,-12px)}}
+@keyframes poster-trails{0%,51%{transform:translateX(-38%);opacity:0}66%{opacity:.81}90%,100%{transform:translateX(44%);opacity:0}}
+@keyframes poster-subtitle{50%{text-shadow:0 0 12px #f6bb83,1px 2px #20122a}}
+@keyframes poster-push{from{transform:scale(1.024)}to{transform:translate(-1.55%,.75%) scale(1.09)}}
+@keyframes chest-idle{50%{transform:translateY(-3px) rotate(-.65deg)}}
+@keyframes chest-pop{from{transform:translateY(3px) scale(.86) rotate(-3deg)}to{transform:translateY(0) scale(1) rotate(0)}}
+@keyframes hyperspace-in{0%{opacity:.25;scale:1.06}100%{opacity:1;scale:1}}
+button.cargo-chest{border:0;padding:0;background-color:transparent;color:inherit}
+button.cargo-chest:disabled{cursor:default}
+.art-launch .cover::before{
+ background:linear-gradient(180deg,#0c1121 0%,#0c112100 21%,transparent 71%,#101526 99%),var(--cel-launch) center 51% / 100% auto no-repeat;
+ background-color:#0d1326;
+}
+@keyframes poster-push{from{transform:scale(1.012)}to{transform:translate(-.3%,.55%) scale(1.045)}}
+/* The same airframe is shown on the title, in the hangar and over the asteroid field. */
+.art-hero .cel-craft{background-image:var(--cel-hero,none);background-size:72% auto}

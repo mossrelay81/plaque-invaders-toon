@@ -62,6 +62,7 @@ function launch() {
  run={mode:'count',until:performance.now()+5000,remain:0,paused:false,q:-1,surface:-1,digit:-1};
  delete mission.dataset.quarter;delete mission.dataset.final;
  mission.dataset.held='true';$('count').hidden=false;
+ $('pause').disabled=false;$('abort').disabled=false;
  $('pause').textContent='Pause';$('pause').setAttribute('aria-pressed','false');
  $('timer').textContent='2:00';
  $('call-sign').textContent='GROUND CONTROL';$('cue').textContent='Get your brush ready';setMouth(-1);$('cue-detail').textContent='Launch in five seconds.';
@@ -79,7 +80,18 @@ function tick() {
    run.mode='brush';run.until+=120000;left=run.until-now;
    $('count').hidden=true;mission.dataset.held='false';score?.begin();playFx('launch');
  }
- if(left<=0){complete();return;}
+ if(left<=0){
+   resetClock();$('timer').textContent='0:00';$('cue').textContent='Brushing complete!';$('cue-detail').textContent='Watch the final shot.';$('call-sign').textContent='ALL FOUR QUARTERS COMPLETE';setMouth(4);
+   for(const item of $('quarters').children)item.className='done';
+   $('pause').disabled=true;$('abort').disabled=true;
+   if(flight){
+     let concluded=false;
+     const done=()=>{if(concluded)return;concluded=true;clearTimeout(backstop);complete();};
+     const backstop=setTimeout(done,1350);
+     flight.finish(done);
+   }else complete();
+   return;
+ }
  const seconds=Math.ceil(left/1000);
  $('timer').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
  mission.dataset.final=String(seconds<=10);
@@ -98,7 +110,7 @@ function tick() {
    $('call-sign').textContent='QUARTER '+(q+1)+' OF 4 · '+surfaces[surface].toUpperCase();
    $('cue-detail').textContent=brushHints[surface];
  }
- if(q===3)$('boss-bar').style.width=(100*left/30000)+'%';
+
 }
 function pause(force) {
  if(!run || (force && run.paused))return;
@@ -128,6 +140,8 @@ function complete() {
 function debrief(opened) {
  $('debrief').classList.toggle('cargo-opened',opened);
  $('claim').hidden=opened;
+ $('chest-art').disabled=opened;
+ $('chest-art').setAttribute('aria-label',opened?'Open chest full of crystals':'Open crystal chest');
  $('debrief-home').hidden=!opened;
  if(!opened){$('reward-text').textContent='Cargo secured';$('reward-detail').textContent='Tap to open your crystal cargo.';}
  go('debrief',opened?'debrief-home':'claim');
@@ -166,6 +180,7 @@ let resumeAfterDialog=false;
 $('abort').onclick=()=>{if(!run)return;resumeAfterDialog=!run.paused;pause(true);$('confirm').returnValue='cancel';$('confirm').showModal();};
 $('confirm').addEventListener('close',()=>{if($('confirm').returnValue==='end'){resetClock();run=null;flight?.stop();score?.pause();deck();go('home','launch');}else if(resumeAfterDialog && !document.hidden){pause(false);}resumeAfterDialog=false;});
 $('claim').onclick=claim;
+$('chest-art').onclick=claim;
 $('debrief-home').onclick=()=>go('home','launch');
 $('hangar-open').onclick=()=>hangar();
 for(const el of document.querySelectorAll('[data-home]'))el.onclick=()=>{deck();go('home','launch');};
@@ -183,7 +198,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)pause(
 window.addEventListener('pagehide',()=>{if(run)pause(true);});
 deck();
 const celArt=window.PLAQUE_ART || {};
-for(const [id,prop] of Object.entries({launch:'--cel-launch',asteroid:'--cel-asteroid',mothership:'--cel-mothership',hangar:'--cel-hangar',hero:'--cel-hero',hangarShip:'--cel-hangar-ship',expressions:'--cel-expressions',scout:'--cel-scout',bossSprite:'--cel-boss-sprite'})){
+for(const [id,prop] of Object.entries({launch:'--cel-launch',asteroid:'--cel-asteroid',hyper:'--cel-hyper',cargo:'--cel-cargo',mothership:'--cel-mothership',hangar:'--cel-hangar',hero:'--cel-hero',hangarShip:'--cel-hangar-ship',expressions:'--cel-expressions',scout:'--cel-scout',bossSprite:'--cel-boss-sprite'})){
  if(!celArt[id]) continue;
  const img = new Image();
  img.onload = () => {app.style.setProperty(prop, 'url("' + celArt[id] + '")');app.classList.add('art-'+id);};
