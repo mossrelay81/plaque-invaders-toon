@@ -476,3 +476,19 @@ button.cargo-chest:disabled{cursor:default}
 .poster-beacon{background:radial-gradient(ellipse 24% 13% at 70% 30%,#ffa46f52,transparent 99%);animation:poster-ion-live 9.6s ease-in-out infinite}
 .poster-robot-led{background:radial-gradient(ellipse 3.3% 2% at 85.7% 66.1%,#ffea8e86,transparent 98%);animation:poster-ion-live 3.4s .6s ease-in-out infinite}
 @keyframes poster-ion-live{0%,100%{opacity:.13}32%{opacity:.46}57%{opacity:.88}69%{opacity:.76}}
+
+/* A discreet painted sector pin, rather than a second glowing box floating
+   over the scenery. The actual mouth and the big cue remain the instructions. */
+.sector-shield{width:clamp(49px,18%,91px);height:24px;aspect-ratio:auto;z-index:1;color:#ffe5bd;filter:drop-shadow(0 1px 2px #211425)}
+.sector-shield[data-live=true]{opacity:.75}
+.sector-shield i,.sector-shield::before,.sector-shield::after{display:none}
+.sector-shield b{bottom:0;text-shadow:0 1px 4px #211425;letter-spacing:.055em;font-size:.64rem;white-space:nowrap}
+.sector-shield b::before{content:"";display:inline-block;width:5px;height:5px;rotate:45deg;background:#ffc792;border:1px solid #ffedc3;margin-right:5px;margin-bottom:1px}
+.live-flight .player[data-shield=true]::after{inset:1% 6% 0;border:0;box-shadow:inset 0 2px 13px #ffce8c35,0 0 7px #ffca752b;border-radius:43%}
+.boss-vitals b{font-size:clamp(.52rem,2vw,.67rem);letter-spacing:.055em;white-space:nowrap}
+.boss-vitals .health{min-width:46px}
+.preview-gun{display:none;position:absolute;top:53%;left:20.5%;width:11%;height:auto;translate:-50% 0;overflow:visible;pointer-events:none;z-index:3}
+#preview-starboard{left:79.5%}
+#preview-centre{left:50%}
+[data-category=weapons] .preview-gun{display:block}
+[data-category=weapons]:not([data-ordnance=true]) #preview-centre{display:none}

@@ -48,7 +48,7 @@ const safeInt = (n) => Number.isSafeInteger(n) && n >= 0 ? n : 0;
 let save = {gems:safeInt(raw.gems),total:Math.max(safeInt(raw.total),safeInt(raw.streak)),
  owned:Array.isArray(raw.owned)?['comet',...raw.owned.filter(id=>id!=='comet'&&ships.some(p=>p.id===id))]:['comet'],
  craft:raw.craft,weapon:raw.weapon,gear:raw.gear,trail:raw.trail,
- inventory:{weapons:[],pilot:[],trails:[]}, sound:raw.audioSet===true?raw.sound!==false:true, music:raw.audioSet===true?raw.music!==false:true, audioSet:true, motion:raw.motion===true,
+ inventory:{weapons:[],pilot:[],trails:[]}, sound:raw.audioSet===true?raw.sound!==false:true, music:raw.audioSet===true?raw.music!==false:true, audioSet:true, muted:raw.muted===true, motion:raw.motion===true,
  cargo:raw.cargo&&safeInt(raw.cargo.amount)>0?{amount:safeInt(raw.cargo.amount),bonus:raw.cargo.bonus===true}:null};
 for(const [cat,items] of Object.entries(hangarCatalog)){
  const prior=cat==='ships'?save.owned:raw.inventory?.[cat];
@@ -82,14 +82,14 @@ const runOpening=()=>{
 const go = (view, focus) => {
  for (const section of document.querySelectorAll('.screen')) section.hidden=section.id!==view;
  app.dataset.view=view;
- if(view==='home'){runOpening();if(openingStarted&&save.music)score?.title();}
+ if(view==='home'){runOpening();const audible=openingStarted&&save.music&&!save.muted;setOpeningState(audible);if(audible)score?.title();}
  if(focus) $(focus).focus({preventScroll:true});
 };
 const mission=$('mission');
-let pendingAutoOpening=save.music;
+let pendingAutoOpening=save.music&&!save.muted;
 const score=window.PlaqueScore?.(status=>{
  app.dataset.audio=status;
- if(status==='running'&&app.dataset.view==='home'&&pendingAutoOpening&&save.music){
+ if(status==='running'&&app.dataset.view==='home'&&pendingAutoOpening&&save.music&&!save.muted){
    pendingAutoOpening=false;openingStarted=true;setOpeningState(true);
  }
 });
@@ -98,13 +98,13 @@ const syncAudio=()=>{
  if($('music'))$('music').checked=save.music;
  if($('sound'))$('sound').checked=save.sound;
  if($('sound-toggle')){
-  const audible=save.music||save.sound;
+  const audible=!save.muted&&(save.music||save.sound);
   $('sound-toggle').setAttribute('aria-label',audible?'Mute game audio':'Unmute game audio');
   $('sound-toggle').setAttribute('aria-pressed',String(!audible));
  }
- score?.configure(save.music,save.sound);
+ score?.configure(save.music&&!save.muted,save.sound&&!save.muted);
 };
-const unlock=()=>{if(save.sound||save.music)score?.unlock();};
+const unlock=()=>{if(!save.muted&&(save.sound||save.music))score?.unlock();};
 const intro=$('title-play');
 const setOpeningState=playing=>{
  intro.setAttribute('aria-pressed',String(playing));
@@ -117,15 +117,15 @@ function startOpening(){
  runOpening();
 }
 intro.onclick=()=>{
- if(openingStarted){pendingAutoOpening=false;openingStarted=false;score?.pause();setOpeningState(false);return;}
- if(!save.music){save.music=true;syncAudio();persist();}
+ if(openingStarted&&save.music&&!save.muted){pendingAutoOpening=false;openingStarted=false;score?.pause();setOpeningState(false);return;}
+ if(!save.music||save.muted){save.music=true;save.muted=false;openingStarted=false;syncAudio();persist();}
  startOpening();
 };
 let pendingOpeningGesture=true;
 const firstTap=e=>{
  if(!pendingOpeningGesture||app.dataset.view!=='home'||e.target?.closest?.('#title-play,#settings-open,#sound-toggle'))return;
  pendingOpeningGesture=false;
- if(save.music)startOpening();
+ if(save.music&&!save.muted)startOpening();
 };
 document.addEventListener('click',firstTap,true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')firstTap(e);},true);
@@ -147,7 +147,7 @@ function launch() {
  if(save.cargo){score?.pause();debrief(false);return;}
  unlock();if(!openingStarted)score?.pause();
  run={mode:'count',until:performance.now()+5000,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false};
- delete mission.dataset.quarter;delete mission.dataset.final;delete mission.dataset.front;delete mission.dataset.finale;
+ delete mission.dataset.quarter;delete mission.dataset.final;delete mission.dataset.front;delete mission.dataset.finale;delete mission.dataset.frontRow;delete mission.dataset.surface;
  mission.dataset.held='true';$('count').hidden=false;
  $('pause').disabled=false;$('abort').disabled=false;
  $('pause').textContent='Pause';$('pause').setAttribute('aria-pressed','false');
@@ -173,12 +173,20 @@ function tick() {
    $('timer').textContent='0:00';$('cue').textContent='Brushing complete!';$('cue-detail').textContent='Watch the final shot.';$('call-sign').textContent='ALL FIVE PHASES COMPLETE';setMouth(5);
    for(const item of $('quarters').children)item.className='done';
    $('pause').disabled=true;$('abort').disabled=true;score?.pressure(1);
-   if(flight){
-     let concluded=false;
-     const done=()=>{if(concluded)return;concluded=true;clearTimeout(backstop);complete();};
-     const backstop=setTimeout(done,2850);
-     flight.finish(done);
-   }else complete();
+   let concluded=false,backstop;
+   const done=()=>{if(concluded)return;concluded=true;clearTimeout(backstop);complete();};
+   const legacyFallback=()=>{
+     if(concluded)return;
+     if(mission.dataset.finale==='detonated'){done();return;}
+     flight?.stop();
+     mission.style?.setProperty('--blast-x','50%');mission.style?.setProperty('--blast-y','39%');
+     mission.dataset.finale='detonated';
+     $('scene-caption').textContent='MOTHERSHIP DESTROYED';
+     playFx('explosion');backstop=setTimeout(done,1450);
+   };
+   if(flight){backstop=setTimeout(legacyFallback,2750);flight.finish(done);}
+   else if(typeof setTimeout==='function')legacyFallback();
+   else complete();
    return;
  }
  const seconds=Math.ceil(left/1000);
@@ -212,7 +220,7 @@ function tick() {
 }
 function pause(force) {
  if(!run || run.mode==='finale' || (force && run.paused))return;
- if(!run.paused) {run.remain=Math.max(0,run.until-performance.now());run.paused=true;}
+ if(!run.paused) {const now=performance.now();if(run.mode==='brush'&&now>=run.until){tick();return;}run.remain=Math.max(0,run.until-now);run.paused=true;}
  else {unlock();run.until=performance.now()+run.remain;run.paused=false;}
  $('pause').textContent=run.paused?'Resume':'Pause';
  $('pause').setAttribute('aria-pressed',String(run.paused));
@@ -264,7 +272,7 @@ function openPreview(cat,p,from){
  buy.textContent=actionText(cat,p);
  buy.disabled=equipped||(!owned&&save.gems<p.cost);
  $('preview-note').textContent=equipped?'Already in your loadout.':!owned&&save.gems<p.cost?'Earn '+(p.cost-save.gems)+' more crystals to unlock.':'Previewing won’t spend crystals.';
- const bay=$('preview-bay');bay.dataset.category=cat;
+ const bay=$('preview-bay');bay.dataset.category=cat;bay.dataset.ordnance=String(cat==='weapons'&&p.count%2===1);
  const craft=cat==='ships'?p:ships.find(x=>x.id===save.craft);
  const pilot=cat==='pilot'?p:gear.find(x=>x.id===save.gear);
  const engine=cat==='trails'?p:trails.find(x=>x.id===save.trail);
@@ -277,7 +285,7 @@ function openPreview(cat,p,from){
 function paintDemo(now){
  const canvas=$('preview-canvas'),ctx=canvas.getContext?.('2d');
  if(!ctx||!previewKit||previewKit.cat!=='weapons')return;
- const W=canvas.width,H=canvas.height,kit=previewKit.p,forward=H*.78;
+ const W=canvas.width,H=canvas.height,kit=previewKit.p,base=canvas.getBoundingClientRect();
  const targets=kit.spread?[[70,95],[135,65],[200,50],[265,65],[330,95]]:[[200,63]];
  ctx.clearRect(0,0,W,H);
  for(const [x,y] of targets){
@@ -288,16 +296,19 @@ function paintDemo(now){
  if(now<demoUntil&&now>=demoNext){
    demoNext=now+420*kit.rate;
    for(let i=0;i<kit.count;i++){
-     const mix=2*i/(kit.count-1)-1,x=200+(kit.spread?Math.sign(mix):mix)*26;
-     const angle=kit.spread?mix*Math.PI/4:Math.atan2(200+mix*(kit.id==='triad'?20:3)-x,forward-63);
-     demoShots.push({x,at:now,angle,hit:false,mix});
+     const mix=kit.count===1?0:2*i/(kit.count-1)-1;
+     const gun=$(mix<0?'preview-port':mix>0?'preview-starboard':'preview-centre').getBoundingClientRect();
+     const x=(gun.left+gun.width/2-base.left)/Math.max(1,base.width)*W;
+     const y0=(gun.top-base.top)/Math.max(1,base.height)*H;
+     const angle=kit.spread?mix*Math.PI/4:Math.atan2(W*.50+mix*(kit.id==='triad'?20:3)-x,y0-63);
+     demoShots.push({x,y0,at:now,angle,hit:false,mix});
    }
    playFx(kit.id==='pulse'?'player':kit.id);
  }
  const speed=kit.speed*.46;
  demoShots=demoShots.filter(b=>{
    const distance=(now-b.at)*speed/1000,dx=Math.sin(b.angle),dy=-Math.cos(b.angle);
-   const x=b.x+dx*distance,y=forward+dy*distance;
+   const x=b.x+dx*distance,y=b.y0+dy*distance;
    if(x<0||x>W||y<0)return false;
    if(!b.hit&&targets.some(([tx,ty])=>Math.hypot(tx-x,ty-y)<(kit.missile?22:13))){
      b.hit=true;demoFlash=now+(kit.missile?130:65);
@@ -305,7 +316,7 @@ function paintDemo(now){
    }
    const length=kit.missile?19:kit.id==='nova'?28:12;
    const stroke=(colour,width,len)=>{
-     ctx.beginPath();ctx.moveTo(x-dx*len,y-dy*len);ctx.lineTo(x,y);
+     const tail=Math.min(distance,len);ctx.beginPath();ctx.moveTo(x-dx*tail,y-dy*tail);ctx.lineTo(x,y);
      ctx.strokeStyle=colour;ctx.lineWidth=width;ctx.lineCap='round';ctx.stroke();
    };
    stroke(kit.paint,kit.missile?7:kit.id==='nova'?10:5,length);
@@ -362,7 +373,7 @@ for(const tab of document.querySelectorAll('[data-hangar]'))tab.onclick=()=>{han
 $('launch').onclick=launch;
 $('pause').onclick=()=>pause(false);
 let resumeAfterDialog=false;
-$('abort').onclick=()=>{if(!run)return;resumeAfterDialog=!run.paused;pause(true);$('confirm').returnValue='cancel';$('confirm').showModal();};
+$('abort').onclick=()=>{if(!run)return;resumeAfterDialog=!run.paused;pause(true);if(!run||run.mode==='finale'){resumeAfterDialog=false;return;}$('confirm').returnValue='cancel';$('confirm').showModal();};
 $('confirm').addEventListener('close',()=>{if($('confirm').returnValue==='end'){resetClock();run=null;flight?.stop();score?.pause();deck();go('home','launch');}else if(resumeAfterDialog && !document.hidden){pause(false);}resumeAfterDialog=false;});
 $('claim').onclick=claim;
 $('chest-art').onclick=claim;
@@ -371,21 +382,22 @@ $('hangar-open').onclick=()=>{score?.pause();hangar();};
 for(const el of document.querySelectorAll('[data-home]'))el.onclick=()=>{deck();go('home','launch');};
 $('settings-open').onclick=()=>{score?.pause();go('settings','music');};
 syncAudio();
-$('music').onchange=e=>{save.music=e.currentTarget.checked;syncAudio();persist();unlock();};
-$('sound').onchange=e=>{save.sound=e.currentTarget.checked;syncAudio();persist();unlock();if(save.sound)playFx('cue');};
+$('music').onchange=e=>{save.music=e.currentTarget.checked;if(save.music)save.muted=false;syncAudio();persist();unlock();};
+$('sound').onchange=e=>{save.sound=e.currentTarget.checked;if(save.sound)save.muted=false;syncAudio();persist();unlock();if(save.sound)playFx('cue');};
 $('sound-toggle').onclick=()=>{
- const next=!(save.music||save.sound);save.music=next;save.sound=next;syncAudio();persist();unlock();
+ if(!save.music&&!save.sound){save.music=true;save.sound=true;save.muted=false;}else save.muted=!save.muted;
+ syncAudio();persist();unlock();
 };
 $('motion').checked=save.motion;
 $('motion').onchange=e=>{save.motion=e.currentTarget.checked;persist();app.classList.toggle('reduced',save.motion);};
 app.classList.toggle('reduced',save.motion);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){if(run)pause(true);else score?.pause();}
- else if(!run&&openingStarted&&save.music&&app.dataset.view==='home')score?.title();
+ else if(!run&&openingStarted&&save.music&&!save.muted&&app.dataset.view==='home')score?.title();
 });
 window.addEventListener('pagehide',()=>{if(run)pause(true);});
 deck();runOpening();
-if(save.music){
+if(save.music&&!save.muted){
  score?.title();
  // Browsers that permit autoplay start here. On iPhone the first gesture
  // retries the unlock without overriding the stored mute preference.
