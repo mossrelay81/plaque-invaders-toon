@@ -392,9 +392,11 @@ if(save.music){
 }
 const celArt=window.PLAQUE_ART || {};
 for(const [id,prop] of Object.entries({launch:'--cel-launch',asteroid:'--cel-asteroid',hyper:'--cel-hyper',cargo:'--cel-cargo',robot:'--cel-robot',mothership:'--cel-mothership',hangar:'--cel-hangar',hero:'--cel-hero',hangarShip:'--cel-hangar-ship',expressions:'--cel-expressions',scout:'--cel-scout',bossSprite:'--cel-boss-sprite'})){
- if(!celArt[id]) continue;
+ const src=id==='launch'?'./pilot-cover.webp':celArt[id];
+ if(!src)continue;
  const img = new Image();
- img.onload = () => {app.style.setProperty(prop, 'url("' + celArt[id] + '")');app.classList.add('art-'+id);};
- img.src=celArt[id];
+ img.onload = () => {app.style.setProperty(prop, 'url("' + img.src + '")');app.classList.add('art-'+id);};
+ if(id==='launch'&&celArt.launch)img.onerror=()=>{img.onerror=null;img.src=celArt.launch;};
+ img.src=src;
 }
 if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

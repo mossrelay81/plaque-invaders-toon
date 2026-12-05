@@ -1,5 +1,5 @@
 'use strict';
-/* Original procedural score, handcrafted for Toon Squadron. No sample downloads. */
+/* Original procedural score, handcrafted for Plaque Invaders. No sample downloads. */
 window.PlaqueScore = function (announce) {
   const Audio=window.AudioContext||window.webkitAudioContext;
   let ac, musicBus, fxBus, noise, timer, musicOn=true, fxOn=true, active=false, note=0, next=0, phase=0, mode='mission';

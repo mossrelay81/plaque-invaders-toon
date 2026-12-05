@@ -1,5 +1,5 @@
-# Plaque Invaders: Toon Squadron
-An original cel-anime space adventure and hands-free, two-minute toothbrushing timer. Launch, fly through a scrolling asteroid field, follow four brushing cues, take on the mothership and collect crystals for cosmetic ships. An original synth score and arcade sound effects start after Launch; both can be muted. There is a reduced-motion option. The cockpit map lights one quarter of the mouth every 30 seconds and gives inside, outside and chewing cues within each quarter.
+# Plaque Invaders
+An original cel-anime space adventure and hands-free, two-minute toothbrushing timer. Launch, fly through a scrolling asteroid field, follow four brushing zones and a front-teeth finale, take on the mothership and collect crystals for cosmetic ships. An original synth score and arcade sound effects start after Launch; both can be muted. There is a reduced-motion option. The cockpit shows four 24-second mouth zones, then a final 24 seconds for top and bottom front teeth during the mothership fight.
 
 ## Play on iPhone
 Open the published HTTPS page in Safari and tap **Share → Add to Home Screen**. Enable **Open as Web App** if it appears. Launch the installed app online once so it can cache the game.
