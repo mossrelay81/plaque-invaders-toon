@@ -329,9 +329,6 @@ button.cargo-chest:disabled{cursor:default}
 .preview-bay[data-craft=mint] .preview-sprite{filter:hue-rotate(120deg)}
 .preview-bay[data-craft=sun] .preview-sprite{filter:hue-rotate(30deg)}
 .preview-bay[data-craft=violet] .preview-sprite{filter:hue-rotate(277deg)}
-.preview-exhaust{position:absolute;left:31%;width:38%;height:65%;top:68%;background:linear-gradient(#fff,var(--engine-colour) 30%,transparent 98%);clip-path:polygon(0 0,100% 0,80% 100%,55% 34%,29% 100%);animation:elite-gear 1.1s infinite alternate}
-[data-engine=aurora] .preview-exhaust{background:linear-gradient(#fff,#72ffe0 27%,#b168ff 52%,transparent 96%)}
-[data-engine=prism] .preview-exhaust{background:linear-gradient(#fff,#ff9ed0,#ffc566,#74ffc6,#9f9aff,transparent)}
 .preview-glow{display:none;position:absolute;top:31%;left:42%;width:16%;height:26%;border-radius:69% 69% 30% 30%;background:linear-gradient(155deg,white,var(--pilot-colour) 45%,#15213d 75%);box-shadow:0 0 13px var(--pilot-colour)}
 [data-category=pilot] .preview-glow,[data-hull]:not([data-hull=stock]) .preview-glow{display:block}
 .preview-badge{display:none;position:absolute;right:7%;top:8%;width:42px;height:42px;place-items:center;font-size:1.45rem;color:var(--pilot-colour);text-shadow:0 0 11px currentColor;border:1px solid currentColor;border-radius:50%;background:#12152fe8}
@@ -343,8 +340,8 @@ button.cargo-chest:disabled{cursor:default}
 .preview-controls button[hidden]{display:none}
 .preview-controls button:disabled{opacity:.55;cursor:default}
 @keyframes fitting-float{from{transform:translate(-53%,3%)}to{transform:translate(-47%,-7%)}}
-@media(prefers-reduced-motion:reduce){#kit-preview :is(.preview-fighter,.preview-glow,.preview-badge,.preview-exhaust){animation:none!important}}
-.reduced #kit-preview :is(.preview-fighter,.preview-glow,.preview-badge,.preview-exhaust){animation:none!important}
+@media(prefers-reduced-motion:reduce){#kit-preview :is(.preview-fighter,.preview-glow,.preview-badge,.preview-nozzle use){animation:none!important}}
+.reduced #kit-preview :is(.preview-fighter,.preview-glow,.preview-badge,.preview-nozzle use){animation:none!important}
 
 /* Finisher is its own shot, after the timer and before the debrief. */
 .blast-bloom{display:none;position:absolute;z-index:5;pointer-events:none;left:var(--blast-x,50%);top:var(--blast-y,36%);width:clamp(105px,53vw,245px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff7c5 0%,#ffb25b 21%,#fa6d38af 43%,#5a285899 61%,transparent 73%);transform:translate(-50%,-50%);mix-blend-mode:screen}
@@ -487,8 +484,20 @@ button.cargo-chest:disabled{cursor:default}
 .live-flight .player[data-shield=true]::after{inset:1% 6% 0;border:0;box-shadow:inset 0 2px 13px #ffce8c35,0 0 7px #ffca752b;border-radius:43%}
 .boss-vitals b{font-size:clamp(.52rem,2vw,.67rem);letter-spacing:.055em;white-space:nowrap}
 .boss-vitals .health{min-width:46px}
-.preview-gun{display:none;position:absolute;top:53%;left:20.5%;width:11%;height:auto;translate:-50% 0;overflow:visible;pointer-events:none;z-index:3}
-#preview-starboard{left:79.5%}
+.preview-gun{display:none;position:absolute;top:56.355%;left:var(--preview-gun-left);width:9.8%;height:auto;translate:-50% 0;overflow:visible;pointer-events:none;z-index:3}
+#preview-starboard{left:var(--preview-gun-right)}
 #preview-centre{left:50%}
 [data-category=weapons] .preview-gun{display:block}
 [data-category=weapons]:not([data-ordnance=true]) #preview-centre{display:none}
+.preview-chassis{position:absolute;inset:50% 0 auto;aspect-ratio:1.55;transform:translateY(-50%);--preview-gun-left:20.5%;--preview-gun-right:79.5%;--preview-engine-left:37.6%;--preview-engine-right:62.2%;--preview-engine-y:73.3%;--aura:#e4783e;--hot:#ffd392;--core:#fff6c4}
+.preview-bay[data-engine=ember] .preview-chassis{--aura:#df4252;--hot:#ff985d}
+.preview-bay[data-engine=ice] .preview-chassis{--aura:#5477d5;--hot:#b1e3ff;--core:#e6fbff}
+.preview-bay[data-engine=aurora] .preview-chassis{--aura:#a05bc7;--hot:#87f3bd;--core:#eeffee}
+.preview-bay[data-engine=prism] .preview-chassis{--aura:#e961a4;--hot:#8cf1df;--core:#fff5b3}
+.preview-bay[data-hull=atlas] .preview-chassis{--preview-gun-left:16%;--preview-gun-right:84%;--preview-engine-left:32.5%;--preview-engine-right:67.5%;--preview-engine-y:83%}
+.preview-bay[data-hull=razor] .preview-chassis{--preview-gun-left:24%;--preview-gun-right:76%;--preview-engine-y:77%}
+.preview-bay[data-hull=eclipse] .preview-chassis{--preview-gun-left:25%;--preview-gun-right:75%;--preview-engine-y:77%}
+.preview-nozzle{position:absolute;left:var(--preview-engine-left);top:var(--preview-engine-y);width:11.5%;height:auto;overflow:visible;z-index:3;pointer-events:none;transform:translateX(-50%) scaleY(.83);transform-origin:50% 0}
+.preview-nozzle.starboard{left:var(--preview-engine-right)}
+.preview-nozzle use{transform-origin:32px 6px;animation:exhaust-cels .32s steps(1,end) infinite}
+.preview-nozzle.starboard use{animation-delay:-.13s}
