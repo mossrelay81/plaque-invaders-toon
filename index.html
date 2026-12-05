@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1026"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Plaque Invaders"><meta name="description" content="A two-minute toothbrushing space adventure."><title>Plaque Invaders</title><link rel="preload" as="image" href="./pilot-cover.webp"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-512.png"><link rel="icon" href="./icon-512.png"><link rel="stylesheet" href="./style.css?v=flightaudit2"><script defer src="./art.js?v=flightaudit2"></script><script defer src="./score.js?v=flightaudit2"></script><script defer src="./flight.js?v=flightaudit2"></script><script defer src="./app.js?v=flightaudit2"></script></head>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1026"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Plaque Invaders"><meta name="description" content="A two-minute toothbrushing space adventure."><title>Plaque Invaders</title><link rel="preload" as="image" href="./pilot-cover.webp"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-512.png"><link rel="icon" href="./icon-512.png"><link rel="stylesheet" href="./style.css?v=openingreel1"><script defer src="./art.js?v=flightaudit2"></script><script defer src="./score.js?v=flightaudit2"></script><script defer src="./flight.js?v=flightaudit2"></script><script defer src="./app.js?v=openingreel1"></script></head>
 <body>
 <svg class="symbols" aria-hidden="true"><defs>
 <symbol id="fighter" viewBox="0 0 240 160"><path fill="#0b1125" stroke="#05091a" stroke-width="6" stroke-linejoin="round" d="M120 7 139 60 221 110 235 142 156 125 134 144 106 144 84 125 5 142 19 110 101 60Z"/><path fill="#fff1d9" d="m120 12 15 54 81 48 13 22-80-18-29 20-29-20-80 18 13-22 81-48Z"/><path fill="#9ea1bc" d="m12 136 81-18 11 10 16 10 16-10 13-10 80 18-13-22-66-18-30 22-30-22-66 18Z"/><path fill="var(--paint,#eb574d)" d="m120 12 12 43-12-6-12 6Zm-95 103 55-28 12 9-68 27Zm190 0-55-28-12 9 68 27ZM110 122h20v16h-20Z"/><path fill="#1e3855" stroke="#0b1125" stroke-width="4" d="m120 53 17 32-17 19-17-19Z"/><path fill="#8cf6e7" d="m120 58 11 23-11 9-11-9Z"/><path stroke="#65354e" stroke-width="2" d="m64 108-19 9m131-9 19 9"/></symbol>
@@ -23,8 +23,39 @@
 </symbol>
 <symbol id="boss-art" viewBox="0 0 320 170"><path fill="#4d335e" stroke="#0e0b25" stroke-width="8" stroke-linejoin="round" d="m13 105 34-47 57-17 25-28h62l25 28 57 17 34 47-40 28-65 3-42 23-42-23-65-3Z"/><path fill="#a65779" d="m18 105 31-42 55-17 28-28h56l28 28 55 17 31 42-39 13-63-6-40 27-40-27-63 6Z"/><path fill="#f29a94" d="m49 63 55-17 28-28h56l28 28 55 17-71-4-40 25-40-25Z"/><path fill="#201937" stroke="#ffd4a1" stroke-width="3" d="m112 77 48-16 48 16-48 30Z"/><path fill="#ffca71" d="m128 79 32-9 32 9-32 17Z"/><path stroke="#ffc3a7" stroke-width="4" d="M56 101h35m138 0h35"/></symbol>
 </defs></svg>
-<main class="cabinet" id="cabinet" data-view="home">
-<section class="screen home" id="home" aria-label="Plaque Invaders main menu">
+<main class="cabinet" id="cabinet" data-view="intro">
+<section class="screen episode-intro" id="episode-intro" aria-labelledby="episode-title">
+ <div class="episode-sky" aria-hidden="true">
+  <div class="episode-stars"></div><div class="episode-tracks"></div><div class="episode-flare"></div>
+  <svg class="episode-horizon" viewBox="0 0 560 212" preserveAspectRatio="xMidYMax slice" focusable="false">
+   <defs><linearGradient id="episode-atmosphere" x2="0" y2="1"><stop stop-color="#7f4378"/><stop offset="1" stop-color="#251a43"/></linearGradient></defs>
+   <path d="M-20 227Q211 26 582 87L582 228Z" fill="url(#episode-atmosphere)" stroke="#251634" stroke-width="7"/>
+   <path d="M-14 220Q221 15 584 83" fill="none" stroke="#fca283" stroke-width="5"/>
+   <path d="M-12 230Q237 33 585 91" fill="none" stroke="#f6c7ab" stroke-width="2" opacity=".65"/>
+   <path d="M1 215Q119 162 180 161T305 125Q427 100 563 125L563 226Z" fill="#393052" opacity=".77"/>
+   <path d="M38 221q74-41 146-33l85-14q-42 29-128 48m112 1q99-42 215-39l105 8v31" fill="#bd687f" opacity=".34"/>
+   <path d="M494 130l58-11m-14 14l25-6M132 203l54-14" fill="none" stroke="#ed9b91" opacity=".48" stroke-width="2"/>
+  </svg>
+  <div class="episode-flight"><svg viewBox="0 0 240 160" focusable="false"><use href="#fighter"/></svg></div>
+ </div>
+ <div class="episode-frame" aria-hidden="true"></div>
+ <header class="episode-head"><span class="episode-transmission">✦ COMET FLIGHT NETWORK</span><span class="episode-channel">CH 01</span></header>
+ <div class="episode-window">
+  <div class="episode-tilt">
+   <article class="episode-copy">
+    <p class="episode-kicker">MISSION FILE // 01</p>
+    <h2 id="episode-title" tabindex="-1">The Crystal<br>Blackout</h2>
+    <p>Last night, every light in Crystal Bay blinked out. Beyond the moon, a Plaque fleet is hoarding the crystals that keep the city lit.</p>
+    <p>One Comet fighter is ready. Pilot, wake your robot, grab your toothbrush and bring the lights back on.</p>
+   </article>
+  </div>
+ </div>
+ <div class="episode-controls">
+  <span class="episode-signal" aria-hidden="true">▰ ▰ ▰ &nbsp; SIGNAL LOCK</span>
+  <div class="episode-buttons"><button class="secondary episode-static" id="episode-static" type="button">Read at my pace</button><button class="primary" id="episode-skip" type="button">Skip intro</button></div>
+ </div>
+</section>
+<section class="screen home" id="home" hidden aria-label="Plaque Invaders main menu">
  <div class="cover" aria-hidden="true"><div class="title-stars"></div><div class="poster-flares"></div><div class="poster-trails"></div><div class="poster-embers"></div><div class="poster-rim"></div><div class="poster-projected"><i class="poster-ion left"></i><i class="poster-ion right"></i><i class="poster-visor"></i><i class="poster-beacon"></i><i class="poster-robot-led"></i></div><div class="fallback-planet"></div><svg><use href="#fighter"/></svg></div>
  <div class="opening-reel" aria-hidden="true"><i class="reel-sweep"></i><i class="reel-fighter"></i><i class="reel-robot"></i><i class="reel-glint"></i><i class="reel-streaks"></i><i class="reel-orb"></i></div>
  <button class="chip settings-chip" id="settings-open" aria-label="Settings">⚙</button>

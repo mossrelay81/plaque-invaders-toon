@@ -501,3 +501,109 @@ button.cargo-chest:disabled{cursor:default}
 .preview-nozzle.starboard{left:var(--preview-engine-right)}
 .preview-nozzle use{transform-origin:32px 6px;animation:exhaust-cels .32s steps(1,end) infinite}
 .preview-nozzle.starboard use{animation-delay:-.13s}
+
+/* Original cel-era prologue: patterned star exposure, a painted moon and optical titles. */
+.episode-intro{
+  --signal:#a9e3bf;--flare:#f78980;--paper:#ffe8bd;
+  color:var(--paper);position:relative;width:100%;height:100svh;min-height:0;
+  overflow:hidden;isolation:isolate;background:#10112a;
+}
+.episode-sky,.episode-stars,.episode-tracks,.episode-flare,.episode-frame{position:absolute;inset:0;pointer-events:none}
+.episode-sky{
+  z-index:-1;overflow:hidden;
+  background:radial-gradient(ellipse at 28% 67%,#9355717a,transparent 47%),radial-gradient(ellipse at 80% 48%,#452d698f,transparent 70%),#100f26;
+}
+.episode-stars{
+  inset:-17% -2%;opacity:.8;
+  background:radial-gradient(circle at 13px 28px,#fff0cd 0 .8px,transparent 1.65px) 0 0/83px 121px,
+    radial-gradient(circle at 44px 17px,#a9d5e0 0 .8px,transparent 1.7px) 0 0/131px 111px,
+    radial-gradient(circle at 88px 58px,#fdac9c 0 1px,transparent 2.25px) 0 0/151px 179px;
+  animation:episode-drift 22s linear both;
+}
+.episode-tracks{inset:-10% -28%;opacity:.31;transform:rotate(-18deg);
+  background:repeating-linear-gradient(90deg,#fca892 0 .8px,transparent 1.3px 55px);
+  mask-image:linear-gradient(transparent 12%,black 57%,transparent 80%);
+  animation:episode-tracks 22s linear both}
+.episode-flare{left:5%;top:30%;right:auto;bottom:auto;width:15px;height:15px;border-radius:50%;
+  background:#ffd8ac;filter:drop-shadow(0 0 11px #ffad9b);transform:scale(.5);animation:episode-flare 7s ease-in-out infinite}
+.episode-flare::before,.episode-flare::after{content:"";position:absolute;inset:45% -250%;
+  background:linear-gradient(90deg,transparent,#ffe0b7,transparent)}
+.episode-flare::after{inset:-120% 44%;background:linear-gradient(transparent,#ffe0b7,transparent)}
+.episode-horizon{position:absolute;inset:auto 0 0;width:100%;height:min(43%,340px);
+  filter:drop-shadow(0 -6px 15px #f6937c38);animation:episode-horizon 22s linear both}
+.episode-flight{position:absolute;left:-40%;width:29%;top:68%;opacity:0;transform:rotate(52deg);
+  filter:drop-shadow(0 0 12px #ffb77b60);animation:episode-flight 22s ease-out both}
+.episode-flight svg{position:relative;z-index:1;width:100%;height:auto}
+.episode-flight::after{content:"";position:absolute;inset:65% 44% -150%;clip-path:polygon(1% 0,99% 0,50% 100%);
+  background:linear-gradient(#fff5c2,#f98b63 17%,#f6997650 47%,transparent)}
+.episode-frame{inset:max(12px,env(safe-area-inset-top,0px)) max(11px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(11px,env(safe-area-inset-left,0px));
+ border:1px solid #ffd7b132;clip-path:polygon(0 0,100% 0,100% 8%,98% 8%,98% 92%,100% 92%,100% 100%,0 100%,0 92%,2% 92%,2% 8%,0 8%)}
+.episode-intro::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:repeating-linear-gradient(#100c2300 0 3px,#100c2322 4px 5px),radial-gradient(ellipse,transparent 42%,#0707134f 100%)}
+.episode-head,.episode-controls{position:absolute;z-index:3;left:max(22px,env(safe-area-inset-left,0px));right:max(22px,env(safe-area-inset-right,0px))}
+.episode-head{top:max(22px,calc(env(safe-area-inset-top,0px) + 8px));display:flex;align-items:center;justify-content:space-between;gap:5px}
+.episode-transmission,.episode-channel,.episode-kicker,.episode-signal{
+  font:800 clamp(.62rem,2.75vw,.78rem)/1.25 ui-monospace,monospace;letter-spacing:.13em;color:var(--signal);
+  text-shadow:0 2px #130b26;
+}
+.episode-channel{color:#231735;background:var(--signal);text-shadow:none;padding:4px 8px;
+  clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);white-space:nowrap}
+.episode-window{position:absolute;inset:12% 0 20%;overflow:hidden;
+  mask-image:linear-gradient(transparent 0%,black 19%,black 82%,transparent 100%)}
+.episode-tilt{position:absolute;inset:0;transform:perspective(750px) rotateX(26deg);
+  transform-origin:50% 72%}
+.episode-copy{position:absolute;top:52%;left:5%;width:90%;margin:0 auto;
+  padding:0 5%;text-align:center;animation:episode-crawl 22s linear both}
+.episode-kicker{margin:0 0 12px;color:var(--signal)}
+.episode-copy h2{
+  display:inline-block;position:relative;margin:0 0 13px;font:1000 italic clamp(2.55rem,12vw,5rem)/.81 system-ui,sans-serif;
+  text-transform:uppercase;letter-spacing:-.058em;transform:rotate(-4deg);isolation:isolate;
+  color:var(--paper);text-shadow:2px 4px #653858,3px 7px #230f2a;
+}
+.episode-copy h2::before{content:"";position:absolute;z-index:-1;left:-16%;right:-13%;top:18%;height:70%;
+  background:#b64d5d;opacity:.83;clip-path:polygon(0 72%,23% 25%,100% 0,79% 58%,92% 53%,9% 100%,25% 66%)}
+.episode-copy p:not(.episode-kicker){
+  max-width:31ch;margin:16px auto 0;color:#fff1d4;
+  font:680 italic clamp(1.015rem,4.65vw,1.53rem)/1.32 system-ui,sans-serif;
+  text-shadow:0 2px 3px #140d26,0 1px 13px #160c2a;
+}
+.episode-controls{bottom:max(25px,calc(env(safe-area-inset-bottom,0px) + 11px));text-align:center}
+.episode-signal{display:block;margin-bottom:9px;font-size:.62rem;color:#d5aab4;}
+.episode-buttons{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.episode-buttons button{min-height:44px;padding:7px 13px;font-size:.77rem;white-space:nowrap}
+.episode-buttons .secondary{background:#1d1738;color:#ffe8bd;border-color:#b19aa4;font-weight:760}
+.episode-intro[data-suspended] *{animation-play-state:paused!important}
+.episode-intro[data-static] .episode-window,.reduced .episode-intro .episode-window{
+  inset:max(66px,calc(env(safe-area-inset-top,0px) + 48px)) 0 max(67px,calc(env(safe-area-inset-bottom,0px) + 56px));
+  overflow:auto;mask-image:none;overscroll-behavior:contain}
+.episode-intro[data-static] .episode-tilt,.reduced .episode-intro .episode-tilt{position:static;transform:none}
+.episode-intro[data-static] .episode-copy,.reduced .episode-intro .episode-copy{
+  position:static;width:100%;transform:none;opacity:1;padding:12px 8% 17px;animation:none}
+.episode-intro[data-static] .episode-flight{display:none}
+.episode-intro[data-static] .episode-stars,.episode-intro[data-static] .episode-tracks,.episode-intro[data-static] .episode-flare,.episode-intro[data-static] .episode-horizon{animation:none}
+.episode-intro[data-static] .episode-signal{display:none}
+@keyframes episode-drift{to{transform:translateY(9%)}}
+@keyframes episode-tracks{0%,81%,100%{opacity:0}9%,30%{opacity:.37}}
+@keyframes episode-flare{50%{transform:scale(.85);opacity:.44}}
+@keyframes episode-horizon{from{transform:scale(1.07)}to{transform:scale(1.16) translateY(7%)}}
+@keyframes episode-flight{
+  24%{opacity:0;left:-43%;top:68%;transform:rotate(53deg) scale(1)}
+  29%{opacity:1}47%{left:93%;top:32%;transform:rotate(67deg) scale(.30);opacity:0}
+}
+@keyframes episode-crawl{
+  0%{transform:translateY(33%);opacity:0}
+  7%{opacity:1}
+  90%{opacity:1}
+  100%{transform:translateY(-143%);opacity:0}
+}
+@media (max-height:510px) and (orientation:landscape){
+  .episode-head{top:max(15px,calc(env(safe-area-inset-top,0px) + 3px))}
+  .episode-window{inset:13% 0 20%}
+  .episode-copy h2{font-size:clamp(2.2rem,12vh,3.5rem)}
+  .episode-copy p:not(.episode-kicker){font-size:clamp(.97rem,4.3vh,1.18rem)}
+  .episode-signal{display:none}.episode-controls{bottom:max(13px,calc(env(safe-area-inset-bottom,0px) + 5px))}
+}
+@media (prefers-reduced-motion:reduce){
+  .episode-intro .episode-window{inset:max(66px,calc(env(safe-area-inset-top,0px) + 48px)) 0 max(67px,calc(env(safe-area-inset-bottom,0px) + 56px));overflow:auto;mask-image:none}
+  .episode-intro .episode-tilt,.episode-intro .episode-copy{position:static;transform:none}
+}

@@ -80,16 +80,17 @@ const runOpening=()=>{
  const home=$('home');home.classList.remove?.('feature-reel');void home.offsetWidth;home.classList.add('feature-reel');
 };
 const go = (view, focus) => {
+ const previous=app.dataset.view;
  for (const section of document.querySelectorAll('.screen')) section.hidden=section.id!==view;
  app.dataset.view=view;
- if(view==='home'){runOpening();const audible=openingStarted&&save.music&&!save.muted;setOpeningState(audible);if(audible)score?.title();}
+ if(view==='home'){runOpening();const audible=openingStarted&&save.music&&!save.muted;setOpeningState(audible);if(audible&&previous!=='intro')score?.title();}
  if(focus) $(focus).focus({preventScroll:true});
 };
 const mission=$('mission');
 let pendingAutoOpening=save.music&&!save.muted;
 const score=window.PlaqueScore?.(status=>{
  app.dataset.audio=status;
- if(status==='running'&&app.dataset.view==='home'&&pendingAutoOpening&&save.music&&!save.muted){
+ if(status==='running'&&['intro','home'].includes(app.dataset.view)&&pendingAutoOpening&&save.music&&!save.muted){
    pendingAutoOpening=false;openingStarted=true;setOpeningState(true);
  }
 });
@@ -129,6 +130,41 @@ const firstTap=e=>{
 };
 document.addEventListener('click',firstTap,true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')firstTap(e);},true);
+// The prologue is a screen, not a game state. It never reads or writes progress.
+const episode=$('episode-intro'), episodeSkip=$('episode-skip'),
+ episodeRead=$('episode-static'), episodeMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+function staticEpisode(focusText=false){
+ episode.dataset.static='';
+ episodeRead.hidden=true;
+ episodeSkip.textContent='Continue to flight deck';
+ if(focusText)$('episode-title').focus({preventScroll:true});
+}
+function finishEpisode(fromGesture=false){
+ if(app.dataset.view!=='intro')return;
+ const focus=fromGesture||episode.contains(document.activeElement);
+ go('home',focus?'launch':null);
+ if(fromGesture){
+  pendingOpeningGesture=false;
+  if(save.music&&!save.muted)startOpening();
+ }
+}
+episodeRead.onclick=()=>staticEpisode(true);
+episodeSkip.onclick=()=>finishEpisode(true);
+episode.querySelector('.episode-copy').addEventListener('animationend',e=>{
+ if(e.animationName==='episode-crawl'&&!('static' in episode.dataset))finishEpisode();
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&app.dataset.view==='intro'){e.preventDefault();finishEpisode(true);}
+});
+if(save.motion||episodeMotion?.matches)staticEpisode();
+const episodeMotionChange=e=>{if(e.matches&&app.dataset.view==='intro')staticEpisode(episode.contains(document.activeElement));};
+if(episodeMotion?.addEventListener)episodeMotion.addEventListener('change',episodeMotionChange);
+else episodeMotion?.addListener?.(episodeMotionChange);
+function suspendEpisode(){
+ episode.toggleAttribute('data-suspended',document.hidden);
+}
+suspendEpisode();
+document.addEventListener('visibilitychange',suspendEpisode);
 const flight=window.PlaqueFlight?.($('flight-canvas'),mission,app,playFx);
 const setMouth=(zone,front=-1)=>{
  $('mouth')?.querySelectorAll?.('[data-mouth]').forEach((el,index)=>{el.classList.toggle('lit',index===zone);el.classList.toggle('finished',index<zone);});
@@ -393,10 +429,10 @@ $('motion').onchange=e=>{save.motion=e.currentTarget.checked;persist();app.class
 app.classList.toggle('reduced',save.motion);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){if(run)pause(true);else score?.pause();}
- else if(!run&&openingStarted&&save.music&&!save.muted&&app.dataset.view==='home')score?.title();
+ else if(!run&&save.music&&!save.muted&&(app.dataset.view==='intro'||openingStarted&&app.dataset.view==='home'))score?.title();
 });
 window.addEventListener('pagehide',()=>{if(run)pause(true);});
-deck();runOpening();
+deck();
 if(save.music&&!save.muted){
  score?.title();
  // Browsers that permit autoplay start here. On iPhone the first gesture
