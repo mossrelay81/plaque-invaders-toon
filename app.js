@@ -41,13 +41,11 @@ const surfaces = ['Outside surfaces','Inside surfaces','Chewing surfaces'];
 const brushHints = ['Brush the outside to charge your shield.','Brush the inside to hold the shield.','Brush the chewing surfaces to power the counterattack.'];
 const FRONT_AT=5400;
 const KEY = 'plaque-toon-v1';
-const dateKey = (d = new Date()) => [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
-const yesterday = () => {const d=new Date();d.setDate(d.getDate()-1);return dateKey(d);};
 let raw = {};
 try { raw = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
 const safeInt = (n) => Number.isSafeInteger(n) && n >= 0 ? n : 0;
-let save = {gems:safeInt(raw.gems),total:safeInt(raw.total),streak:safeInt(raw.streak),
- last:typeof raw.last==='string'?raw.last:'',owned:Array.isArray(raw.owned)?['comet',...raw.owned.filter(id=>id!=='comet'&&ships.some(p=>p.id===id))]:['comet'],
+let save = {gems:safeInt(raw.gems),total:Math.max(safeInt(raw.total),safeInt(raw.streak)),
+ owned:Array.isArray(raw.owned)?['comet',...raw.owned.filter(id=>id!=='comet'&&ships.some(p=>p.id===id))]:['comet'],
  craft:raw.craft,weapon:raw.weapon,gear:raw.gear,trail:raw.trail,
  inventory:{weapons:[],pilot:[],trails:[]}, sound:raw.audioSet===true?raw.sound!==false:true, music:raw.audioSet===true?raw.music!==false:true, audioSet:true, motion:raw.motion===true,
  cargo:raw.cargo&&safeInt(raw.cargo.amount)>0?{amount:safeInt(raw.cargo.amount),bonus:raw.cargo.bonus===true}:null};
@@ -60,7 +58,7 @@ for(const [cat,items] of Object.entries(hangarCatalog)){
 const persist = () => {try { localStorage.setItem(KEY,JSON.stringify(save)); } catch { $('notice').textContent='Progress can only be kept while this page is open.'; }};
 const deck = () => {
  $('gems').textContent=save.gems;
- $('streak').textContent=save.last===dateKey() || save.last===yesterday()?save.streak:0;
+ $('streak').textContent=save.total;
  $('total').textContent=save.total;
  $('launch').textContent=save.cargo?'Open mission cargo':'Launch mission';
  const defined=ships.find(p=>p.id===save.craft);
@@ -159,7 +157,7 @@ function tick() {
    $('count').hidden=true;mission.dataset.held='false';score?.begin();playFx('launch');
  }
  if(left<=0){
-   resetClock();run.mode='finale';mission.dataset.held='false';delete mission.dataset.front;
+   resetClock();run.mode='finale';recordBrush();mission.dataset.held='false';delete mission.dataset.front;
    $('timer').textContent='0:00';$('cue').textContent='Brushing complete!';$('cue-detail').textContent='Watch the final shot.';$('call-sign').textContent='ALL FOUR QUARTERS COMPLETE';setMouth(4);
    for(const item of $('quarters').children)item.className='done';
    $('pause').disabled=true;$('abort').disabled=true;score?.pressure(1);
@@ -209,18 +207,15 @@ function pause(force) {
  if(run.paused)score?.pause();else if(run.mode==='brush'||run.mode==='count'&&openingStarted)score?.resume();
  if(!run.paused)tick();
 }
+// Save when the timer finishes, not when the animation or reward is opened.
+function recordBrush() {
+ save.total++;
+ const bonus=save.total%7===0;
+ save.cargo={amount:10+(bonus?50:0),bonus};
+ persist();deck();
+}
 function complete() {
  resetClock();run=null;flight?.stop();score?.pause();
- const today=dateKey();
- let bonus=false;
- if(save.last!==today) {
-   save.streak=save.last===yesterday()?save.streak+1:1;
-   bonus=save.streak%7===0;
-   save.last=today;
- }
- save.total++;
- save.cargo={amount:10+(bonus?50:0),bonus};
- persist();
  playFx('win');
  debrief(false);
 }
@@ -238,7 +233,7 @@ function claim() {
  const {amount,bonus}=save.cargo;
  save.gems+=amount;save.cargo=null;persist();deck();
  $('reward-text').textContent='+'+amount+' crystals';
- $('reward-detail').textContent=bonus?'Includes a seven-day streak bonus!':'Spend crystals on weapons and custom gear in the hangar.';
+ $('reward-detail').textContent=bonus?'Includes a seven-brush streak bonus!':'Spend crystals on weapons and custom gear in the hangar.';
  unlock();playFx('cargo');debrief(true);
 }
 const fitting=$('kit-preview');

@@ -14,7 +14,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   const caption=scene.querySelector('#alien-caption');
   const stageCard=scene.querySelector('.scene-event');
   const stageCopy=scene.querySelector('#scene-caption');
-  const events=['TOP LEFT UNDER ATTACK','TOP RIGHT UNDER ATTACK','HYPERSPACE · BOTTOM RIGHT','MOTHERSHIP · BOTTOM LEFT'];
+  const events=['TOP LEFT UNDER ATTACK','FANG INTERCEPTORS · TOP RIGHT','REAPER SQUADRON · BOTTOM RIGHT','MOTHERSHIP · BOTTOM LEFT'];
   const zones=[{label:'TOP LEFT',left:true,top:true},{label:'TOP RIGHT',left:false,top:true},{label:'BOTTOM RIGHT',left:false,top:false},{label:'BOTTOM LEFT',left:true,top:false}];
   const defence=scene.querySelector('#sector-shield'),defenceTag=scene.querySelector('#sector-tag');
   let lastSurface=-1;
@@ -122,11 +122,17 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     cut.dataset.frame=String(frame);cut.dataset.visible='true';
     if(caption)caption.textContent=text;
   }
+  function paintEnemyType(el,q){
+    const type=q===1?'fang':q===2?'reaper':'scout';
+    if(el.dataset.type===type)return;
+    el.dataset.type=type;
+    el.innerHTML=type==='scout'?'':`<svg viewBox="0 0 200 118" aria-hidden="true"><use href="#${type}-art"></use></svg><i class="enemy-charge"></i>`;
+  }
   function spawn(lane,index,q){
     const el=scout.cloneNode(false);el.removeAttribute('id');el.className='scout-live';
-    scout.parentElement.append(el);
+    paintEnemyType(el,q);scout.parentElement.append(el);
     const z={el,lane,section:q,surface:moment(),spawn:clock+index*.20,t:0,x:vanishing.x,y:vanishing.y,angle:0,width:8,
-      travel:rand(3,4.1)-(q===2?.38:0),shotAt:rand(1.17,1.53)+index*.09,shot2At:rand(1.94,2.45),hp:q===0?2:3,destroyed:false,hitUntil:0};
+      travel:rand(3,4.1)-[0,.25,.54,0][q],shotAt:rand(1.17,1.53)+index*.09-(q===2?.20:0),shot2At:rand(1.94,2.45),hp:[2,3,4,3][q],destroyed:false,hitUntil:0};
     aliens.push(z);
   }
   function updateAliens(dt,q){
@@ -158,14 +164,19 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       z.x=vanishing.x+fan*Math.min(1,Math.pow(t,1.03)*1.30);
       z.y=vanishing.y+(targetY-vanishing.y)*Math.min(1,depth*1.21);
       z.angle=0;
-      z.width=Math.min(w*.29,132)*(.057+.94*Math.pow(t,1.52));
+      z.width=Math.min(w*[.29,.34,.40,.29][q],[132,147,174,132][q])*(.057+.94*Math.pow(t,1.52));
       z.el.style.opacity=String(Math.min(1,.27+t*7,Math.max(.08,(1-t)*8)));
       z.el.dataset.hit=String(clock<z.hitUntil);
       z.el.dataset.firing=String(age>=z.shotAt-.22&&(age<z.shotAt+.16)||age>=z.shot2At-.22&&age<z.shot2At+.16);
       place(z.el,z.x,z.y,z.width,z.angle);
       if(z.y>h*.1){
-        if(age>=z.shotAt&& !z.firstShot){z.firstShot=true;enemyShot(z.x,z.y+z.width*.13,livePilot.x,livePilot.y,415+q*68);reaction(0,zones[q].label+' UNDER FIRE');}
-        if(age>=z.shot2At&& !z.secondShot && age<z.travel-.38){z.secondShot=true;enemyShot(z.x,z.y+z.width*.13,livePilot.x,livePilot.y,430+q*68);}
+        if(age>=z.shotAt&&!z.firstShot){
+          z.firstShot=true;enemyVolley(z,q,q===2?3:q===1?2:1,415+q*68);
+          reaction(q===2?2:0,q===2?'REAPER CROSS-FIRE':q===1?'FANG INTERCEPTORS INCOMING':zones[q].label+' UNDER FIRE');
+        }
+        if(age>=z.shot2At&&!z.secondShot&&age<z.travel-.30){
+          z.secondShot=true;enemyVolley(z,q,q===2?3:1,430+q*68);
+        }
       }
       return true;
     });
@@ -193,8 +204,14 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     }
     fx(kit.id==='pulse'?'player':kit.id);
   }
-  function enemyShot(x,y,tx,ty,speed){
-    bolt(x,y,tx,ty,speed,true);flash(x,y,'muzzle');
+  function enemyVolley(z,q,count,speed){
+    for(let i=0;i<count;i++){
+      const offset=i-(count-1)/2;
+      enemyShot(z.x+offset*z.width*.18,z.y+z.width*.13,livePilot.x+offset*w*.09,livePilot.y,speed,q);
+    }
+  }
+  function enemyShot(x,y,tx,ty,speed,q=0){
+    bolt(x,y,tx,ty,speed,true,{paint:['#8fe856','#ff7552','#e47dff','#ffbd66'][q],core:['#e7ffab','#ffe4a5','#fbdeff','#fff0bd'][q]});flash(x,y,'muzzle');
     if(clock-nextEnemySound>.22){nextEnemySound=clock;fx('enemy');}
   }
   function collision(b,isBoss,bx,by){
@@ -250,8 +267,8 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
         line(b.x-b.dx*5,b.y-b.dy*5,b.x,b.y,'#fff7dd',3.1,1);
       }else{
         const len=b.len*(b.kit.id==='nova'?2.3:1),x2=b.x-b.dx*len,y2=b.y-b.dy*len;
-        line(x2,y2,b.x,b.y,b.hostile?'#8fe856':b.kit.paint,b.hostile?7:b.kit.id==='nova'?12:5.5,.72);
-        line(x2,y2,b.x,b.y,b.hostile?'#e7ffab':'#fff6ba',b.kit.id==='nova'?3:1.65,.99);
+        line(x2,y2,b.x,b.y,b.kit.paint,b.hostile?7:b.kit.id==='nova'?12:5.5,.72);
+        line(x2,y2,b.x,b.y,b.hostile?b.kit.core:'#fff6ba',b.kit.id==='nova'?3:1.65,.99);
       }
       return true;
     });
@@ -293,7 +310,10 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     const targetCoreX=clamp(bx-bossWidth*.19,w*.20,w*.47);
     const goal=finale?bx:kind==='boss'?targetCoreX:pilotTarget?pilotTarget.x:zonePoint(q).x;
     const aimX=clamp(goal,w*.21,w*.79);
-    if(!held&&!calm)pilotX+=clamp((aimX-pilotX)*8,-w*.88,w*.88)*dt;
+    const strafe=!held&&!calm?clamp((aimX-pilotX)*8,-w*.88,w*.88):0;
+    pilotX+=strafe*dt;
+    const thrust=held?.33:Math.min(1.65,.84+Math.abs(strafe)/Math.max(1,w)*.5+(q===2?.50:0)+(finale?.35:0));
+    ship.style.setProperty('--thrust',thrust.toFixed(2));
     const x=pilotX,y=h*(q===3?.81:.76),angle=0;
     const shipSize=Math.min(w*(q===3?.55:.65),q===3?275:322);
     livePilot={x,y,angle,width:shipSize};
@@ -343,7 +363,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       if(step>0 && !finale){
         updateAliens(step,q);
         if(q===3&&clock>=nextBossShot){
-          for(const off of [-.16,0,.16])enemyShot(bx+off*bossWidth,by+17,zonePoint(q).x+off*shipSize*.8,y,392);
+          for(const off of [-.16,0,.16])enemyShot(bx+off*bossWidth,by+17,zonePoint(q).x+off*shipSize*.8,y,392,3);
           nextBossShot=clock+rand(1.25,1.72);reaction(2,'MOTHERSHIP VOLLEY');
         }
         if(clock>=nextVolley){
@@ -368,7 +388,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       if(finale?.burst)drawBlast(bx,by,clock-finale.burstAt);
     }else{
       for(const z of aliens)z.el.remove();aliens=[];
-      if(q<3){scout.style.visibility='visible';place(scout,vanishing.x,vanishing.y,w*.25,0);}
+      if(q<3){paintEnemyType(scout,q);scout.style.visibility='visible';place(scout,vanishing.x,vanishing.y,w*.25,0);}
       else scout.style.visibility='hidden';
     }
     frame=requestAnimationFrame(paint);
@@ -404,7 +424,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     active=true;last=0;clock=0;progress=0;nextVolley=.29;nextWave=.10;nextImpact=-5;nextEnemySound=-5;nextBossShot=0;
     lastCut=-8;cutUntil=0;shownQ=-1;lastSurface=-1;bannerUntil=0;dodges=0;shieldTo=0;
     lasers=[];sparks=[];pilotX=null;pilotTarget=null;targetAt=0;kind='scout';turn=0;bossHP=100;lastBossImpact=-4;finale=null;
-    scout.style.visibility='hidden';ship.dataset.shield='false';delete mission.dataset.finale;
+    paintEnemyType(scout,0);scout.style.visibility='hidden';ship.dataset.shield='false';delete mission.dataset.finale;
     if(cut)cut.dataset.visible='false';if(stageCard)stageCard.dataset.visible='false';
     mission.classList.add('live-flight');seed();resize();frame=requestAnimationFrame(paint);
   }

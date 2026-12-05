@@ -364,3 +364,42 @@ button.cargo-chest:disabled{cursor:default}
 @keyframes core-burst{0%{transform:translate(-50%,-50%) scale(.12);opacity:.83}24%{transform:translate(-50%,-50%) scale(1.1);opacity:.86}100%{transform:translate(-50%,-50%) scale(2.3);opacity:0}}
 @media(prefers-reduced-motion:reduce){.mission[data-finale=detonated] .blast-bloom{animation:none;opacity:.6}}
 .reduced .mission[data-finale=detonated] .blast-bloom{animation:none;opacity:.6}
+
+/* Two cel-animated exhaust cones with lit nozzles fixed to the hull. */
+.player{--jet-left:37%;--jet-right:63%;--jet-y:73%;--thrust:.84;--jet-core:var(--engine-colour,#83eadd);--jet-tail:#82d5ff}
+#cabinet[data-hull=atlas] .player{--jet-left:33%;--jet-right:67%;--jet-y:83%}
+#cabinet:is([data-hull=razor],[data-hull=eclipse]) .player{--jet-y:75%}
+#cabinet[data-engine=ember] .player{--jet-tail:#ff5c63}
+#cabinet[data-engine=aurora] .player{--jet-tail:#b168ff}
+#cabinet[data-engine=prism] .player{--jet-tail:#f78dfb}
+#cabinet .player .trail{position:absolute;inset:0;width:100%;height:100%;clip-path:none;background:none;animation:none;opacity:1;pointer-events:none}
+.player :is(.trail,.engine-ports)>i{position:absolute;left:var(--jet-left);top:var(--jet-y);pointer-events:none}
+.player :is(.trail,.engine-ports)>i:nth-child(2){left:var(--jet-right);animation-delay:-117ms}
+.player .trail>i{width:9%;height:57%;margin-left:-4.5%;transform-origin:50% 0;transform:scaleY(var(--thrust));transition:transform .14s ease-out;filter:drop-shadow(0 0 6px var(--jet-core))}
+.player .trail>i::before{content:"";position:absolute;inset:0;background:linear-gradient(#fffdf0 1%,var(--jet-core) 26%,var(--jet-tail) 51%,transparent 98%);clip-path:polygon(12% 0,88% 0,99% 36%,70% 69%,55% 100%,28% 71%,2% 32%);transform-origin:50% 0;animation:jet-cels .29s steps(1,end) infinite}
+.player .trail>i:nth-child(2)::before{animation-delay:-117ms}
+.player .engine-ports{position:absolute;inset:0;z-index:3;pointer-events:none}
+.player .engine-ports>i{width:6%;height:6%;transform:translate(-50%,-35%);border-radius:50%;background:radial-gradient(ellipse,#fffce4 12%,var(--jet-core) 46%,transparent 76%);box-shadow:0 0 11px var(--jet-core);animation:jet-glow .43s ease-in-out infinite alternate}
+@keyframes jet-cels{0%{transform:scale(.93,.89);opacity:.88}25%{transform:scale(1.04,1.06);opacity:1}55%{transform:scale(.82,.77);opacity:.83}78%{transform:scale(.97,1);opacity:.97}}
+@keyframes jet-glow{from{opacity:.7}to{opacity:1}}
+.mission[data-held=true] .player .trail>i::before,.mission[data-held=true] .player .engine-ports>i{animation-play-state:paused}
+#cabinet.reduced .player .trail>i,#cabinet.reduced .player .trail>i::before,#cabinet.reduced .player .engine-ports>i{animation:none;transition:none;transform:none}
+#cabinet.reduced .player .engine-ports>i{transform:translate(-50%,-35%)}
+@media(prefers-reduced-motion:reduce){
+ .player .trail>i,.player .trail>i::before,.player .engine-ports>i{animation:none;transition:none}
+ .player .trail>i{transform:scaleY(.55)}
+}
+
+/* Escalating cel silhouettes stay front-on as the formation fans out. */
+.live-flight :is(.scout-live,#scout-live):is([data-type=fang],[data-type=reaper]){background:none;aspect-ratio:200/118}
+.live-flight :is(.scout-live,#scout-live)>svg{display:block;width:100%;height:100%;overflow:visible}
+.live-flight [data-type=fang]{--enemy-glow:#ff7d59}
+.live-flight [data-type=reaper]{--enemy-glow:#e293ff}
+.live-flight .enemy-charge{position:absolute;left:39%;top:49%;width:22%;height:13%;border-radius:50%;background:var(--enemy-glow);opacity:.17;filter:blur(3px);animation:enemy-charge .58s ease-in-out infinite alternate}
+.live-flight [data-type=reaper] .enemy-charge{animation-duration:.36s}
+.live-flight [data-firing=true]:is([data-type=fang],[data-type=reaper]){filter:drop-shadow(0 0 7px var(--enemy-glow))}
+.live-flight [data-firing=true] .enemy-charge{opacity:.8;filter:blur(1px);animation:none}
+.live-flight [data-hit=true]:is([data-type=fang],[data-type=reaper]){filter:brightness(1.65) saturate(.68)}
+@keyframes enemy-charge{from{opacity:.10;transform:scaleX(.83)}to{opacity:.45;transform:scaleX(1.15)}}
+#cabinet.reduced .enemy-charge,.mission[data-held=true] .enemy-charge{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.live-flight .enemy-charge{animation:none}}
