@@ -40,9 +40,8 @@ h1 em{color:inherit}.ribbon{letter-spacing:.21em;font-size:clamp(.73rem,3.4vw,1.
 .quadrants .done{background:var(--mint);border-color:#ffe8bd}.quadrants .active{background:var(--peach);border-color:#ffe8bd}
 .flight-stage{min-height:205px}
 .player{width:min(78%,360px);bottom:10%;z-index:1;animation-duration:5.3s;filter:drop-shadow(1px 7px 5px #10091c95)}
-.player .trail{top:67%;left:25%;width:50%;height:93%;background:linear-gradient(#fff2b3 0%,#91e3dceb 26%,#72c1be6e 65%,transparent 98%);clip-path:polygon(10% 0%,31% 0%,23% 100%,0 100%,61% 100%,62% 0%,84% 0%,100% 100%,62% 100%,0 100%)}
 .player .cel-player{height:auto;aspect-ratio:1.55;background:var(--cel-hero,none) center / contain no-repeat;display:none}
-.art-hero .cel-player{display:block}.art-hero .player svg{display:none}
+.art-hero .cel-player{display:block}.art-hero .player .fallback-hull{display:none}
 [data-craft="mint"] .cel-player,[data-ship="mint"] .cel-craft{filter:hue-rotate(120deg)}
 [data-craft="sun"] .cel-player,[data-ship="sun"] .cel-craft{filter:hue-rotate(30deg)}
 [data-craft="violet"] .cel-player,[data-ship="violet"] .cel-craft{filter:hue-rotate(277deg)}
@@ -104,10 +103,6 @@ h1 em{color:inherit}.ribbon{letter-spacing:.21em;font-size:clamp(.73rem,3.4vw,1.
 .live-flight .boss-vitals{z-index:4;transform:translateY(-50%);pointer-events:none}
 .live-flight .flight-back::before{transform:translateX(var(--field-x,0px)) scale(var(--field-zoom,1));transform-origin:50% 35%;will-change:transform}
 .live-flight .speed-layer,.live-flight .star-layer{display:none}
-.live-flight .trail{height:89%;background:linear-gradient(#ffebaf 0%,#99fff2e8 31%,#66b5d688 66%,transparent 100%);filter:drop-shadow(0 1px 7px #69e8d6)}
-.live-flight .trail{clip-path:none;background:none;filter:none;top:70%;left:26%;width:48%;height:83%}
-.live-flight .trail::before,.live-flight .trail::after{content:"";position:absolute;top:0;width:33%;height:100%;background:linear-gradient(#fff1b9 0%,#a5fff4 20%,#79dedaa6 58%,transparent 99%);clip-path:polygon(11% 0,89% 0,100% 90%,50% 100%,0 90%);filter:drop-shadow(0 0 6px #96fff0)}
-.live-flight .trail::before{left:2%}.live-flight .trail::after{right:2%}
 .mission.live-flight[data-quarter="3"] .player{bottom:auto}
 .live-flight .flight-stage{overflow:hidden}
 
@@ -300,19 +295,16 @@ button.cargo-chest:disabled{cursor:default}
 .ship-mini[data-hull=eclipse],[data-hull=eclipse] .hull-overlay{--silhouette:polygon(50% 0%,66% 36%,100% 58%,94% 94%,69% 76%,50% 99%,31% 76%,6% 94%,0% 58%,34% 36%)}
 .player .hull-overlay{display:none;position:absolute;inset:13% 12% 9%;z-index:2}
 .cabinet[data-hull]:not([data-hull=stock]) .player .hull-overlay,#cabinet[data-hull]:not([data-hull=stock]) .player .hull-overlay{display:block}
-#cabinet[data-hull]:not([data-hull=stock]) .player :is(svg,.cel-player){visibility:hidden}
+#cabinet[data-hull]:not([data-hull=stock]) .player :is(.fallback-hull,.cel-player){visibility:hidden}
 .cockpit-glow{display:none;position:absolute;left:45%;top:32%;width:10%;height:20%;border-radius:65% 65% 30% 30%;z-index:4;background:linear-gradient(155deg,#fff,var(--pilot-colour) 46%,#1b213c 75%);box-shadow:0 0 9px var(--pilot-colour)}
 #cabinet:not([data-gear=cadet]) .cockpit-glow,#cabinet[data-hull]:not([data-hull=stock]) .cockpit-glow{display:block}
 .visor-mini{border-radius:50% 50% 42% 42%;border:2px solid var(--kit);background:#252d48;height:32px;font-size:1rem}
 .pilot-insignia{position:absolute;left:12px;bottom:9px;z-index:6;display:grid;place-items:center;width:31px;height:31px;border:1px solid currentColor;background:#12152fe8;color:var(--pilot-colour);border-radius:50%;font-weight:900;text-shadow:0 0 7px currentColor}
 #cabinet[data-gear=cadet] .pilot-insignia{display:none}
 #cabinet:is([data-gear=dragon],[data-gear=star]) :is(.cockpit-glow,.pilot-insignia){animation:elite-gear 1.7s ease-in-out infinite alternate}
-#cabinet:not([data-engine=standard]) .player .trail{background:linear-gradient(#fffae7,var(--engine-colour) 28%,transparent 97%)}
-#cabinet[data-engine=aurora] .player .trail{background:linear-gradient(#fff,#72ffe0 27%,#b168ff 52%,transparent 96%);animation:elite-gear 2s infinite alternate}
-#cabinet[data-engine=prism] .player .trail{background:linear-gradient(#fff,#ff9ed0,#ffc566,#74ffc6,#9f9aff,transparent);animation:elite-gear 1.2s infinite alternate}
 @keyframes elite-gear{from{filter:saturate(1)}to{filter:hue-rotate(35deg) brightness(1.48)}}
-@media(prefers-reduced-motion:reduce){#cabinet .pilot-insignia,#cabinet .cockpit-glow,#cabinet .player .trail{animation:none!important}}
-#cabinet.reduced .pilot-insignia,#cabinet.reduced .cockpit-glow,#cabinet.reduced .player .trail{animation:none!important}
+@media(prefers-reduced-motion:reduce){#cabinet .pilot-insignia,#cabinet .cockpit-glow{animation:none!important}}
+#cabinet.reduced .pilot-insignia,#cabinet.reduced .cockpit-glow{animation:none!important}
 
 .kit-card{display:block;padding:0}
 .kit-hit{width:100%;display:grid;grid-template-columns:41px minmax(0,1fr) auto;gap:9px;align-items:center;min-height:65px;padding:7px 8px;background:none;color:inherit;text-align:left;border:0;border-radius:7px}
@@ -357,7 +349,6 @@ button.cargo-chest:disabled{cursor:default}
 /* Finisher is its own shot, after the timer and before the debrief. */
 .blast-bloom{display:none;position:absolute;z-index:5;pointer-events:none;left:var(--blast-x,50%);top:var(--blast-y,36%);width:clamp(105px,53vw,245px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff7c5 0%,#ffb25b 21%,#fa6d38af 43%,#5a285899 61%,transparent 73%);transform:translate(-50%,-50%);mix-blend-mode:screen}
 .mission[data-finale=detonated] .blast-bloom{display:block;animation:core-burst 1.42s cubic-bezier(.14,.65,.3,1) both}
-.mission[data-finale=charging] .player .trail{filter:brightness(1.6)}
 .mission[data-front=true] #cue-detail{color:#fff1a5;font-weight:900}
 .mission[data-front=true] #sector-tag{color:#fff1ab}
 .mission[data-front=true] .mouth .lit{filter:brightness(1.35) drop-shadow(0 0 4px #ffe9a1)}
@@ -365,41 +356,36 @@ button.cargo-chest:disabled{cursor:default}
 @media(prefers-reduced-motion:reduce){.mission[data-finale=detonated] .blast-bloom{animation:none;opacity:.6}}
 .reduced .mission[data-finale=detonated] .blast-bloom{animation:none;opacity:.6}
 
-/* Two cel-animated exhaust cones with lit nozzles fixed to the hull. */
-.player{--jet-left:37%;--jet-right:63%;--jet-y:73%;--thrust:.84;--jet-core:var(--engine-colour,#83eadd);--jet-tail:#82d5ff}
-#cabinet[data-hull=atlas] .player{--jet-left:33%;--jet-right:67%;--jet-y:83%}
-#cabinet:is([data-hull=razor],[data-hull=eclipse]) .player{--jet-y:75%}
-#cabinet[data-engine=ember] .player{--jet-tail:#ff5c63}
-#cabinet[data-engine=aurora] .player{--jet-tail:#b168ff}
-#cabinet[data-engine=prism] .player{--jet-tail:#f78dfb}
-#cabinet .player .trail{position:absolute;inset:0;width:100%;height:100%;clip-path:none;background:none;animation:none;opacity:1;pointer-events:none}
-.player :is(.trail,.engine-ports)>i{position:absolute;left:var(--jet-left);top:var(--jet-y);pointer-events:none}
-.player :is(.trail,.engine-ports)>i:nth-child(2){left:var(--jet-right);animation-delay:-117ms}
-.player .trail>i{width:9%;height:57%;margin-left:-4.5%;transform-origin:50% 0;transform:scaleY(var(--thrust));transition:transform .14s ease-out;filter:drop-shadow(0 0 6px var(--jet-core))}
-.player .trail>i::before{content:"";position:absolute;inset:0;background:linear-gradient(#fffdf0 1%,var(--jet-core) 26%,var(--jet-tail) 51%,transparent 98%);clip-path:polygon(12% 0,88% 0,99% 36%,70% 69%,55% 100%,28% 71%,2% 32%);transform-origin:50% 0;animation:jet-cels .29s steps(1,end) infinite}
-.player .trail>i:nth-child(2)::before{animation-delay:-117ms}
-.player .engine-ports{position:absolute;inset:0;z-index:3;pointer-events:none}
-.player .engine-ports>i{width:6%;height:6%;transform:translate(-50%,-35%);border-radius:50%;background:radial-gradient(ellipse,#fffce4 12%,var(--jet-core) 46%,transparent 76%);box-shadow:0 0 11px var(--jet-core);animation:jet-glow .43s ease-in-out infinite alternate}
-@keyframes jet-cels{0%{transform:scale(.93,.89);opacity:.88}25%{transform:scale(1.04,1.06);opacity:1}55%{transform:scale(.82,.77);opacity:.83}78%{transform:scale(.97,1);opacity:.97}}
-@keyframes jet-glow{from{opacity:.7}to{opacity:1}}
-.mission[data-held=true] .player .trail>i::before,.mission[data-held=true] .player .engine-ports>i{animation-play-state:paused}
-#cabinet.reduced .player .trail>i,#cabinet.reduced .player .trail>i::before,#cabinet.reduced .player .engine-ports>i{animation:none;transition:none;transform:none}
-#cabinet.reduced .player .engine-ports>i{transform:translate(-50%,-35%)}
-@media(prefers-reduced-motion:reduce){
- .player .trail>i,.player .trail>i::before,.player .engine-ports>i{animation:none;transition:none}
- .player .trail>i{transform:scaleY(.55)}
-}
 
-/* Escalating cel silhouettes stay front-on as the formation fans out. */
-.live-flight :is(.scout-live,#scout-live):is([data-type=fang],[data-type=reaper]){background:none;aspect-ratio:200/118}
-.live-flight :is(.scout-live,#scout-live)>svg{display:block;width:100%;height:100%;overflow:visible}
-.live-flight [data-type=fang]{--enemy-glow:#ff7d59}
-.live-flight [data-type=reaper]{--enemy-glow:#e293ff}
-.live-flight .enemy-charge{position:absolute;left:39%;top:49%;width:22%;height:13%;border-radius:50%;background:var(--enemy-glow);opacity:.17;filter:blur(3px);animation:enemy-charge .58s ease-in-out infinite alternate}
-.live-flight [data-type=reaper] .enemy-charge{animation-duration:.36s}
-.live-flight [data-firing=true]:is([data-type=fang],[data-type=reaper]){filter:drop-shadow(0 0 7px var(--enemy-glow))}
-.live-flight [data-firing=true] .enemy-charge{opacity:.8;filter:blur(1px);animation:none}
-.live-flight [data-hit=true]:is([data-type=fang],[data-type=reaper]){filter:brightness(1.65) saturate(.68)}
-@keyframes enemy-charge{from{opacity:.10;transform:scaleX(.83)}to{opacity:.45;transform:scaleX(1.15)}}
-#cabinet.reduced .enemy-charge,.mission[data-held=true] .enemy-charge{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){.live-flight .enemy-charge{animation:none}}
+/* Exhaust originates in the painted rings, 203/336 px across the 540 px cel.
+   The cel is letterboxed inside the 1.55:1 element, so y=255 / 348. */
+.player{--thrust:.84;--port-x:37.6%;--starboard-x:62.2%;--engine-y:73.3%;--aura:#e4783e;--hot:#ffd392;--core:#fff6c4}
+#cabinet[data-engine=ember] .player{--aura:#df4252;--hot:#ff985d}
+#cabinet[data-engine=ice] .player{--aura:#5477d5;--hot:#b1e3ff;--core:#e6fbff}
+#cabinet[data-engine=aurora] .player{--aura:#a05bc7;--hot:#87f3bd;--core:#eeffee}
+#cabinet[data-engine=prism] .player{--aura:#e961a4;--hot:#8cf1df;--core:#fff5b3}
+#cabinet[data-hull=atlas] .player{--port-x:32.5%;--starboard-x:67.5%;--engine-y:83%}
+#cabinet:is([data-hull=razor],[data-hull=eclipse]) .player{--engine-y:77%}
+#cabinet .player .engine-flame{display:none;position:absolute;top:var(--engine-y);left:var(--port-x);width:11.5%;height:auto;overflow:visible;z-index:3;pointer-events:none;transform:translateX(-50%) scaleY(var(--thrust));transform-origin:50% 0;transition:transform .13s ease-out}
+#cabinet .player .engine-flame.starboard{left:var(--starboard-x)}
+#cabinet.art-hero .player .engine-flame{display:block}
+.nozzle-ring{display:none}
+#cabinet[data-hull]:not([data-hull=stock]) .nozzle-ring{display:block}
+.exhaust-aura{fill:var(--aura);opacity:.80}
+.exhaust-mid{fill:var(--hot)}
+.exhaust-white{fill:var(--core)}
+.exhaust-spark{stroke:var(--hot);opacity:.72}
+.engine-flame use{transform-origin:32px 6px;animation:exhaust-cels .32s steps(1,end) infinite}
+.engine-flame.starboard use{animation-delay:-.13s}
+@keyframes exhaust-cels{0%{transform:scale(.90,.78)}25%{transform:scale(1.04,1.03)}52%{transform:scale(.84,.72)}78%{transform:scale(.99,.94)}}
+.mission[data-held=true] .engine-flame use{animation-play-state:paused}
+#cabinet.reduced .engine-flame use{animation:none}
+#cabinet.reduced .player .engine-flame{transition:none;--thrust:.55!important}
+@media(prefers-reduced-motion:reduce){.engine-flame use{animation:none}#cabinet .player .engine-flame{transition:none;--thrust:.55!important}}
+
+/* Painted alpha cels, kept frontal. No glowing interface elements on the hull. */
+.live-flight :is(.scout-live,#scout-live)[data-type=fang]{background-image:url("./fang.webp");--enemy-glow:#ff8c64}
+.live-flight :is(.scout-live,#scout-live)[data-type=reaper]{background-image:url("./reaper.webp");--enemy-glow:#dd9aca}
+.live-flight [data-firing=true]:is([data-type=fang],[data-type=reaper]){filter:drop-shadow(0 0 5px var(--enemy-glow)) brightness(1.10)}
+.live-flight [data-hit=true]:is([data-type=fang],[data-type=reaper]){filter:brightness(1.37) saturate(.76)}
+.live-flight :is(.scout-live,#scout-live):is([data-type=fang],[data-type=reaper]){aspect-ratio:1.44}

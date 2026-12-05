@@ -126,7 +126,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     const type=q===1?'fang':q===2?'reaper':'scout';
     if(el.dataset.type===type)return;
     el.dataset.type=type;
-    el.innerHTML=type==='scout'?'':`<svg viewBox="0 0 200 118" aria-hidden="true"><use href="#${type}-art"></use></svg><i class="enemy-charge"></i>`;
+
   }
   function spawn(lane,index,q){
     const el=scout.cloneNode(false);el.removeAttribute('id');el.className='scout-live';
@@ -207,7 +207,9 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   function enemyVolley(z,q,count,speed){
     for(let i=0;i<count;i++){
       const offset=i-(count-1)/2;
-      enemyShot(z.x+offset*z.width*.18,z.y+z.width*.13,livePilot.x+offset*w*.09,livePilot.y,speed,q);
+      const ports=q===1?.81:q===2?.148:.18;
+      const muzzleY=q===1&&count===2?.095:q===2?.145:.13;
+      enemyShot(z.x+offset*z.width*ports,z.y+z.width*muzzleY,livePilot.x+offset*w*.09,livePilot.y,speed,q);
     }
   }
   function enemyShot(x,y,tx,ty,speed,q=0){
@@ -314,8 +316,8 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     pilotX+=strafe*dt;
     const thrust=held?.33:Math.min(1.65,.84+Math.abs(strafe)/Math.max(1,w)*.5+(q===2?.50:0)+(finale?.35:0));
     ship.style.setProperty('--thrust',thrust.toFixed(2));
-    const x=pilotX,y=h*(q===3?.81:.76),angle=0;
     const shipSize=Math.min(w*(q===3?.55:.65),q===3?275:322);
+    const x=pilotX,y=Math.min(h*(q===3?.81:.76),h-shipSize*.153-Math.min(34,h*.12)),angle=0;
     livePilot={x,y,angle,width:shipSize};
     boss.style.opacity=finale&&finale.burst?'0':String(Math.min(1,.22+enter*4));
     if(clock-lastBossImpact>.12)boss.dataset.hit='false';
