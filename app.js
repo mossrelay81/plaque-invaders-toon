@@ -7,12 +7,9 @@ const pilots = [
  {id:'sun',name:'Sunflare',label:'Solar rescue',paint:'#ffbc45',cost:55},
  {id:'violet',name:'Violet Ghost',label:'Night division',paint:'#a585ee',cost:90}
 ];
-const cues = [
- ['Outside, top teeth','Little circles all along the outside.'],
- ['Outside, bottom teeth','Follow the curve of your lower teeth.'],
- ['Inside surfaces','Brush behind your top and bottom teeth.'],
- ['Chewing surfaces','Brush the tops of the back teeth. Finish strong!']
-];
+const cues = ['Your top left','Your top right','Your bottom right','Your bottom left'];
+const surfaces = ['Outside surfaces','Inside surfaces','Chewing surfaces'];
+const brushHints = ['Start along the outside of this quarter.','Now get the inside of the same teeth.','Finish this quarter on the chewing surfaces.'];
 const KEY = 'plaque-toon-v1';
 const dateKey = (d = new Date()) => [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
 const yesterday = () => {const d=new Date();d.setDate(d.getDate()-1);return dateKey(d);};
@@ -21,7 +18,7 @@ try { raw = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
 const safeInt = (n) => Number.isSafeInteger(n) && n >= 0 ? n : 0;
 let save = {gems:safeInt(raw.gems),total:safeInt(raw.total),streak:safeInt(raw.streak),
  last:typeof raw.last==='string'?raw.last:'',owned:Array.isArray(raw.owned)?['comet',...raw.owned.filter(id=>id!=='comet'&&pilots.some(p=>p.id===id))]:['comet'],
- craft:raw.craft, sound:raw.sound===true, motion:raw.motion===true,
+ craft:raw.craft, sound:raw.audioSet===true?raw.sound!==false:true, music:raw.audioSet===true?raw.music!==false:true, audioSet:true, motion:raw.motion===true,
  cargo:raw.cargo&&safeInt(raw.cargo.amount)>0?{amount:safeInt(raw.cargo.amount),bonus:raw.cargo.bonus===true}:null};
 if (!save.owned.includes(save.craft)) save.craft='comet';
 const persist = () => {try { localStorage.setItem(KEY,JSON.stringify(save)); } catch { $('notice').textContent='Progress can only be kept while this page is open.'; }};
@@ -39,27 +36,35 @@ const go = (view, focus) => {
  app.dataset.view=view;
  if(focus) $(focus).focus({preventScroll:true});
 };
-let audio;
-const unlock = () => {if(!save.sound)return;try {const C=window.AudioContext||window.webkitAudioContext;if(C) {audio ||= new C();if(audio.state!=='running')audio.resume().catch(()=>{});}}catch{}};
-const tone = (hz=510, delay=0, length=.13) => {
- if(!save.sound||!audio||audio.state!=='running')return;
- const t=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();
- o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.095,t+.022);g.gain.exponentialRampToValueAtTime(.001,t+length);
- o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+length);
-};
 const mission=$('mission');
-const flight = window.PlaqueFlight?.($('flight-canvas'), mission, app);
+const score=window.PlaqueScore?.(status=>{app.dataset.audio=status;});
+const playFx=(kind)=>score?.fx(kind);
+const syncAudio=()=>{
+ if($('music'))$('music').checked=save.music;
+ if($('sound'))$('sound').checked=save.sound;
+ if($('sound-toggle')){
+  const audible=save.music||save.sound;
+  $('sound-toggle').setAttribute('aria-label',audible?'Mute game audio':'Unmute game audio');
+  $('sound-toggle').setAttribute('aria-pressed',String(!audible));
+ }
+ score?.configure(save.music,save.sound);
+};
+const unlock=()=>{if(save.sound||save.music)score?.unlock();};
+const flight=window.PlaqueFlight?.($('flight-canvas'),mission,app,playFx);
+const setMouth=(zone)=>{
+ $('mouth')?.querySelectorAll?.('[data-mouth]').forEach((el,index)=>{el.classList.toggle('lit',index===zone);el.classList.toggle('finished',index<zone);});
+};
 let run=null, tickId=null;
 const resetClock=()=>{clearInterval(tickId);tickId=null;};
 function launch() {
  if(save.cargo){debrief(false);return;}
  unlock();
- run={mode:'count',until:performance.now()+5000,remain:0,paused:false,q:-1,digit:-1};
+ run={mode:'count',until:performance.now()+5000,remain:0,paused:false,q:-1,surface:-1,digit:-1};
  delete mission.dataset.quarter;delete mission.dataset.final;
  mission.dataset.held='true';$('count').hidden=false;
  $('pause').textContent='Pause';$('pause').setAttribute('aria-pressed','false');
  $('timer').textContent='2:00';
- $('call-sign').textContent='GROUND CONTROL';$('cue').textContent='Grab your toothbrush';$('cue-detail').textContent='Launch in five seconds.';
+ $('call-sign').textContent='GROUND CONTROL';$('cue').textContent='Get your brush ready';setMouth(-1);$('cue-detail').textContent='Launch in five seconds.';
  for(const el of $('quarters').children) el.className='';
  go('mission');
  flight?.start();
@@ -70,9 +75,9 @@ function tick() {
  const now=performance.now();
  let left=run.until-now;
  if(run.mode==='count'){
-   if(left>0){const n=Math.ceil(left/1000);if(n!==run.digit){run.digit=n;$('count').textContent=n;tone(405);}return;}
+   if(left>0){const n=Math.ceil(left/1000);if(n!==run.digit){run.digit=n;$('count').textContent=n;playFx('count');}return;}
    run.mode='brush';run.until+=120000;left=run.until-now;
-   $('count').hidden=true;mission.dataset.held='false';tone(740);
+   $('count').hidden=true;mission.dataset.held='false';score?.begin();playFx('launch');
  }
  if(left<=0){complete();return;}
  const seconds=Math.ceil(left/1000);
@@ -80,13 +85,18 @@ function tick() {
  mission.dataset.final=String(seconds<=10);
  flight?.setProgress(Math.max(0,120000-left));
  const q=Math.min(3,Math.floor((120000-left)/30000));
+ const surface=Math.min(2,Math.floor(((120000-left)%30000)/10000));
  if(q!==run.q){
-   run.q=q;mission.dataset.quarter=String(q);
-   $('call-sign').textContent=q===3?'MOTHERSHIP IN RANGE':'BRUSH ZONE '+(q+1)+' / 4';
-   $('cue').textContent=cues[q][0];$('cue-detail').textContent=cues[q][1];
+   run.q=q;run.surface=-1;mission.dataset.quarter=String(q);score?.setPhase(q);setMouth(q);
+   $('cue').textContent=cues[q];
    [...$('quarters').children].forEach((el,i)=> {el.className=i<q?'done':i===q?'active':'';});
-   $('quarters').setAttribute('aria-label','Brushing zone '+(q+1)+' of 4');
-   if(q>0){tone(q===3?360:560);tone(q===3?520:685,.14);}
+   $('quarters').setAttribute('aria-label','Brushing quarter '+(q+1)+' of 4');
+   if(q>0)playFx('cue');
+ }
+ if(surface!==run.surface){
+   run.surface=surface;
+   $('call-sign').textContent='QUARTER '+(q+1)+' OF 4 · '+surfaces[surface].toUpperCase();
+   $('cue-detail').textContent=brushHints[surface];
  }
  if(q===3)$('boss-bar').style.width=(100*left/30000)+'%';
 }
@@ -97,10 +107,11 @@ function pause(force) {
  $('pause').textContent=run.paused?'Resume':'Pause';
  $('pause').setAttribute('aria-pressed',String(run.paused));
  mission.dataset.held=String(run.paused||run.mode==='count');
+ if(run.paused)score?.pause();else if(run.mode==='brush')score?.resume();
  if(!run.paused)tick();
 }
 function complete() {
- resetClock();run=null;flight?.stop();
+ resetClock();run=null;flight?.stop();score?.pause();
  const today=dateKey();
  let bonus=false;
  if(save.last!==today) {
@@ -111,10 +122,11 @@ function complete() {
  save.total++;
  save.cargo={amount:10+(bonus?50:0),bonus};
  persist();
- tone(450);tone(595,.13);tone(805,.26);
+ playFx('win');
  debrief(false);
 }
 function debrief(opened) {
+ $('debrief').classList.toggle('cargo-opened',opened);
  $('claim').hidden=opened;
  $('debrief-home').hidden=!opened;
  if(!opened){$('reward-text').textContent='Cargo secured';$('reward-detail').textContent='Tap to open your crystal cargo.';}
@@ -126,7 +138,7 @@ function claim() {
  save.gems+=amount;save.cargo=null;persist();deck();
  $('reward-text').textContent='+'+amount+' crystals';
  $('reward-detail').textContent=bonus?'Includes a seven-day streak bonus!':'Spend crystals on a new paint job in the hangar.';
- unlock();tone(590);tone(885,.12);debrief(true);
+ unlock();playFx('cargo');debrief(true);
 }
 function hangar(keepFocus) {
  $('hangar-gems').textContent=save.gems;
@@ -152,14 +164,18 @@ $('launch').onclick=launch;
 $('pause').onclick=()=>pause(false);
 let resumeAfterDialog=false;
 $('abort').onclick=()=>{if(!run)return;resumeAfterDialog=!run.paused;pause(true);$('confirm').returnValue='cancel';$('confirm').showModal();};
-$('confirm').addEventListener('close',()=>{if($('confirm').returnValue==='end'){resetClock();run=null;flight?.stop();deck();go('home','launch');}else if(resumeAfterDialog && !document.hidden){pause(false);}resumeAfterDialog=false;});
+$('confirm').addEventListener('close',()=>{if($('confirm').returnValue==='end'){resetClock();run=null;flight?.stop();score?.pause();deck();go('home','launch');}else if(resumeAfterDialog && !document.hidden){pause(false);}resumeAfterDialog=false;});
 $('claim').onclick=claim;
 $('debrief-home').onclick=()=>go('home','launch');
 $('hangar-open').onclick=()=>hangar();
 for(const el of document.querySelectorAll('[data-home]'))el.onclick=()=>{deck();go('home','launch');};
-$('settings-open').onclick=()=>go('settings','sound');
-$('sound').checked=save.sound;
-$('sound').onchange=e=>{save.sound=e.currentTarget.checked;persist();unlock();if(save.sound)tone(570,.17);};
+$('settings-open').onclick=()=>go('settings','music');
+syncAudio();
+$('music').onchange=e=>{save.music=e.currentTarget.checked;syncAudio();persist();unlock();};
+$('sound').onchange=e=>{save.sound=e.currentTarget.checked;syncAudio();persist();unlock();if(save.sound)playFx('cue');};
+$('sound-toggle').onclick=()=>{
+ const next=!(save.music||save.sound);save.music=next;save.sound=next;syncAudio();persist();unlock();
+};
 $('motion').checked=save.motion;
 $('motion').onchange=e=>{save.motion=e.currentTarget.checked;persist();app.classList.toggle('reduced',save.motion);};
 app.classList.toggle('reduced',save.motion);
@@ -167,7 +183,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)pause(
 window.addEventListener('pagehide',()=>{if(run)pause(true);});
 deck();
 const celArt=window.PLAQUE_ART || {};
-for(const [id,prop] of Object.entries({launch:'--cel-launch',asteroid:'--cel-asteroid',mothership:'--cel-mothership',hangar:'--cel-hangar',hero:'--cel-hero',hangarShip:'--cel-hangar-ship',scout:'--cel-scout',bossSprite:'--cel-boss-sprite'})){
+for(const [id,prop] of Object.entries({launch:'--cel-launch',asteroid:'--cel-asteroid',mothership:'--cel-mothership',hangar:'--cel-hangar',hero:'--cel-hero',hangarShip:'--cel-hangar-ship',expressions:'--cel-expressions',scout:'--cel-scout',bossSprite:'--cel-boss-sprite'})){
  if(!celArt[id]) continue;
  const img = new Image();
  img.onload = () => {app.style.setProperty(prop, 'url("' + celArt[id] + '")');app.classList.add('art-'+id);};

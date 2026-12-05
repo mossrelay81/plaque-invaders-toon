@@ -110,3 +110,77 @@ h1 em{color:inherit}.ribbon{letter-spacing:.21em;font-size:clamp(.73rem,3.4vw,1.
 .live-flight .trail::before{left:2%}.live-flight .trail::after{right:2%}
 .mission.live-flight[data-quarter="3"] .player{bottom:auto}
 .live-flight .flight-stage{overflow:hidden}
+
+/* Cel-cut arcade presentation with an instrument-panel brushing guide. */
+.home .cover::before{transform-origin:50% 53%;animation:cel-intro 1.15s cubic-bezier(.15,.79,.25,1) both,cel-drift 18s 1.15s ease-in-out infinite alternate}
+.title-stars{position:absolute;inset:-4% -11%;z-index:2;pointer-events:none;background:
+  radial-gradient(ellipse at 26% 34%,#ffe9b0 0 1px,transparent 3px),
+  radial-gradient(ellipse at 78% 14%,#ffe9b0 0 1px,transparent 4px),
+  radial-gradient(ellipse at 52% 65%,#fff2c8 0 1px,transparent 3px),
+  radial-gradient(ellipse at 29% 85%,#fdd8cb 0 1px,transparent 3px);
+  animation:drifting-stars 10s linear infinite;
+}
+.title-stars::after{content:"";position:absolute;top:22%;left:62%;width:58px;height:1px;transform:rotate(-32deg);background:linear-gradient(90deg,transparent,#ffebbd);animation:title-comet 7s 1s ease-out infinite}
+.home:not([hidden]) h1{animation:wordmark-entrance .75s .10s cubic-bezier(.14,.88,.29,1.2) both}
+.home:not([hidden]) h1 em{display:inline-block;animation:subtitle-entrance .65s .22s cubic-bezier(.14,.88,.29,1.2) both}
+.home:not([hidden]) .ribbon{animation:panel-entrance .62s .41s ease-out both}
+.home:not([hidden]) .mast::before,.home:not([hidden]) .mast::after{animation:swoosh-entrance .85s .10s cubic-bezier(.12,.93,.28,1) both}
+.home:not([hidden]) .stats,.home:not([hidden]) .actions{animation:panel-entrance .54s .34s ease-out both}
+.panel:not(.show-hangar):not([hidden]) .paper{animation:panel-entrance .4s ease-out both}
+.show-hangar:not([hidden]) .craft{animation:panel-entrance .38s ease-out both}
+.show-hangar:not([hidden]) .craft:nth-child(2){animation-delay:.06s}.show-hangar:not([hidden]) .craft:nth-child(3){animation-delay:.12s}.show-hangar:not([hidden]) .craft:nth-child(4){animation-delay:.18s}
+.cargo-rays{display:none;position:absolute;left:50%;top:59px;width:174px;height:174px;background:repeating-conic-gradient(from 12deg,#ae7ee950 0 11deg,transparent 11deg 23deg);mask-image:radial-gradient(#000 0%,#0009 45%,transparent 72%);transform:translate(-50%,-50%);pointer-events:none}
+.reward-bay{position:relative;isolation:isolate;overflow:hidden}.cargo-opened .cargo-rays{display:block;animation:cargo-reveal .78s cubic-bezier(.15,.89,.26,1) both}
+.cargo-opened .crystal{position:relative;animation:crystal-reveal .63s cubic-bezier(.17,.84,.29,1) both,float 3s .65s ease-in-out infinite}
+.hud-top{position:relative;display:flex;min-height:20px;align-items:flex-start;justify-content:space-between}
+.sound-shortcut{position:absolute;right:0;top:0;z-index:5;width:36px;min-height:36px;padding:0;border-radius:9px;font-size:1rem}
+.sound-shortcut[aria-pressed=true]{opacity:.68;text-decoration:line-through}
+.mission .clock{margin-top:-5px}
+.comms{display:grid;grid-template-columns:73px minmax(0,1fr);gap:9px;align-items:center;text-align:left;padding:6px 9px;border-inline-start:3px solid #f9c494;min-height:80px}
+.brush-copy{min-width:0}.comms span{font-size:clamp(.57rem,2.5vw,.72rem);letter-spacing:.068em;line-height:1.16;display:block}
+.comms strong{margin-top:3px;text-transform:none;font-size:clamp(1.17rem,4.9vw,1.66rem)}
+.comms p{font-size:.76rem;margin:3px 0 0}
+.mouth{border-radius:9px;background:#15162f;display:flex;justify-content:center;align-items:center}
+.mouth svg{width:100%;height:auto;display:block}
+.mouth-outline{fill:#1d1833;stroke:#966888;stroke-width:4}
+.mouth-grid{stroke:#886989;stroke-width:2.5;stroke-dasharray:3 3;opacity:.78}
+.mouth-q{fill:#ad95b2;stroke:#523759;stroke-width:2}
+.mouth-q.finished{fill:#9ad7a1}
+.mouth-q.lit{fill:#fff0b9;stroke:#f09679;stroke-width:3.2;filter:drop-shadow(0 0 6px #ff926f);animation:brush-quarter-pulse 1.75s ease-in-out infinite}
+.scene-event{position:absolute;left:0;right:0;top:9%;text-align:center;z-index:7;opacity:0;pointer-events:none;padding:0 8px}
+.scene-event[data-visible=true]{opacity:1;animation:cel-banner 1.34s both}
+.scene-event span{display:inline-block;background:#2b1638ed;border-block:2px solid #fe9d8a;border-left:3px solid #fe9d8a;color:#ffe8bf;font-size:clamp(.79rem,4.2vw,1.3rem);font-weight:1000;font-style:italic;letter-spacing:.035em;line-height:1;padding:7px 15px;transform:skewX(-8deg)}
+.alien-cut{position:absolute;right:2px;top:4%;width:31%;z-index:6;opacity:0;transform:translateX(12px) skewX(-5deg);transition:opacity .13s,transform .19s;pointer-events:none;overflow:hidden;border:2px solid #ffc497;border-radius:11px;background:#311d42;box-shadow:0 3px #0a1024}
+.alien-cut[data-visible=true]{opacity:1;transform:translateX(0) skewX(0)}
+.alien-cut i{display:block;height:auto;aspect-ratio:1.45;background:var(--cel-expressions,none) 0% 50% / 300% auto no-repeat;transform-origin:center;animation:portrait-cel .44s steps(3,jump-end) both}
+.alien-cut[data-frame="1"] i{background-position:50% center}.alien-cut[data-frame="2"] i{background-position:100% center}
+.alien-cut span{font:800 clamp(.5rem,1.85vw,.67rem) ui-monospace,monospace;color:#ffe4c0;padding:4px 2px;text-align:center;display:block;letter-spacing:.02em}
+.cabinet:not(.art-expressions) .alien-cut{display:none}
+.live-flight .scout-live{display:block;position:absolute;left:0;top:0;aspect-ratio:1.69;z-index:1;background:var(--cel-scout,none) center / contain no-repeat}
+.scout-live[data-firing=true]{filter:drop-shadow(0 0 7px #d1f48a)}
+.scout-live[data-hit=true]{filter:brightness(1.36) saturate(.79)}
+.live-flight .player[data-shield=true]::after{content:"";position:absolute;inset:-8% 3% -5%;border:2px solid #a6faea;border-radius:46%;box-shadow:0 0 11px #8cf4ea,inset 0 0 9px #8cf4eaa0;pointer-events:none}
+.mission .count{padding:6px 0;font-family:system-ui;font-style:italic;line-height:.92;animation:count-in .55s ease-out both;top:35%}
+@keyframes cel-intro{from{transform:scale(1.13);opacity:.6}to{transform:scale(1.02);opacity:1}}
+@keyframes cel-drift{from{transform:translate(0,0) scale(1.02)}to{transform:translate(-1.15%,1.02%) scale(1.085)}}
+@keyframes drifting-stars{0%{transform:translate(-2%,-3%);opacity:.38}50%{opacity:.8}100%{transform:translate(3%,4%);opacity:.45}}
+@keyframes title-comet{0%,71%{opacity:0;translate:-90px 58px}74%{opacity:1}82%,100%{opacity:0;translate:185px -116px}}
+@keyframes wordmark-entrance{from{opacity:0;transform:translate(-26px,10px) rotate(-9deg) skewX(-10deg) scale(.84)}to{opacity:1;transform:rotate(-5deg) skewX(-6deg) scale(1)}}
+@keyframes subtitle-entrance{from{opacity:0;translate:46px -2px}to{opacity:1;translate:0 0}}
+@keyframes swoosh-entrance{from{clip-path:polygon(0 86%,0 45%,0 0,0 62%,0 100%)}}
+@keyframes panel-entrance{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes cargo-reveal{from{opacity:0;scale:.28;rotate:-33deg}to{opacity:1;scale:1.22;rotate:28deg}}
+@keyframes crystal-reveal{from{scale:.73;rotate:-22deg}to{scale:1;rotate:0deg}}
+@keyframes brush-quarter-pulse{50%{filter:drop-shadow(0 0 9px #ffad82);stroke:#ffc29a}}
+@keyframes cel-banner{0%{opacity:0;translate:-24% 0}16%,71%{opacity:1;translate:0 0}100%{opacity:0;translate:21% 0}}
+@keyframes count-in{from{opacity:0;scale:1.2}to{opacity:1;scale:1}}
+@keyframes portrait-cel{from{scale:1.15;translate:3px 0}to{scale:1;translate:0 0}}
+@media(max-width:350px){.comms{grid-template-columns:62px minmax(0,1fr);min-height:72px}.comms p{font-size:.70rem}}
+.alien-cut i{aspect-ratio:1.26}
+.alien-cut[data-visible=true][data-frame="0"] i{animation:pilot-attack 1.04s steps(1,end) both}
+.alien-cut[data-visible=true][data-frame="1"] i{animation:pilot-scare 1.05s steps(1,end) both}
+.alien-cut[data-visible=true][data-frame="2"] i{animation:pilot-grin 1.13s steps(1,end) both}
+@keyframes pilot-attack{0%{background-position:100% center;scale:1.045}19%,100%{background-position:0% center;scale:1}}
+@keyframes pilot-scare{0%{background-position:0% center;scale:1}13%,100%{background-position:50% center;scale:1.08}}
+@keyframes pilot-grin{0%{background-position:0% center;scale:1}22%,100%{background-position:100% center;scale:1.06}}
+.scene-event{top:34%}
