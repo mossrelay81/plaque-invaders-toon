@@ -751,3 +751,6 @@ body:has(#cabinet[data-view=launch-film]){overflow:hidden}
 @media(orientation:landscape){
  #comet-film{object-fit:contain;background:#100e22}
 }
+
+#brush-slots{margin:.18rem 0 .20rem;text-align:center;font:600 clamp(.71rem,2.8vw,.84rem)/1.18 system-ui,sans-serif;color:#e9f1ff;text-shadow:0 1px 4px #091126}
+#launch[aria-disabled=true]{cursor:default;opacity:.81;filter:saturate(.5)}

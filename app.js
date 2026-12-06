@@ -41,7 +41,32 @@ const surfaces = ['Outside surfaces','Inside surfaces','Chewing surfaces'];
 const brushHints = ['Brush the outside to charge your shield.','Brush the inside to hold the shield.','Brush the chewing surfaces to power the counterattack.'];
 const LAUNCH_MS=5000, MISSION_MS=120000, SECTION_MS=24000, BOSS_PHASE=4, CARD_MS=3800;
 const frontHints=['Gently brush across the top front teeth, then behind them.','Gently brush across the bottom front teeth, then behind them.'];
-const KEY = 'plaque-toon-v1';
+const KEY = 'plaque-toon-v1',SLOT_KEY='plaque-brush-slots-v1';
+const slotMemory=Object.create(null);
+function brushSlot(now=new Date()){
+ const day=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+ return {day,bit:now.getHours()<12?1:2};
+}
+function slotLedger(){
+ let disk={};try{const parsed=JSON.parse(localStorage.getItem(SLOT_KEY)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))disk=parsed;}catch{}
+ const result=Object.create(null);
+ for(const source of [disk,slotMemory])for(const [day,mask] of Object.entries(source)){
+  if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isInteger(mask)&&mask>0&&mask<=3)result[day]=(result[day]||0)|mask;
+ }
+ return result;
+}
+function slotIsDone(slot){return !!((slotLedger()[slot.day]||0)&slot.bit);}
+function finishSlot(slot){
+ const ledger=slotLedger();
+ if((ledger[slot.day]||0)&slot.bit)return false;
+ ledger[slot.day]=(ledger[slot.day]||0)|slot.bit;
+ slotMemory[slot.day]=ledger[slot.day];
+ const recent=Object.keys(ledger).sort().slice(-16);
+ if(!recent.includes(slot.day))recent.push(slot.day);
+ try{localStorage.setItem(SLOT_KEY,JSON.stringify(Object.fromEntries(recent.map(day=>[day,ledger[day]]))));}
+ catch{$('notice').textContent='Brushing slots can only be remembered while this page stays open.';}
+ return true;
+}
 let raw = {};
 try { raw = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
 const safeInt = (n) => Number.isSafeInteger(n) && n >= 0 ? n : 0;
@@ -57,11 +82,19 @@ for(const [cat,items] of Object.entries(hangarCatalog)){
  if(!owned.includes(save[equippedKey[cat]]))save[equippedKey[cat]]=owned[0];
 }
 const persist = () => {try { localStorage.setItem(KEY,JSON.stringify(save)); } catch { $('notice').textContent='Progress can only be kept while this page is open.'; }};
+function updateBrushDeck(){
+ const slot=brushSlot(),mask=slotLedger()[slot.day]||0,done=!!(mask&slot.bit),locked=done&&!save.cargo,button=$('launch'),label=$('brush-slots');
+ button.textContent=save.cargo?'Open mission cargo':locked?'Brushing slot complete':slot.bit===1?'Launch morning mission':'Launch afternoon mission';
+ button.setAttribute('aria-disabled',String(locked));
+ const next=done?(slot.bit===1&&!(mask&2)?'Next launch at noon.':'Next launch tomorrow morning.'):'';
+ const message='Morning: '+(mask&1?'done':'open')+' · PM: '+(mask&2?'done':'open')+(next?' · '+next:'');
+ if(label.textContent!==message)label.textContent=message;
+}
 const deck = () => {
  $('gems').textContent=save.gems;
  $('streak').textContent=save.total;
  $('total').textContent=save.total;
- $('launch').textContent=save.cargo?'Open mission cargo':'Launch mission';
+ updateBrushDeck();
  const defined=ships.find(p=>p.id===save.craft);
  app.style.setProperty('--paint',defined.paint);
  app.dataset.craft=defined.id;
@@ -153,7 +186,7 @@ function staticEpisode(focusText=false){
 function finishEpisode(fromGesture=false){
  if(app.dataset.view!=='intro')return;
  const focus=fromGesture||episode.contains(document.activeElement);
- go('home',focus?'launch':null);
+ updateBrushDeck();go('home',focus?'launch':null);
  if(fromGesture){
   pendingOpeningGesture=false;
   if(!openingPlaying())startOpening();
@@ -246,9 +279,12 @@ function startCels(){
  filmFrame=requestAnimationFrame(animate);
 }
 function launch() {
+ if(run)return;
  if(save.cargo){score?.pause();debrief(false);return;}
+ const slot=brushSlot();
+ if(slotIsDone(slot)){updateBrushDeck();return;}
  unlock();if(!openingStarted)score?.pause();
- run={mode:'count',until:performance.now()+LAUNCH_MS,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false};
+ run={slot,mode:'count',until:performance.now()+LAUNCH_MS,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false};
  delete mission.dataset.quarter;delete mission.dataset.final;delete mission.dataset.front;delete mission.dataset.finale;delete mission.dataset.frontRow;delete mission.dataset.surface;
  mission.dataset.held='true';
  $('film-pause').textContent='Pause launch';$('film-pause').setAttribute('aria-pressed','false');film.dataset.paused='false';film.dataset.movie='false';if(filmVideo&&Number.isFinite(filmVideo.duration))try{filmVideo.currentTime=0;}catch{}
@@ -344,6 +380,7 @@ function pause(force) {
 }
 // Save when the timer finishes, not when the animation or reward is opened.
 function recordBrush() {
+ if(!run?.slot||!finishSlot(run.slot)){deck();return;}
  save.total++;
  const bonus=save.total%7===0;
  save.cargo={amount:10+(bonus?50:0),bonus};
@@ -352,7 +389,7 @@ function recordBrush() {
 function complete() {
  resetClock();run=null;flight?.stop();score?.pause();
  playFx('win');
- debrief(false);
+ if(save.cargo)debrief(false);else go('home','launch');
 }
 function debrief(opened) {
  $('debrief').classList.toggle('cargo-opened',opened);
@@ -493,7 +530,7 @@ $('abort').onclick=requestCancel;$('film-cancel').onclick=requestCancel;
 $('confirm').addEventListener('close',()=>{if($('confirm').returnValue==='end'){resetClock();endCels();run=null;flight?.stop();score?.pause();deck();go('home','launch');}else if(resumeAfterDialog && !document.hidden){pause(false);}resumeAfterDialog=false;});
 $('claim').onclick=claim;
 $('chest-art').onclick=claim;
-$('debrief-home').onclick=()=>go('home','launch');
+$('debrief-home').onclick=()=>{updateBrushDeck();go('home','launch');};
 $('hangar-open').onclick=()=>{score?.pause();hangar();};
 for(const el of document.querySelectorAll('[data-home]'))el.onclick=()=>{deck();go('home','launch');};
 $('settings-open').onclick=()=>{score?.pause();go('settings','music');};
@@ -509,9 +546,13 @@ $('motion').onchange=e=>{save.motion=e.currentTarget.checked;persist();app.class
 app.classList.toggle('reduced',save.motion);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){if(run)pause(true);else score?.pause();setOpeningState();}
- else if(!run&&['intro','home'].includes(app.dataset.view))startOpening();
+ else if(!run&&['intro','home'].includes(app.dataset.view)){updateBrushDeck();startOpening();}
 });
 window.addEventListener('pagehide',()=>{if(run)pause(true);});
+window.addEventListener('focus',updateBrushDeck);
+window.addEventListener('pageshow',updateBrushDeck);
+window.addEventListener('storage',e=>{if(e.key===SLOT_KEY)updateBrushDeck();});
+setInterval(()=>{if(!document.hidden&&app.dataset.view==='home')updateBrushDeck();},15000);
 deck();startOpening();
 const celAssetUrls={};
 function loadCelAssets(){
