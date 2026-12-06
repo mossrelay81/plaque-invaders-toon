@@ -623,21 +623,109 @@ button.cargo-chest:disabled{cursor:default}
  .episode-buttons{gap:5px}
 }
 
-/* The launch clock stays legible beside the ship's cel-lit drop into flight. */
-.mission[data-entry=true] #count{
- top:29%;left:4%;width:clamp(76px,24%,137px);padding:5px 5px 4px;
- animation:none!important;opacity:1;z-index:8;
- transform:skewX(-7deg);font-size:clamp(3.1rem,13vw,5.5rem);font-style:italic;line-height:.86;
- color:#fff0be;text-shadow:0 3px #9a586b,2px 5px #24192b;
- background:linear-gradient(110deg,#271a3af5,#352243db 74%,#23182de6);
- box-shadow:0 3px 0 #100e22,inset 0 2px #ab769d55;
- border:1px solid #e7a68b;border-left:4px solid #fa8c7a;border-radius:3px
+/* Three release cels, wholly separate from the combat deck. */
+#cabinet[data-view=launch-film]{max-width:none;border:0;overflow:hidden}
+body:has(#cabinet[data-view=launch-film]){overflow:hidden}
+.launch-film{
+ position:relative;height:100svh;height:100dvh;min-height:0;isolation:isolate;overflow:hidden;
+ --film-door:0%;--film-step:0;--film-cloud-shift:0%;--film-streak-shift:0%;
+ background:#131127;color:#ffebc1;
 }
-.mission[data-entry=true] #count::before{
- content:"DROP-IN";display:block;margin:0 0 6px;color:#f8c3a4;letter-spacing:.17em;
- font:800 .62rem/1.1 ui-monospace,monospace;text-shadow:none
+.film-scenes,.film-shot,.film-matte{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.film-shot{display:none}
+.launch-film[data-shot=bay] .film-bay,.launch-film[data-shot=drop] .film-drop,.launch-film[data-shot=vector] .film-vector{display:block}
+.film-bay{
+ background:radial-gradient(ellipse at 50% 44%,#dd9c8248,transparent 43%),
+  repeating-linear-gradient(0deg,#ffaf942b 0 1px,transparent 1px 47px),linear-gradient(#1c1530,#533049 52%,#1d162e 94%);
 }
-.mission[data-entry=true] .flight-stage{isolation:isolate}
-.reduced .mission[data-entry=true] #count::before{content:"READY"}
-@media(prefers-reduced-motion:reduce){.mission[data-entry=true] #count::before{content:"READY"}}
-@media(max-height:480px) and (orientation:landscape){.mission[data-entry=true] #count{top:27%;font-size:clamp(2.25rem,11vh,3rem);padding-block:4px}}
+.film-bay::before{
+ content:"";position:absolute;inset:12% 0 16%;clip-path:polygon(17% 0,83% 0,92% 16%,92% 85%,83% 100%,17% 100%,8% 85%,8% 16%);
+ background:linear-gradient(90deg,#b77e89 0 1%,#432644 1% 12%,#fbb079 12% 13%,#2c2038 13% 87%,#ffd79c 87% 88%,#432644 88% 99%,#b77e89 99%);
+ box-shadow:inset 0 0 31px #ef9886a6;
+}
+.film-floor{
+ position:absolute;inset:56% -40% -14%;transform:perspective(420px) rotateX(63deg);transform-origin:center top;
+ background:repeating-linear-gradient(90deg,#f8a98b64 0 2px,transparent 2px 58px),
+  repeating-linear-gradient(0deg,#d9a0bb55 0 2px,transparent 2px 51px),#291f3a;
+}
+.film-door{
+ position:absolute;top:15%;bottom:16%;width:44%;background:repeating-linear-gradient(153deg,transparent 0 70px,#ffc39c56 70px 72px,#512e47 72px 78px,transparent 78px 111px),
+  linear-gradient(90deg,#23223d,#5a394e 65%,#2d223a);outline:2px solid #e3a188;
+ box-shadow:inset 0 12px 0 #242337,inset 0 -7px #25182b,0 0 25px #ffc08767;
+}
+.film-door-left{left:6%;transform:translateX(calc(-1 * var(--film-door)))}
+.film-door-right{right:6%;transform:translateX(var(--film-door)) scaleX(-1)}
+.film-bay-sill{position:absolute;top:14%;left:5%;right:5%;height:4.5%;background:repeating-linear-gradient(121deg,#bd745c 0 13px,#49283d 14px 28px);
+ border:2px solid #ffc899;box-shadow:0 0 11px #ff9f7768;clip-path:polygon(2% 0,98% 0,100% 100%,0 100%)}
+.film-drop{
+ background:radial-gradient(ellipse at 48% 39%,#d4a4b77f,transparent 41%),linear-gradient(155deg,#273253 0%,#5a4870 33%,#935b80 61%,#5b334e 100%);
+}
+.film-cloud{
+ position:absolute;width:136%;height:29%;left:-17%;top:20%;opacity:.63;
+ background:#e4acba;transform:rotate(-26deg) translateX(var(--film-cloud-shift));
+ clip-path:polygon(0 81%,18% 75%,27% 60%,44% 64%,49% 52%,59% 44%,69% 40%,73% 26%,84% 30%,88% 13%,100% 19%,100% 49%,85% 49%,76% 66%,57% 68%,50% 85%,22% 88%,11% 98%,0 100%);
+}
+.film-cloud.second{top:58%;left:-5%;height:32%;background:#f6c7b5;opacity:.41;transform:rotate(-26deg) translateX(calc(var(--film-cloud-shift) * 1.7))}
+.film-streaks{
+ position:absolute;inset:-36%;transform:rotate(-34deg) translateY(var(--film-streak-shift));
+ background:repeating-linear-gradient(90deg,transparent 0 53px,#ffdcad27 54px 55px,transparent 56px 76px,#ffeacf57 77px 79px,transparent 80px 135px);
+ mask-image:repeating-linear-gradient(0deg,transparent 0 47px,black 52px 241px,transparent 256px 342px);opacity:.79;
+}
+.film-vector{
+ background:radial-gradient(ellipse at 50% 40%,#6e3c62 0%,#342349 31%,#14152f 63%,#0d1027 98%);
+}
+.film-vector::before{
+ content:"";position:absolute;inset:-5%;background:
+  radial-gradient(circle at 19px 51px,#f9dbb1 0 1.2px,transparent 2px) 0 0/91px 100px,
+  radial-gradient(circle at 77px 29px,#aaefde 0 .8px,transparent 2px) 0 0/127px 166px;opacity:.68;
+}
+.film-planet{
+ width:135%;height:54%;border-radius:50% 50% 0 0;position:absolute;bottom:-32%;left:-16%;transform:rotate(-12deg) scale(calc(1 + .22 * var(--film-step)));
+ background:repeating-linear-gradient(0deg,transparent 0 22px,#ba71865e 23px 36px),radial-gradient(ellipse at 24% 15%,#ffbe92,#975c88 54%,#352547);border-top:4px solid #ffd3a4;box-shadow:0 -6px 44px #e89b778a;
+}
+.film-vector-lines{
+ position:absolute;inset:-9%;transform:scale(calc(1 + .52 * var(--film-step)));
+ background:repeating-conic-gradient(from 43deg at 51% 42%,transparent 0 14deg,#fbe2bb5a 14.6deg 14.82deg,transparent 15deg 25deg,#d7abb13c 25deg 25.44deg);
+ mask-image:radial-gradient(ellipse at 51% 42%,transparent 0 19%,#000 25%,transparent 64%);opacity:.74
+}
+.film-terminator{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#ffd59f6b,transparent 22%);mix-blend-mode:screen}
+.film-rig{
+ width:clamp(134px,56vw,336px);position:absolute;left:51%;top:60%;z-index:1;
+ transform:translate(-50%,-50%);transform-origin:center;will-change:transform,left,top;
+}
+#cabinet .film-rig .player{
+ position:relative;inset:auto;transform:none;animation:none!important;width:100%;margin:0;
+ filter:drop-shadow(2px 4px #120e24) drop-shadow(0 0 13px #ffb28650)
+}
+.film-rig .player svg{overflow:visible}
+.launch-film[data-paused=true] *{animation-play-state:paused!important}
+.film-matte{z-index:2;box-shadow:inset 0 0 66px #0809167f;
+ background:repeating-linear-gradient(#080b1900 0 3px,#080b191a 4px 5px);
+ border-block:7px solid #100c25
+}
+.film-stamp,.film-time,.film-controls{
+ position:absolute;z-index:3;margin:0;left:max(20px,env(safe-area-inset-left,0px));right:max(20px,env(safe-area-inset-right,0px));
+}
+.film-stamp{
+ top:max(22px,calc(env(safe-area-inset-top,0px) + 10px));display:flex;align-items:center;justify-content:space-between;gap:9px;
+ color:#a6f0d5;text-shadow:0 2px #0e152b;letter-spacing:.105em;font:800 clamp(.58rem,2.4vw,.82rem)/1.13 ui-monospace,monospace;
+}
+.film-stamp span{padding:6px 8px;background:#19142adb;border-left:2px solid #f3a688}
+.film-stamp span:last-child{color:#ffdfaa;text-align:right;border-left-color:#a7f1d4}
+.film-time{
+ right:auto;top:12%;min-width:94px;width:max-content;text-align:left;transform:skewX(-6deg);
+ padding:7px 11px 5px 10px;background:#17152ee9;border:1px solid #f5b79b;border-left:3px solid #ec887c;box-shadow:0 3px #0c1328;
+}
+.film-time span{display:block;color:#ffe6b8;letter-spacing:.08em;font:800 .62rem/1.22 ui-monospace,monospace}
+.film-time #count{
+ display:block;visibility:visible;opacity:1;position:static;min-width:0;padding:0;margin:2px 0 0;
+ font:1000 italic clamp(3rem,16vw,6rem)/.85 system-ui,sans-serif;color:#fff1c5;text-shadow:0 3px #8d5069,2px 5px #261b38;
+ animation:none!important
+}
+.film-controls{bottom:max(19px,calc(env(safe-area-inset-bottom,0px) + 8px));display:flex;gap:9px;justify-content:flex-end}
+.film-controls button{min-height:44px;padding:7px 11px;background:#1a1630ed;color:#ffedc7;border:1px solid #ddb193;font-size:clamp(.69rem,3vw,.87rem)}
+.film-controls #film-pause{background:#ffdfac;border-color:#ffd298;color:#241734}
+@media(max-height:480px) and (orientation:landscape){
+ .film-rig{width:clamp(132px,49dvh,260px)}
+ .film-time{top:25%}.film-time #count{font-size:clamp(2.7rem,16dvh,4.1rem)}
+}

@@ -188,22 +188,66 @@ function phaseCard(q,lower=false){
  $('phase-instruction').textContent=q===BOSS_PHASE?(lower?'Brush the front and behind':'TOP FRONT, THEN BOTTOM FRONT'):'Switch to this part of your mouth';
  card.hidden=false;card.classList.remove?.('arrive');void card.offsetWidth;card.classList.add('arrive');
 }
-let run=null, tickId=null;
+let run=null, tickId=null, filmFrame=0;
+const film=$('launch-film'), filmRig=$('film-rig');
 const resetClock=()=>{clearInterval(tickId);tickId=null;};
+const endCels=()=>{if(filmFrame)cancelAnimationFrame(filmFrame);filmFrame=0;};
+function paintFilm(remaining){
+ const t=Math.max(0,Math.min(1,1-remaining/LAUNCH_MS));
+ const calm=save.motion||episodeMotion?.matches;
+ let shot='bay',x=51,y=60,scale=.91,tilt=0,wake=.44,step=0;
+ if(!calm){
+  if(t<.32){
+   step=t/.32;const smooth=step*step*(3-2*step);
+   x=50+3*smooth;y=67-9*smooth;scale=1.10-.29*smooth;tilt=3-8*smooth;
+   wake=.45+.63*smooth;
+  }else if(t<.70){
+   shot='drop';step=(t-.32)/.38;
+   const glide=step*step*(3-2*step);
+   x=25+53*glide;y=27+40*glide;scale=.40+.87*glide;tilt=-25+44*glide;wake=.84+1.25*Math.sin(Math.PI*step);
+  }else{
+   shot='vector';step=(t-.70)/.30;
+   const glide=1-(1-step)**2;
+   x=59-9*glide;y=75-38*glide;scale=1.14-.87*glide;tilt=8-8*glide;wake=1.53-.88*glide;
+  }
+ }
+ if(film.dataset.shot!==shot){
+  film.dataset.shot=shot;
+  $('film-shot-label').textContent=calm?'GET READY':{bay:'BAY RELEASE',drop:'THE DROP',vector:'VECTOR SET'}[shot];
+ }else if(calm)$('film-shot-label').textContent='GET READY';
+ film.dataset.calm=String(!!calm);
+ const value=(key,value)=>film.style.setProperty(key,value);
+ value('--film-door',(step*56).toFixed(2)+'%');value('--film-step',step.toFixed(4));
+ value('--film-cloud-shift',(-step*27).toFixed(2)+'%');value('--film-streak-shift',(-step*22).toFixed(2)+'%');
+ filmRig.style.transform='translate(-50%,-50%) rotate('+tilt.toFixed(2)+'deg) scale('+scale.toFixed(3)+')';
+ filmRig.style.left=x.toFixed(2)+'%';filmRig.style.top=y.toFixed(2)+'%';
+ $('film-starship').style.setProperty('--thrust',wake.toFixed(2));
+}
+function startCels(){
+ endCels();
+ const animate=now=>{
+  if(!run||run.mode!=='count'||run.paused){filmFrame=0;return;}
+  paintFilm(run.until-now);filmFrame=requestAnimationFrame(animate);
+ };
+ paintFilm(run.until-performance.now());
+ if(!(save.motion||episodeMotion?.matches))filmFrame=requestAnimationFrame(animate);
+}
 function launch() {
  if(save.cargo){score?.pause();debrief(false);return;}
  unlock();if(!openingStarted)score?.pause();
  run={mode:'count',until:performance.now()+LAUNCH_MS,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false};
  delete mission.dataset.quarter;delete mission.dataset.final;delete mission.dataset.front;delete mission.dataset.finale;delete mission.dataset.frontRow;delete mission.dataset.surface;
- mission.dataset.held='true';mission.dataset.entry='true';$('count').hidden=false;
+ mission.dataset.held='true';
+ $('film-pause').textContent='Pause launch';$('film-pause').setAttribute('aria-pressed','false');film.dataset.paused='false';
+ $('film-starship').dataset.ordnance=String(!!(armoury.find(p=>p.id===save.weapon).count%2));
  $('pause').disabled=false;$('abort').disabled=false;
  $('pause').textContent='Pause';$('pause').setAttribute('aria-pressed','false');
  $('timer').textContent='2:00';
  $('brush-charge').firstElementChild?.style.setProperty('width','0%');
  $('call-sign').textContent='GROUND CONTROL';$('cue').textContent='Get your brush ready';setMouth(-1);$('cue-detail').textContent='Launch in five seconds.';
  for(const el of $('quarters').children) el.className='';$('phase-card').hidden=true;
- go('mission');
- flight?.start(armoury.find(p=>p.id===save.weapon),{deadline:run.until,duration:LAUNCH_MS});
+ go('launch-film','film-pause');
+ startCels();
  resetClock();tickId=setInterval(tick,90);tick();
 }
 function tick() {
@@ -212,8 +256,12 @@ function tick() {
  let left=run.until-now;
  if(run.mode==='count'){
    if(left>0){const n=Math.ceil(left/1000);if(n!==run.digit){run.digit=n;$('count').textContent=n;playFx('count');}return;}
-   run.mode='brush';run.until+=MISSION_MS;left=run.until-now;
-   $('count').hidden=true;delete mission.dataset.entry;flight?.setEntry?.();mission.dataset.held='false';score?.begin();playFx('launch');
+   // A hard cut puts the deck and game renderer on-screen only at zero.
+   endCels();
+   const focus=film.contains(document.activeElement);
+   run.mode='brush';run.until=now+MISSION_MS;left=MISSION_MS;
+   mission.dataset.held='false';go('mission',focus?'pause':null);
+   flight?.start(armoury.find(p=>p.id===save.weapon));score?.begin();playFx('launch');
  }
  if(left<=0){
    resetClock();run.mode='finale';$('phase-card').hidden=true;recordBrush();mission.dataset.held='false';delete mission.dataset.front;
@@ -272,7 +320,12 @@ function pause(force) {
  $('pause').textContent=run.paused?'Resume':'Pause';
  $('pause').setAttribute('aria-pressed',String(run.paused));
  mission.dataset.held=String(run.paused||run.mode==='count');
- if(run.mode==='count')flight?.setEntry?.(run.until,run.paused?run.remain:null);
+ if(run.mode==='count'){
+  film.dataset.paused=String(run.paused);
+  $('film-pause').textContent=run.paused?'Resume launch':'Pause launch';
+  $('film-pause').setAttribute('aria-pressed',String(run.paused));
+  if(run.paused){endCels();paintFilm(run.remain);}else startCels();
+ }
  if(run.paused)score?.pause();else if(run.mode==='brush'||run.mode==='count'&&openingStarted)score?.resume();
  if(!run.paused)tick();
 }
@@ -420,9 +473,11 @@ function hangar(keepFocus) {
 for(const tab of document.querySelectorAll('[data-hangar]'))tab.onclick=()=>{hangarTab=tab.dataset.hangar;hangar(tab.id);};
 $('launch').onclick=launch;
 $('pause').onclick=()=>pause(false);
+$('film-pause').onclick=()=>pause(false);
 let resumeAfterDialog=false;
-$('abort').onclick=()=>{if(!run)return;resumeAfterDialog=!run.paused;pause(true);if(!run||run.mode==='finale'){resumeAfterDialog=false;return;}$('confirm').returnValue='cancel';$('confirm').showModal();};
-$('confirm').addEventListener('close',()=>{if($('confirm').returnValue==='end'){resetClock();run=null;flight?.stop();score?.pause();deck();go('home','launch');}else if(resumeAfterDialog && !document.hidden){pause(false);}resumeAfterDialog=false;});
+const requestCancel=()=>{if(!run)return;resumeAfterDialog=!run.paused;pause(true);if(!run||run.mode==='finale'){resumeAfterDialog=false;return;}$('confirm').returnValue='cancel';$('confirm').showModal();};
+$('abort').onclick=requestCancel;$('film-cancel').onclick=requestCancel;
+$('confirm').addEventListener('close',()=>{if($('confirm').returnValue==='end'){resetClock();endCels();run=null;flight?.stop();score?.pause();deck();go('home','launch');}else if(resumeAfterDialog && !document.hidden){pause(false);}resumeAfterDialog=false;});
 $('claim').onclick=claim;
 $('chest-art').onclick=claim;
 $('debrief-home').onclick=()=>go('home','launch');
