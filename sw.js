@@ -1,10 +1,22 @@
 'use strict';
-const CACHE='plaque-toon-launchfilm-v1';
-const assets=['./','./index.html','./style.css?v=launchfilm1','./app.js?v=launchfilm1','./flight.js?v=launchfilm1','./score.js?v=adventure2','./art.js?v=flightaudit2','./manifest.webmanifest','./icon-512.png','./fang.webp','./reaper.webp','./pilot-cover.webp'];
+const CACHE='plaque-toon-ova-v2';
+const assets=['./','./index.html','./style.css?v=ova2','./app.js?v=ova2','./flight.js?v=ova2','./score.js?v=ova2','./art.js?v=flightaudit2','./manifest.webmanifest','./icon-512.png','./fang.webp','./reaper.webp','./pilot-cover.webp','./comet-launch-still.webp','./comet-launch.mp4'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('plaque-toon-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+ if(new URL(e.request.url).pathname.endsWith('/comet-launch.mp4')&&e.request.headers.has('range')){
+  e.respondWith((async()=>{
+   const hit=await caches.match('./comet-launch.mp4');
+   if(!hit)return fetch(e.request);
+   const data=await hit.arrayBuffer(),full=data.byteLength;
+   const m=/^bytes=(\d+)-(\d*)$/.exec(e.request.headers.get('range')||'');
+   if(!m)return fetch(e.request);
+   const from=Number(m[1]),to=m[2]?Math.min(Number(m[2]),full-1):full-1;
+   if(from>to||from>=full)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+full}});
+   return new Response(data.slice(from,to+1),{status:206,headers:{'Content-Type':'video/mp4','Content-Length':String(to-from+1),'Content-Range':'bytes '+from+'-'+to+'/'+full,'Accept-Ranges':'bytes'}});
+  })());return;
+ }
  if(e.request.mode==='navigate'){
   e.respondWith(fetch(e.request).catch(()=>caches.match('./index.html')));return;
  }

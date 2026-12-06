@@ -729,3 +729,25 @@ body:has(#cabinet[data-view=launch-film]){overflow:hidden}
  .film-rig{width:clamp(132px,49dvh,260px)}
  .film-time{top:25%}.film-time #count{font-size:clamp(2.7rem,16dvh,4.1rem)}
 }
+
+/* Portrait film has its own painted plates and is sampled by a native H.264 decoder. */
+#comet-film{
+ display:block;position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;
+ opacity:0;pointer-events:none;background:#11192c
+}
+.launch-film[data-movie="true"] #comet-film{opacity:1}
+.launch-film[data-movie="true"] :is(.film-shot,.film-rig){visibility:hidden}
+.launch-film[data-movie="true"] .film-matte{
+ border:0;box-shadow:inset 0 0 64px #0a0b2172;background:linear-gradient(180deg,#10112877,transparent 17%,transparent 81%,#151029aa)
+}
+.launch-film[data-calm="true"] #comet-film{opacity:0}
+.launch-film[data-calm="true"] :is(.film-shot,.film-rig){visibility:visible}
+.launch-film[data-movie="true"] .film-stamp{display:none}
+.launch-film[data-movie="true"] .film-time{
+ top:max(21px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));min-width:0;
+ background:#19223be8;border:1px solid #c4a08d;border-bottom:3px solid #77506b;border-radius:7px;transform:none;padding:6px 8px
+}
+.launch-film[data-movie="true"] .film-time #count{font-size:clamp(1.55rem,6.7vw,2.15rem);line-height:.84;margin-top:4px}
+@media(orientation:landscape){
+ #comet-film{object-fit:contain;background:#100e22}
+}

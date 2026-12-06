@@ -247,6 +247,10 @@ window.PlaqueScore = function (announce) {
       case 'cue':[523,659,784].forEach((n,i)=>play(t+i*.08,n,0,.24,.22,'sine',fxBus));break;
       case 'bossCue':[294,392,587].forEach((n,i)=>play(t+i*.098,n,0,.25,.133,'square',fxBus));break;
       case 'front':play(t,659,880,.19,.105,'triangle',fxBus);break;
+      case 'filmLock':play(t,352,410,.08,.11,'triangle',fxBus);play(t+.09,622,622,.12,.077,'sine',fxBus);break;
+      case 'filmRelease':grit(t,.24,.17,'bandpass',970,fxBus);play(t,146,40,.38,.24,'triangle',fxBus);break;
+      case 'filmIgnition':grit(t,.34,.20,'bandpass',1820,fxBus);play(t,51,148,.44,.19,'sawtooth',fxBus);play(t,85,36,.34,.20,'sine',fxBus);break;
+      case 'filmRush':grit(t,.45,.105,'bandpass',2660,fxBus);[294,440,587].forEach((n,i)=>play(t+.06*i,n,n*1.11,.29,.12,'triangle',fxBus));break;
       case 'count':play(t,475,0,.115,.18,'triangle',fxBus);break;
       case 'launch':[293,440,659].forEach((n,i)=>play(t+i*.055,n,n*1.4,.27,.19,'triangle',fxBus));break;
       case 'win':[523,659,784,1047].forEach((n,i)=>play(t+i*.105,n,0,.39,.19,'triangle',fxBus));break;
