@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='plaque-toon-ova-v2';
+const CACHE='plaque-toon-ova-portrait-v3';
 const assets=['./','./index.html','./style.css?v=ova2','./app.js?v=ova2','./flight.js?v=ova2','./score.js?v=ova2','./art.js?v=flightaudit2','./manifest.webmanifest','./icon-512.png','./fang.webp','./reaper.webp','./pilot-cover.webp','./comet-launch-still.webp','./comet-launch.mp4'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('plaque-toon-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
