@@ -8,6 +8,11 @@ window.PlaqueScore = function (announce) {
   const pitches=[[50,53,57,62],[46,50,53,60],[48,52,55,60],[45,49,52,55],[50,53,57,62],[43,46,50,58],[46,50,53,62],[45,49,52,57]];
   const motif=[0,74,77,81,0,84,81,79,77,0,74,77,72,0,73,0];
   const hz=(n)=>440*2**((n-69)/12);
+  function reportState(){
+    if(!ac)return;
+    announce(ac.state);
+    if(ac.state==='running'&&timer&&active)pump();
+  }
   function unlock(){
     if(!Audio)return;
     try{
@@ -19,10 +24,10 @@ window.PlaqueScore = function (announce) {
         musicBus.gain.value=.56;fxBus.gain.value=.76;musicBus.connect(limiter);fxBus.connect(limiter);
         noise=ac.createBuffer(1,Math.round(ac.sampleRate*.27),ac.sampleRate);
         const samples=noise.getChannelData(0);for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
-        ac.onstatechange=()=>announce(ac.state);
+        ac.onstatechange=reportState;
       }
-      if(ac.state!=='running')ac.resume().then(()=>announce(ac.state)).catch(()=>{});
-      announce(ac.state);
+      if(ac.state!=='running')ac.resume().then(reportState).catch(()=>{});
+      reportState();
     }catch{}
   }
   function play(time,freq,to,len,volume,wave,bus,track=false){
@@ -77,34 +82,76 @@ window.PlaqueScore = function (announce) {
       }
     }
   }
-  // A separate opening theme, not the mission loop. Brass-like stacked synths,
-  // octave bass and gated drums ride the visual boot sequence.
-  const titleNotes=[74,0,77,79,81,0,84,81,86,0,84,81,79,0,77,73,74,0,81,0,86,0,89,86,84,81,79,0,77,73,74,0];
+  // Crystal Bay Overture. Original 16-bar adventure score: a brass call over
+  // gated toms, a wider answer over pedal bass, minor bridge and final reprise.
+  // It attacks on beat one, not after the picture or first paragraph has faded in.
+  const titleChords=[
+    [50,57,62,66],[47,54,59,62],[43,50,55,59],[45,52,57,61],
+    [50,57,62,66],[48,55,60,64],[43,50,55,59],[45,52,57,61],
+    [47,54,59,62],[43,50,55,59],[52,59,64,67],[45,52,57,61],
+    [50,57,62,66],[54,57,62,66],[43,50,55,59],[45,52,57,61]
+  ];
+  // Sixteenths elapsed within each bar, MIDI pitches, durations in seconds.
+  const titlePhrases=[
+    [[0,74,.38],[4,81,.26],[7,78,.16],[9,86,.45],[14,83,.17]],
+    [[0,81,.32],[4,78,.21],[7,74,.22],[10,78,.20],[12,83,.29]],
+    [[0,79,.33],[4,81,.19],[6,83,.19],[8,86,.43],[14,83,.16]],
+    [[0,85,.29],[4,83,.19],[6,81,.18],[8,76,.36],[12,73,.19],[14,76,.16]],
+    [[0,74,.27],[4,81,.23],[7,78,.17],[9,86,.45],[14,90,.16]],
+    [[0,88,.29],[4,84,.24],[7,79,.18],[10,84,.20],[12,88,.31]],
+    [[0,86,.34],[4,83,.17],[6,81,.20],[9,79,.36],[13,83,.20]],
+    [[0,81,.24],[3,80,.15],[5,81,.24],[8,85,.30],[12,88,.28]],
+    [[0,83,.46],[7,81,.17],[9,78,.25],[12,74,.26]],
+    [[0,79,.41],[6,78,.19],[8,74,.39],[14,71,.18]],
+    [[0,76,.28],[4,79,.18],[6,83,.19],[8,88,.50],[14,86,.16]],
+    [[0,85,.26],[4,88,.25],[8,93,.47],[14,90,.19]],
+    [[0,86,.52],[7,81,.20],[10,78,.19],[13,81,.16]],
+    [[0,90,.29],[4,88,.21],[7,86,.48],[14,81,.15]],
+    [[0,83,.31],[4,86,.19],[7,91,.39],[13,90,.15]],
+    [[0,88,.31],[4,85,.22],[7,81,.19],[10,85,.20],[12,93,.27],[15,85,.13]]
+  ];
+  function brass(t,n,d,v){
+    const f=hz(n);
+    play(t,f,f*1.001,d,v,'sawtooth',musicBus,true);
+    play(t+.006,f*.993,f,.90*d,v*.39,'square',musicBus,true);
+    play(t+.010,f/2,0,d,v*.69,'triangle',musicBus,true);
+  }
   function titleArrange(t,i){
-    const p=i%16, b=Math.floor(i/16), phrase=titleNotes[i%32];
-    const cycle=[[50,57,62,65],[46,53,58,62],[48,55,60,64],[45,52,57,61]];
-    const chord=cycle[b%4];
-    if([0,4,7,8,12,14].includes(p)){
-      play(t,173,36,.23,.50,'sine',musicBus,true);
-      if(p%4===0)play(t,hz(chord[0]-12),0,.15,.18,'triangle',musicBus,true);
+    const p=i%16,b=Math.floor(i/16)%16,bridge=b>=8&&b<=10,fill=b%4===3;
+    const chord=titleChords[b],root=chord[0]-(chord[0]>52?24:12);
+    if([0,4,7,8,11,12,14].includes(p)){
+      play(t,p===0?172:132,36,p===0?.20:.145,p===0?.39:.26,'sine',musicBus,true);
+      play(t,p===0?109:91,44,.086,.095,'triangle',musicBus,true);
     }
-    if([4,12,15].includes(p)){
-      grit(t,.19,.18,'bandpass',1800,musicBus,true);
-      grit(t+.06,.095,.045,'highpass',3100,musicBus,true);
+    if(p===4||p===12||fill&&p>=13){
+      grit(t,.115,p===4||p===12?.19:.12,'bandpass',1650+p*41,musicBus,true);
+      grit(t+.025,.078,.058,'highpass',3200,musicBus,true);
+      play(t,208-p*4,81,.106,.11,'triangle',musicBus,true);
     }
-    if(p%2===0)grit(t,.055,.03,'highpass',5700,musicBus,true);
-    if([0,5,8,13].includes(p)){
-      for(const n of chord){
-        play(t,hz(n),hz(n)*.998,.39,.048,'sawtooth',musicBus,true);
-        play(t+.025,hz(n+12)*1.003,0,.31,.025,'triangle',musicBus,true);
+    if(p%2===0||fill&&p>9)grit(t,.045,p%4===0?.027:.017,'highpass',6100,musicBus,true);
+    if(p===0&&[0,4,8,12].includes(b))grit(t,.24,.075,'highpass',3900,musicBus,true);
+    if([0,2,5,7,8,10,12,15].includes(p)){
+      const n=root+(p===5||p===15?7:p===7||p===10?12:0);
+      play(t,hz(n),hz(n)*.997,.105,p%4===0?.19:.108,'triangle',musicBus,true);
+      play(t+.006,hz(n+12),0,.09,.035,'sawtooth',musicBus,true);
+    }
+    if((p===0||p===7||p===12)&&!bridge||p===0&&bridge){
+      for(const n of chord.slice(1)){
+        play(t,hz(n),hz(n)*.998,bridge?.51:.25,.05,'sawtooth',musicBus,true);
+        play(t+.015,hz(n+12)*1.004,0,.30,.029,'triangle',musicBus,true);
       }
     }
-    if(phrase){
-      play(t,hz(phrase),hz(phrase)*.996,.21,.132,'sawtooth',musicBus,true);
-      play(t,hz(phrase-12),0,.24,.083,'triangle',musicBus,true);
-      play(t+.09,hz(phrase)*1.004,0,.17,.034,'triangle',musicBus,true);
+    if(p%2===1||b>=12&&p%4===2){
+      const ch=chord[1+(Math.floor(p/2)%3)]+12;
+      play(t,hz(ch),0,.12,bridge?.045:.029,'triangle',musicBus,true);
     }
-    if(b%4===3&&p>10)play(t,215-(p-10)*19,63,.13,.14,'sine',musicBus,true);
+    const hit=titlePhrases[b].find(event=>event[0]===p);
+    if(hit){
+      const [,n,d]=hit;
+      brass(t,n,d,bridge?.088:p===0?.119:.101);
+      if(!bridge&&(p===0||b>=12&&p===7))brass(t+.013,n-5,d*.81,.041);
+      play(t+.108,hz(n)*1.002,0,Math.min(.16,d),.021,'square',musicBus,true);
+    }
   }
   // Separate boss composition: a low minor ostinato, dissonant stabs,
   // progressively faster drums, and a rising alarm that cuts at impact.
@@ -141,8 +188,8 @@ window.PlaqueScore = function (announce) {
   }
   function pump(){
     if(!active||!musicOn||!ac||ac.state!=='running')return;
-    if(next<ac.currentTime)next=ac.currentTime+.025;
-    while(next<ac.currentTime+.135){if(mode==='title')titleArrange(next,note++);else if(mode==='boss')bossArrange(next,note++);else arrange(next,note++);next+=(mode==='title'?60/154:mode==='boss'?60/(112+threat*65):beat)/4;}
+    if(next<ac.currentTime)next=ac.currentTime+(mode==='title'?.012:.025);
+    while(next<ac.currentTime+.135){if(mode==='title')titleArrange(next,note++);else if(mode==='boss')bossArrange(next,note++);else arrange(next,note++);next+=(mode==='title'?60/152:mode==='boss'?60/(112+threat*65):beat)/4;}
   }
   function freeze(){
     for(const v of scheduled){try{v.stop();}catch{}}
@@ -152,10 +199,14 @@ window.PlaqueScore = function (announce) {
     active=true;
     if(!musicOn||timer)return;
     unlock();if(!ac)return;
-    next=ac.currentTime+.045;pump();timer=setInterval(pump,42);
+    next=ac.currentTime+(mode==='title'?.012:.045);pump();timer=setInterval(pump,42);
   }
   function begin(){freeze();mode='mission';note=0;phase=0;resume();}
-  function title(){freeze();mode='title';note=0;phase=0;resume();}
+  function title(){
+    if(mode==='title'&&active&&timer){if(ac?.state!=='running')unlock();return;}
+    if(mode!=='title'){freeze();mode='title';note=0;phase=0;}
+    resume();
+  }
   function pause(){active=false;freeze();}
   function configure(m,s){
     musicOn=m;fxOn=s;

@@ -607,3 +607,18 @@ button.cargo-chest:disabled{cursor:default}
   .episode-intro .episode-window{inset:max(66px,calc(env(safe-area-inset-top,0px) + 48px)) 0 max(67px,calc(env(safe-area-inset-bottom,0px) + 56px));overflow:auto;mask-image:none}
   .episode-intro .episode-tilt,.episode-intro .episode-copy{position:static;transform:none}
 }
+
+/* Safari's first-touch audio action belongs to the opening itself. */
+.episode-controls .episode-audio{display:block;margin:0 auto 7px;min-height:44px;width:min(100%,231px);padding:7px 10px;
+ border:1px solid #b5efcb;border-radius:3px;color:#e4ffeb;background:#201b3bed;font:850 .73rem/1.2 ui-monospace,monospace;letter-spacing:.047em;
+ box-shadow:2px 3px 0 #080e24b5}
+.episode-controls .episode-audio[data-playing="true"]{color:#dcf4df;background:#1a192fe6;border-color:#9db5a8}
+.episode-intro:not([data-static]) .episode-window{bottom:max(21%,125px)}
+.episode-intro[data-static] .episode-window,.reduced .episode-intro .episode-window{bottom:max(121px,calc(env(safe-area-inset-bottom,0px) + 109px))}
+@media(max-height:510px) and (orientation:landscape){
+ .episode-intro:not([data-static]) .episode-window{bottom:max(20%,64px)}
+ .episode-intro[data-static] .episode-window,.reduced .episode-intro .episode-window{bottom:max(69px,calc(env(safe-area-inset-bottom,0px) + 57px))}
+ .episode-controls{display:flex;justify-content:center;align-items:center;gap:9px;bottom:max(14px,env(safe-area-inset-bottom,0px))}
+ .episode-controls .episode-audio{display:inline-block;margin:0;width:auto;max-width:48%;padding-inline:7px}
+ .episode-buttons{gap:5px}
+}
