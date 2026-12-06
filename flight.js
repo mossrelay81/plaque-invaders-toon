@@ -37,7 +37,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   let livePilot={x:0,y:0,angle:0,width:0};
   let pilotX=null, pilotTarget=null, targetAt=0, kind='scout', turn=0, bossHP=100, lastBossImpact=-4, finale=null;
   const hpBar=scene.querySelector('#boss-bar'), hpStatus=scene.querySelector('#boss-status');
-  let vanishing={x:0,y:0}, focusKey='', focusCache=null;
+  let vanishing={x:0,y:0}, focusKey='', focusCache=null, entry=null;
   let stars=[], rocks=[];
   const rand=(a,b)=>a+(b-a)*Math.random();
   const poly=[
@@ -316,6 +316,58 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     ctx.globalAlpha=1;
     if(clock>=shieldTo)ship.dataset.shield='false';
   }
+  function dropPose(time,centreX,parkedY,hull){
+    const elapsed=entry.frozen===null?time-(entry.deadline-entry.duration):entry.duration-entry.frozen;
+    const t=clamp(elapsed/entry.duration,0,1), u=clamp((t-.07)/.87,0,1);
+    const c=u*u*(3-2*u), arc=u>=1?0:Math.sin(Math.PI*u);
+    const start=clamp(h*.07,-12,38), recoil=c*(1-c)*(1-c);
+    return {
+      t,u,x:centreX-w*.18*(1-c)+w*.24*arc,
+      y:start+(parkedY-start)*c+h*.15*recoil,
+      width:hull*(.16+.84*c), bank:.24*(1-c)-.13*arc,
+      thrust:.48+1.42*arc
+    };
+  }
+  function drawEntry(pose){
+    const {t,u,x,y,width}=pose,closing=1-clamp(t/.43,0,1),deckFade=(1-u)**1.15;
+    ctx.save();
+    if(closing>0){
+      // A two-tone cel iris makes this read as a launch bay before the star field.
+      for(const side of [-1,1]){
+        ctx.save();ctx.translate(w*.5,0);ctx.scale(side,1);ctx.globalAlpha=closing*.95;
+        ctx.beginPath();ctx.moveTo(w*.5,0);ctx.lineTo(w*.5,h);
+        ctx.lineTo((.49-.34*closing)*w,h);ctx.lineTo((.46-.33*closing)*w,h*.52);
+        ctx.lineTo((.48-.37*closing)*w,h*.28);ctx.lineTo((.48-.36*closing)*w,0);
+        ctx.closePath();ctx.fillStyle='#21182e';ctx.fill();ctx.strokeStyle='#e09682';ctx.lineWidth=2;ctx.stroke();
+        ctx.globalAlpha=closing*.55;ctx.lineWidth=3;ctx.strokeStyle='#ffbf8e';
+        for(const lane of [.14,.25,.75,.86]){
+          ctx.beginPath();ctx.moveTo((.49-.24*closing)*w,h*lane);ctx.lineTo(w*.53,h*(lane+.11));ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+    // Hand-inked golden and mint strokes move down past the lens while the
+    // actual configured ship comes into focus, without flashing the viewport.
+    const punch=Math.sin(Math.PI*u)**1.1;
+    for(let i=0;i<23;i++){
+      const px=((i*.61803+.08)%1)*w, laneX=px-w*.5;
+      const py=(i*.2631+t*(.78+i%4*.28))%1*h;
+      const span=(14+i%5*10)*(1+punch*1.05), dx=laneX/span*.11;
+      ctx.globalAlpha=(.12+(i%4)*.064)*punch;ctx.strokeStyle=i%5===0?'#acfae0':i%3===0?'#fff0b3':'#da8c84';
+      ctx.lineWidth=.9+i%3*.62;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+dx*span,py-span);ctx.stroke();
+    }
+    if(ctx.ellipse && t>.16 && t<.95){
+      ctx.globalAlpha=punch*.42;ctx.strokeStyle='#ffd1a6';ctx.lineWidth=1.5;
+      for(const [rad,shift] of [[.67,7],[.88,19],[1.18,33]]){
+        ctx.beginPath();ctx.ellipse(x,y+shift,width*rad,width*.16*rad,-.20,.16,Math.PI*.88);ctx.stroke();
+      }
+    }
+    if(t<.31){
+      ctx.globalAlpha=deckFade*.62;ctx.fillStyle='#ffe7b4';
+      ctx.beginPath();ctx.moveTo(x-9,y);ctx.lineTo(x,y-15);ctx.lineTo(x+9,y);ctx.lineTo(x,y+13);ctx.closePath();ctx.fill();
+    }
+    ctx.restore();
+  }
   function paint(timestamp){
     if(!active)return;
     resize();
@@ -349,7 +401,8 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     const aimX=clamp(Number.isFinite(goal)?goal:middleX,edge,w-edge);
     const strafe=!held&&!calm?clamp((aimX-pilotX)*8,-w*.88,w*.88):0;
     pilotX=clamp(pilotX+strafe*dt,edge,w-edge);
-    const thrust=held?.33:Math.min(1.65,.84+Math.abs(strafe)/Math.max(1,w)*.5+(q>=2&&q<BOSS_PHASE?.43:0)+(finale?.35:0));
+    const entrance=entry&&!calm?dropPose(timestamp,middleX,Math.min(h*.76,h-shipSize*.153-Math.min(34,h*.12)),shipSize):null;
+    const thrust=entrance?.thrust??(held?.33:Math.min(1.65,.84+Math.abs(strafe)/Math.max(1,w)*.5+(q>=2&&q<BOSS_PHASE?.43:0)+(finale?.35:0)));
     ship.style.setProperty('--thrust',thrust.toFixed(2));
     const x=pilotX,y=Math.min(h*(q===BOSS_PHASE?.81:.76),h-shipSize*.153-Math.min(34,h*.12)),angle=0;
     livePilot={x,y,angle,width:shipSize};
@@ -386,7 +439,8 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     if(stageCard)stageCard.dataset.visible=String((!calm||!!finale)&&clock<bannerUntil);
     if(cut&&clock>=cutUntil)cut.dataset.visible='false';
     ship.dataset.muzzle=String(!held&&!calm&&clock<muzzleHeat);
-    place(ship,x,y,shipSize,angle);
+    if(entrance)place(ship,entrance.x,entrance.y,entrance.width,entrance.bank);
+    else place(ship,x,y,shipSize,angle);
     place(boss,bx,by,bossWidth,0);
     hp.style.opacity=q===BOSS_PHASE?String(Math.min(1,enter*1.75)):'1';
     hp.style.top=(q===BOSS_PHASE?Math.min(h*.61,by+bossWidth*.32):h*.48)+'px';
@@ -401,6 +455,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     if(!calm){
       const step=held?0:dt;
       drawForward(step,speed,q,vanishing.x,vanishing.y);
+      if(entrance)drawEntry(entrance);
       if(step>0 && !finale){
         updateAliens(step,q);
         if(q===BOSS_PHASE&&clock>=nextBossShot){
@@ -481,9 +536,10 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     }
     ctx.globalAlpha=1;
   }
-  function start(kit=stock){
+  function start(kit=stock,launch=null){
     if(active)stop();
     loadout=kit||stock;
+    entry=launch&&Number.isFinite(launch.deadline)&&launch.duration>0?{...launch,frozen:null}:null;
     active=true;last=0;clock=0;progress=0;nextVolley=.29;nextWave=.10;nextImpact=-5;nextEnemySound=-5;nextBossShot=0;
     lastCut=-8;cutUntil=0;shownQ=-1;lastSurface=-1;bannerUntil=0;dodges=0;shieldTo=0;
     lasers=[];sparks=[];bursts=[];nextDetonation=-5;muzzleHeat=0;ship.dataset.ordnance=String(!!(loadout.count%2));pilotX=null;pilotTarget=null;targetAt=0;kind='scout';turn=0;bossHP=100;lastBossImpact=-4;finale=null;
@@ -492,7 +548,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     mission.classList.add('live-flight');seed();resize();frame=requestAnimationFrame(paint);
   }
   function stop(){
-    active=false;bursts=[];cancelAnimationFrame(frame);ctx.clearRect(0,0,w,h);
+    active=false;entry=null;bursts=[];cancelAnimationFrame(frame);ctx.clearRect(0,0,w,h);
     for(const z of aliens)z.el.remove();aliens=[];
     if(cut)cut.dataset.visible='false';if(stageCard)stageCard.dataset.visible='false';
   }
@@ -504,5 +560,8 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     if(stageCopy)stageCopy.textContent='FINAL SHOT';
     bannerUntil=clock+.43;
   }
-  return {start,stop,finish,setProgress:ms=>{progress=ms;}};
+  return {start,stop,finish,setProgress:ms=>{progress=ms;},setEntry:(deadline,frozen=null)=>{
+    if(!Number.isFinite(deadline)){entry=null;return;}
+    if(entry){entry.deadline=deadline;entry.frozen=Number.isFinite(frozen)?frozen:null;}
+  }};
 };

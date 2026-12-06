@@ -622,3 +622,22 @@ button.cargo-chest:disabled{cursor:default}
  .episode-controls .episode-audio{display:inline-block;margin:0;width:auto;max-width:48%;padding-inline:7px}
  .episode-buttons{gap:5px}
 }
+
+/* The launch clock stays legible beside the ship's cel-lit drop into flight. */
+.mission[data-entry=true] #count{
+ top:29%;left:4%;width:clamp(76px,24%,137px);padding:5px 5px 4px;
+ animation:none!important;opacity:1;z-index:8;
+ transform:skewX(-7deg);font-size:clamp(3.1rem,13vw,5.5rem);font-style:italic;line-height:.86;
+ color:#fff0be;text-shadow:0 3px #9a586b,2px 5px #24192b;
+ background:linear-gradient(110deg,#271a3af5,#352243db 74%,#23182de6);
+ box-shadow:0 3px 0 #100e22,inset 0 2px #ab769d55;
+ border:1px solid #e7a68b;border-left:4px solid #fa8c7a;border-radius:3px
+}
+.mission[data-entry=true] #count::before{
+ content:"DROP-IN";display:block;margin:0 0 6px;color:#f8c3a4;letter-spacing:.17em;
+ font:800 .62rem/1.1 ui-monospace,monospace;text-shadow:none
+}
+.mission[data-entry=true] .flight-stage{isolation:isolate}
+.reduced .mission[data-entry=true] #count::before{content:"READY"}
+@media(prefers-reduced-motion:reduce){.mission[data-entry=true] #count::before{content:"READY"}}
+@media(max-height:480px) and (orientation:landscape){.mission[data-entry=true] #count{top:27%;font-size:clamp(2.25rem,11vh,3rem);padding-block:4px}}

@@ -39,7 +39,7 @@ let hangarTab='weapons';
 const cues = ['Your top left','Your top right','Your bottom right','Your bottom left'];
 const surfaces = ['Outside surfaces','Inside surfaces','Chewing surfaces'];
 const brushHints = ['Brush the outside to charge your shield.','Brush the inside to hold the shield.','Brush the chewing surfaces to power the counterattack.'];
-const MISSION_MS=120000, SECTION_MS=24000, BOSS_PHASE=4, CARD_MS=3800;
+const LAUNCH_MS=5000, MISSION_MS=120000, SECTION_MS=24000, BOSS_PHASE=4, CARD_MS=3800;
 const frontHints=['Gently brush across the top front teeth, then behind them.','Gently brush across the bottom front teeth, then behind them.'];
 const KEY = 'plaque-toon-v1';
 let raw = {};
@@ -193,9 +193,9 @@ const resetClock=()=>{clearInterval(tickId);tickId=null;};
 function launch() {
  if(save.cargo){score?.pause();debrief(false);return;}
  unlock();if(!openingStarted)score?.pause();
- run={mode:'count',until:performance.now()+5000,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false};
+ run={mode:'count',until:performance.now()+LAUNCH_MS,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false};
  delete mission.dataset.quarter;delete mission.dataset.final;delete mission.dataset.front;delete mission.dataset.finale;delete mission.dataset.frontRow;delete mission.dataset.surface;
- mission.dataset.held='true';$('count').hidden=false;
+ mission.dataset.held='true';mission.dataset.entry='true';$('count').hidden=false;
  $('pause').disabled=false;$('abort').disabled=false;
  $('pause').textContent='Pause';$('pause').setAttribute('aria-pressed','false');
  $('timer').textContent='2:00';
@@ -203,7 +203,7 @@ function launch() {
  $('call-sign').textContent='GROUND CONTROL';$('cue').textContent='Get your brush ready';setMouth(-1);$('cue-detail').textContent='Launch in five seconds.';
  for(const el of $('quarters').children) el.className='';$('phase-card').hidden=true;
  go('mission');
- flight?.start(armoury.find(p=>p.id===save.weapon));
+ flight?.start(armoury.find(p=>p.id===save.weapon),{deadline:run.until,duration:LAUNCH_MS});
  resetClock();tickId=setInterval(tick,90);tick();
 }
 function tick() {
@@ -213,7 +213,7 @@ function tick() {
  if(run.mode==='count'){
    if(left>0){const n=Math.ceil(left/1000);if(n!==run.digit){run.digit=n;$('count').textContent=n;playFx('count');}return;}
    run.mode='brush';run.until+=MISSION_MS;left=run.until-now;
-   $('count').hidden=true;mission.dataset.held='false';score?.begin();playFx('launch');
+   $('count').hidden=true;delete mission.dataset.entry;flight?.setEntry?.();mission.dataset.held='false';score?.begin();playFx('launch');
  }
  if(left<=0){
    resetClock();run.mode='finale';$('phase-card').hidden=true;recordBrush();mission.dataset.held='false';delete mission.dataset.front;
@@ -272,6 +272,7 @@ function pause(force) {
  $('pause').textContent=run.paused?'Resume':'Pause';
  $('pause').setAttribute('aria-pressed',String(run.paused));
  mission.dataset.held=String(run.paused||run.mode==='count');
+ if(run.mode==='count')flight?.setEntry?.(run.until,run.paused?run.remain:null);
  if(run.paused)score?.pause();else if(run.mode==='brush'||run.mode==='count'&&openingStarted)score?.resume();
  if(!run.paused)tick();
 }
