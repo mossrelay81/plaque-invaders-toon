@@ -383,7 +383,7 @@ function recordBrush() {
  if(!run?.slot||!finishSlot(run.slot)){deck();return;}
  save.total++;
  const bonus=save.total%7===0;
- save.cargo={amount:10+(bonus?50:0),bonus};
+ save.cargo={amount:Math.round((10+(bonus?50:0))*0.75),bonus};
  persist();deck();
 }
 function complete() {
