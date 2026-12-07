@@ -314,7 +314,7 @@ function tick() {
  }
  if(left<=0){
    resetClock();run.mode='finale';$('phase-card').hidden=true;recordBrush();mission.dataset.held='false';delete mission.dataset.front;
-   $('timer').textContent='0:00';$('cue').textContent='Brushing complete!';$('cue-detail').textContent='Watch the final shot.';$('call-sign').textContent='ALL FIVE PHASES COMPLETE';setMouth(5);
+   $('timer').textContent='0:00';$('cue').textContent='Brushing complete!';$('cue-detail').textContent='Watch the Mega Ultra Phaser fire.';$('call-sign').textContent='ALL FIVE PHASES COMPLETE';setMouth(5);
    for(const item of $('quarters').children)item.className='done';
    $('pause').disabled=true;$('abort').disabled=true;score?.pressure(1);
    let concluded=false,backstop;
@@ -328,7 +328,7 @@ function tick() {
      $('scene-caption').textContent='MOTHERSHIP DESTROYED';
      playFx('explosion');backstop=setTimeout(done,1450);
    };
-   if(flight){backstop=setTimeout(legacyFallback,2750);flight.finish(done);}
+   if(flight){backstop=setTimeout(legacyFallback,4000);flight.finish(done);}
    else if(typeof setTimeout==='function')legacyFallback();
    else complete();
    return;
@@ -558,7 +558,7 @@ const celAssetUrls={};
 function loadCelAssets(){
  const celArt=window.PLAQUE_ART || {};
  for(const [id,prop] of Object.entries({launch:'--cel-launch',asteroid:'--cel-asteroid',hyper:'--cel-hyper',cargo:'--cel-cargo',robot:'--cel-robot',mothership:'--cel-mothership',hangar:'--cel-hangar',hero:'--cel-hero',hangarShip:'--cel-hangar-ship',expressions:'--cel-expressions',scout:'--cel-scout',bossSprite:'--cel-boss-sprite'})){
-  const src=id==='launch'?'./pilot-cover.webp':celArt[id];
+  const src=id==='launch'?'./pilot-cover.webp?v=helmet-poster1':celArt[id];
   if(!src||celAssetUrls[id]===src)continue;
   celAssetUrls[id]=src;
   const img=new Image();

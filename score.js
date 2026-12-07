@@ -240,8 +240,23 @@ window.PlaqueScore = function (announce) {
       }
       case 'bossHit':grit(t,.16,.17,'bandpass',770,fxBus);play(t,92,41,.18,.18,'sine',fxBus);break;
       case 'warp':grit(t,.25,.17,'bandpass',2200,fxBus);play(t,144,1350,.28,.18,'sawtooth',fxBus);play(t+.16,440,103,.23,.12,'triangle',fxBus);break;
-      case 'finisher':play(t,150,1120,.2,.17,'triangle',fxBus);play(t+.09,1680,185,.23,.22,'sawtooth',fxBus);break;
-      case 'explosion':[196,131,98,65].forEach((n,i)=>play(t+i*.055,n,n*.76,.09,.125,'square',fxBus));grit(t,.265,.32,'lowpass',800,fxBus);play(t,135,27,.72,.37,'sine',fxBus);grit(t+.08,.245,.19,'bandpass',2350,fxBus);grit(t+.25,.26,.115,'lowpass',1370,fxBus);play(t+.29,82,30,.36,.15,'triangle',fxBus);break;
+      case 'phaserCharge0':
+      case 'phaserCharge1':
+      case 'phaserCharge2': {
+        const n=Number(kind.slice(-1)),hz=[138,208,311][n];
+        play(t,hz,hz*1.8,.38,.069+n*.012,'triangle',fxBus);
+        play(t+.12,hz*2,hz*2.6,.33,.049,'sine',fxBus);
+        break;
+      }
+      case 'finisher':
+        play(t,155,58,.41,.32,'sawtooth',fxBus);play(t,560,130,.37,.24,'triangle',fxBus);
+        grit(t,.35,.25,'bandpass',1400,fxBus);break;
+      case 'explosion':
+        play(t,117,27,1.25,.39,'sine',fxBus);grit(t,.45,.29,'lowpass',890,fxBus);
+        [196,131,98,65].forEach((n,i)=>play(t+i*.055,n,n*.76,.12,.105,'square',fxBus));
+        grit(t+.09,.39,.18,'bandpass',1900,fxBus);grit(t+.36,.48,.19,'lowpass',850,fxBus);
+        play(t+.29,83,23,.99,.23,'triangle',fxBus);grit(t+.81,.47,.104,'lowpass',480,fxBus);
+        break;
       case 'roll':play(t,210,560,.22,.10,'triangle',fxBus);break;
       case 'charge':play(t,252,620,.26,.14,'triangle',fxBus);play(t+.14,800,1300,.19,.08,'sine',fxBus);break;
       case 'cue':[523,659,784].forEach((n,i)=>play(t+i*.08,n,0,.24,.22,'sine',fxBus));break;
