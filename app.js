@@ -55,6 +55,21 @@ function slotLedger(){
  }
  return result;
 }
+// Use local calendar labels for the AM/PM slots, then UTC day numbers for DST-safe adjacency.
+function slotIndex(slot){
+ return Date.parse(slot.day+'T00:00:00Z')/86400000*2+(slot.bit===2?1:0);
+}
+function streakThrough(index,ledger){
+ let count=0;
+ while(Number.isSafeInteger(index)){
+  const day=new Date(Math.floor(index/2)*86400000).toISOString().slice(0,10);
+  const bit=index%2===0?1:2;
+  if(!((ledger[day]||0)&bit))break;
+  if(save.brushChain?.index===index)return count+save.brushChain.count;
+  count++;index--;
+ }
+ return count;
+}
 function slotIsDone(slot){return !!((slotLedger()[slot.day]||0)&slot.bit);}
 function finishSlot(slot){
  const ledger=slotLedger();
@@ -74,7 +89,8 @@ let save = {gems:safeInt(raw.gems),total:Math.max(safeInt(raw.total),safeInt(raw
  owned:Array.isArray(raw.owned)?['comet',...raw.owned.filter(id=>id!=='comet'&&ships.some(p=>p.id===id))]:['comet'],
  craft:raw.craft,weapon:raw.weapon,gear:raw.gear,trail:raw.trail,
  inventory:{weapons:[],pilot:[],trails:[]}, sound:raw.audioSet===true?raw.sound!==false:true, music:raw.audioSet===true?raw.music!==false:true, audioSet:true, muted:raw.muted===true, motion:raw.motion===true,
- cargo:raw.cargo&&safeInt(raw.cargo.amount)>0?{amount:safeInt(raw.cargo.amount),bonus:raw.cargo.bonus===true}:null};
+ brushChain:Number.isSafeInteger(raw.brushChain?.index)&&safeInt(raw.brushChain?.count)>0?{index:raw.brushChain.index,count:raw.brushChain.count}:null,
+ cargo:raw.cargo&&safeInt(raw.cargo.amount)>0?{amount:safeInt(raw.cargo.amount),bonus:raw.cargo.bonus===true,chain:safeInt(raw.cargo.chain)}:null};
 for(const [cat,items] of Object.entries(hangarCatalog)){
  const prior=cat==='ships'?save.owned:raw.inventory?.[cat];
  const owned=[...new Set([items[0].id,...(Array.isArray(prior)?prior:[]).filter(id=>items.some(p=>p.id===id))])];
@@ -82,17 +98,19 @@ for(const [cat,items] of Object.entries(hangarCatalog)){
  if(!owned.includes(save[equippedKey[cat]]))save[equippedKey[cat]]=owned[0];
 }
 const persist = () => {try { localStorage.setItem(KEY,JSON.stringify(save)); } catch { $('notice').textContent='Progress can only be kept while this page is open.'; }};
+const BASE_CRYSTALS=8;
 function updateBrushDeck(){
- const slot=brushSlot(),mask=slotLedger()[slot.day]||0,done=!!(mask&slot.bit),locked=done&&!save.cargo,button=$('launch'),label=$('brush-slots');
+ const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0,done=!!(mask&slot.bit),locked=done&&!save.cargo,button=$('launch'),label=$('brush-slots');
+ const chain=streakThrough(slotIndex(slot)-(done?0:1),ledger);
+ $('streak').textContent=chain;
  button.textContent=save.cargo?'Open mission cargo':locked?'Brushing slot complete':slot.bit===1?'Launch morning mission':'Launch afternoon mission';
  button.setAttribute('aria-disabled',String(locked));
  const next=done?(slot.bit===1&&!(mask&2)?'Next launch at noon.':'Next launch tomorrow morning.'):'';
- const message='Morning: '+(mask&1?'done':'open')+' · PM: '+(mask&2?'done':'open')+(next?' · '+next:'');
+ const message='Morning: '+(mask&1?'done':'open')+' · PM: '+(mask&2?'done':'open')+(next?' · '+next:save.cargo?'':' · Next: '+(BASE_CRYSTALS+chain)+' ◆');
  if(label.textContent!==message)label.textContent=message;
 }
 const deck = () => {
  $('gems').textContent=save.gems;
- $('streak').textContent=save.total;
  $('total').textContent=save.total;
  updateBrushDeck();
  const defined=ships.find(p=>p.id===save.craft);
@@ -380,10 +398,12 @@ function pause(force) {
 }
 // Save when the timer finishes, not when the animation or reward is opened.
 function recordBrush() {
- if(!run?.slot||!finishSlot(run.slot)){deck();return;}
+ if(!run?.slot){deck();return;}
+ const index=slotIndex(run.slot),chain=1+streakThrough(index-1,slotLedger());
+ if(!finishSlot(run.slot)){deck();return;}
  save.total++;
- const bonus=save.total%7===0;
- save.cargo={amount:Math.round((10+(bonus?50:0))*0.75),bonus};
+ save.brushChain={index,count:chain};
+ save.cargo={amount:BASE_CRYSTALS+chain-1,chain};
  persist();deck();
 }
 function complete() {
@@ -402,10 +422,10 @@ function debrief(opened) {
 }
 function claim() {
  if(!save.cargo)return;
- const {amount,bonus}=save.cargo;
+ const {amount,bonus,chain}=save.cargo;
  save.gems+=amount;save.cargo=null;persist();deck();
  $('reward-text').textContent='+'+amount+' crystals';
- $('reward-detail').textContent=bonus?'Includes a seven-brush streak bonus!':'Spend crystals on weapons and custom gear in the hangar.';
+ $('reward-detail').textContent=chain>1?'Streak: '+chain+' brushes · +'+(chain-1)+' bonus crystals':chain===1?'Streak started! Keep it going to earn more next time.':bonus?'Includes your original seven-brush bonus.':'Spend crystals on weapons and custom gear in the hangar.';
  unlock();playFx('cargo');debrief(true);
 }
 const fitting=$('kit-preview');
