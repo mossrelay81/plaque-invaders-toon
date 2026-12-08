@@ -1,0 +1,53 @@
+/* Calendar looks only: the seasonal overlays never receive input. */
+#cabinet[data-pla-season="christmas"]{
+ --fest-ink:#b9ffea;--fest-warm:#ffe6a3;--fest-stripe:#c24563;--fest-glow:#00b89070;
+ --fest-motif:radial-gradient(circle at 22px 15px,#dffaff 0 1.4px,transparent 2.6px),radial-gradient(circle at 51px 33px,#effcff 0 1px,transparent 2px),radial-gradient(circle at 76px 8px,#ffe6aa 0 2px,transparent 3px);
+ --fest-size:91px 44px
+}
+#cabinet[data-pla-season="newyear"]{
+ --fest-ink:#ffeacf;--fest-warm:#fff6a2;--fest-stripe:#eaa75b;--fest-glow:#9575ec5e;
+ --fest-motif:radial-gradient(circle at 15px 13px,#ffe396 0 1px,transparent 2px),radial-gradient(circle at 43px 35px,#cad1ff 0 2px,transparent 3px),radial-gradient(circle at 71px 16px,#ffe498 0 1.5px,transparent 2.5px);
+ --fest-size:97px 56px
+}
+#cabinet[data-pla-season="easter"]{
+ --fest-ink:#ddffdf;--fest-warm:#ffd7ef;--fest-stripe:#c17dbb;--fest-glow:#49dcaa55;
+ --fest-motif:radial-gradient(ellipse 3px 5px at 16px 15px,#ffdcf4 98%,transparent),radial-gradient(ellipse 2px 4px at 55px 14px,#cebbff 98%,transparent),radial-gradient(ellipse 3px 5px at 83px 35px,#ecffb8 98%,transparent);
+ --fest-size:100px 50px
+}
+#cabinet[data-pla-season="halloween"]{
+ --fest-ink:#ffd9ae;--fest-warm:#ffc16b;--fest-stripe:#f88e37;--fest-glow:#7b42c376;--fest-size:205px 64px;
+ --fest-motif:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='205' height='64' viewBox='0 0 205 64'%3E%3Cpath fill='%237655ad' stroke='%23d6a7f9' stroke-width='1' d='M11 25q10-3 19 0l-4-7 6 3 6-3-3 7q10-4 20-2-8 3-9 9-6-3-13 2-6-5-13-1-3-5-9-8zm115 11q8-1 13 2l-2-5 4 2 4-2-2 5q5-3 12-2-5 3-6 6-5-2-8 2-4-4-8-2-2-4-7-6z'/%3E%3Cpath d='M80 28v-8l5-3' fill='none' stroke='%23f5bb63' stroke-width='2'/%3E%3Cpath d='M81 27c-6-7-18-2-18 6 0 8 6 12 18 12s18-4 18-12c0-8-12-13-18-6Z' fill='%23f79343' stroke='%23ffd88f' stroke-width='1.5'/%3E%3Cpath d='m70 34 5-4 3 5zm21 0-5-4-3 5zm-18 3h17c-3 6-14 6-17 0z' fill='%23311d4f'/%3E%3Cpath d='M180 16h8m-4-4v8M112 9h6m-3-3v6' stroke='%23f8ba7b'/%3E%3C/svg%3E")
+}
+#cabinet[data-pla-season] #home .cover::after,#cabinet[data-pla-season] #hangar .hangar-art::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
+ background:var(--fest-motif) top center / var(--fest-size) repeat-x,radial-gradient(ellipse at 3% 17%,var(--fest-glow),transparent 52%),radial-gradient(ellipse at 97% 70%,var(--fest-glow),transparent 48%);
+ opacity:.66;box-shadow:inset 0 2px 0 var(--fest-ink)
+}
+#cabinet[data-pla-season] #home .mast::before,#cabinet[data-pla-season] #home .mast::after{background:linear-gradient(90deg,var(--fest-stripe),var(--fest-warm) 64%,var(--fest-stripe))}
+#cabinet[data-pla-season] #home .mast h1 em,#cabinet[data-pla-season] #hangar .paper h2{color:var(--fest-ink)}
+#cabinet[data-pla-season] #home #hangar-open,#cabinet[data-pla-season] #hangar [data-hangar][aria-pressed="true"]{border-color:var(--fest-warm)}
+#cabinet[data-pla-season="halloween"] #home .cover::after,#cabinet[data-pla-season="halloween"] #hangar .hangar-art::after{opacity:.94;background-position:top 5px center,center,center}
+#cabinet[data-pla-season="halloween"] #home .mast h1 em{color:#ffc179;text-shadow:2px 3px #49244f,0 0 22px #d77b516b}
+#cabinet[data-pla-season="halloween"] #home #hangar-open,#cabinet[data-pla-season="halloween"] #hangar .paper{background-color:#251636}
+#cabinet[data-pla-season="christmas"] #home .cover::after{
+ background:url("./festive-snowport.svg?v=1") center bottom / 100% auto no-repeat,
+ radial-gradient(ellipse at 3% 30%,#05534da8,transparent 45%),
+ radial-gradient(ellipse at 97% 45%,#1b677a85,transparent 43%);
+ opacity:1;box-shadow:inset 0 2px 0 #cafff09b;
+}
+#cabinet[data-pla-season="christmas"] #home .cover .poster-embers{
+ display:block;position:absolute;inset:-182px 0 0;z-index:5;pointer-events:none;mask-image:linear-gradient(#000 3%,#0008 42%,#000 80%,#0000 100%);opacity:.72;
+ background:radial-gradient(circle at 26px 41px,#fff 0 1.3px,transparent 2.4px) 0 0/129px 182px,
+            radial-gradient(circle at 79px 116px,#caeeff 0 1.8px,transparent 3px) 0 0/163px 182px,
+            radial-gradient(circle at 9px 149px,#eaf6ff 0 .8px,transparent 1.8px) 0 0/79px 182px;
+ animation:festive-snowfall 13s linear infinite;
+}
+@keyframes festive-snowfall{to{transform:translateY(182px)}}
+#cabinet[data-pla-season="christmas"] #home .mast h1 em{color:#c9fff0;text-shadow:0 3px #297b76,0 6px #193d56,3px 9px #10162c,0 0 28px #74e4c24f}
+#cabinet[data-pla-season="christmas"] #home #launch{background:#ffefcb;border-color:#fffae8;box-shadow:0 4px 0 #a93651;color:#282735}
+#cabinet[data-pla-season="christmas"] #home #hangar-open,#cabinet[data-pla-season="christmas"] #hangar .paper{background-color:#142d3a}
+#cabinet[data-pla-season="christmas"] #home .stats{border-color:#b0dfccb5}
+@media(max-width:370px){#cabinet[data-pla-season]:not([data-pla-season="christmas"]) #home .cover::after,#cabinet[data-pla-season] #hangar .hangar-art::after{opacity:.58}}
+@media(prefers-reduced-motion:reduce){#cabinet[data-pla-season] #home .cover .poster-embers{animation:none}}
+#cabinet.reduced[data-pla-season] #home .cover .poster-embers{animation:none}
+@media(forced-colors:active){#cabinet[data-pla-season] #home .cover::after,#cabinet[data-pla-season] #hangar .hangar-art::after,#cabinet[data-pla-season] #home .cover .poster-embers{display:none}}

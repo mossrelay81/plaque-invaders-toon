@@ -1,0 +1,26 @@
+/* The sky follows the current brushing period, not weather or a player's ship. */
+#cabinet .brush-light{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+#cabinet #home .brush-light{z-index:2}
+#cabinet #mission .brush-light{z-index:2}
+#cabinet [data-brush-light="day"] .brush-light,.cabinet[data-brush-light="day"] #home .brush-light{
+ background:
+ radial-gradient(circle at 15% 36%,#fffae2 0 2.4%,#ffe2a0b5 2.6%,#ffdda300 7.2%),
+ radial-gradient(ellipse at 12% 36%,#ffe9a980,transparent 28%),
+ radial-gradient(ellipse at 80% 9%,#59dff980,transparent 45%),
+ linear-gradient(170deg,#63bbd374 2%,#caedf626 40%,transparent 65%);
+ mix-blend-mode:screen;
+}
+#cabinet [data-brush-light="night"] .brush-light,.cabinet[data-brush-light="night"] #home .brush-light{
+ background:
+ radial-gradient(circle at 16% 32%,#b3d8ff 0 1.7%,#7eaef997 1.9%,transparent 4.3%),
+ radial-gradient(ellipse at 15% 32%,#648ce267,transparent 26%),
+ linear-gradient(180deg,#10193755 0%,transparent 48%);
+}
+#cabinet[data-brush-light="day"] #home .cover::before{filter:brightness(1.19) saturate(.91)}
+#cabinet[data-brush-light="night"] #home .cover::before{filter:brightness(.92) saturate(1.04)}
+#cabinet #mission[data-brush-light="day"] .flight-back{background:linear-gradient(151deg,#4ba5cb,#578ca9 48%,#534765)}
+#cabinet #mission[data-brush-light="day"] .flight-back::before{filter:brightness(1.26) saturate(.87)}
+#cabinet #mission[data-brush-light="day"] .star-layer{opacity:.54}
+#cabinet #launch-film[data-brush-light="day"] .film-matte{background:linear-gradient(140deg,#63cfef59,transparent 52%,#ffd19720)}
+#cabinet #launch-film[data-brush-light="night"] .film-matte{background:linear-gradient(140deg,#121a504d,transparent 55%,#11193f31)}
+@media(forced-colors:active){#cabinet .brush-light{display:none}}

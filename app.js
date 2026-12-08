@@ -98,9 +98,15 @@ const LAUNCH_MS=5000, MISSION_MS=120000, SECTION_MS=24000, BOSS_PHASE=4, CARD_MS
 const frontHints=['Gently brush across the top front teeth, then behind them.','Gently brush across the bottom front teeth, then behind them.'];
 const KEY = 'plaque-toon-v1',SLOT_KEY='plaque-brush-slots-v1';
 const slotMemory=Object.create(null);
+const EVENING_START=17;
 function brushSlot(now=new Date()){
  const day=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
- return {day,bit:now.getHours()<12?1:2};
+ const hour=now.getHours(),evening=hour>=EVENING_START;
+ return {day,bit:evening?2:1,available:hour<12||evening,light:evening?'night':'day'};
+}
+function visibleStreak(slot,mask,ledger){
+ const index=slotIndex(slot);
+ return streakThrough(slot.available?index-(mask&slot.bit?0:1):index,ledger);
 }
 function slotLedger(){
  let disk={};try{const parsed=JSON.parse(localStorage.getItem(SLOT_KEY)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))disk=parsed;}catch{}
@@ -217,13 +223,17 @@ const persist = () => {try { localStorage.setItem(KEY,JSON.stringify(save)); } c
 if(Array.isArray(raw.inventory?.pixel))persist();
 const BASE_CRYSTALS=8;
 function updateBrushDeck(){
- const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0,done=!!(mask&slot.bit),locked=done&&!save.cargo,button=$('launch'),label=$('brush-slots');
- const chain=streakThrough(slotIndex(slot)-(done?0:1),ledger);
+ const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0,done=!!(mask&slot.bit);
+ const button=$('launch'),label=$('brush-slots'),chain=visibleStreak(slot,mask,ledger);
+ const locked=!save.cargo&&(done||!slot.available);
+ app.dataset.brushLight=slot.light;
  $('streak').textContent=chain;
- button.textContent=save.cargo?'Open mission cargo':locked?'Brushing slot complete':slot.bit===1?'Launch morning mission':'Launch afternoon mission';
+ button.textContent=save.cargo?'Open mission cargo':!slot.available?(mask&2?'Evening slot complete':'Evening launch at 5pm'):done?'Brushing slot complete':slot.bit===1?'Launch morning mission':'Launch evening mission';
  button.setAttribute('aria-disabled',String(locked));
- const next=done?(slot.bit===1&&!(mask&2)?'Next launch at noon.':'Next launch tomorrow morning.'):'';
- const message='Morning: '+(mask&1?'done':'open')+' · PM: '+(mask&2?'done':'open')+(next?' · '+next:save.cargo?'':' · Next: '+(BASE_CRYSTALS+chain)+' ◆');
+ const next=(mask&2)&&(done||!slot.available)?'Next launch tomorrow morning.':done||!slot.available?'Next launch at 5pm.':'';
+ const morning=mask&1?'done':slot.bit===1&&slot.available?'open':'closed';
+ const evening=mask&2?'done':slot.bit===2?'open':'from 5pm';
+ const message='Morning: '+morning+' · Evening: '+evening+(next?' · '+next:save.cargo?'':' · Next: '+(BASE_CRYSTALS+chain)+' ◆');
  if(label.textContent!==message)label.textContent=message;
 }
 const currentSkin=()=>classicPixelFrame;
@@ -448,7 +458,8 @@ function launch() {
  if(run)return;
  if(save.cargo){score?.pause();debrief(false);return;}
  const slot=brushSlot();
- if(slotIsDone(slot)){updateBrushDeck();return;}
+ if(!slot.available||slotIsDone(slot)){updateBrushDeck();return;}
+ mission.dataset.brushLight=film.dataset.brushLight=slot.light;
  unlock();if(!openingStarted)score?.pause();
  run={slot,mode:'count',until:performance.now()+LAUNCH_MS,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false};
  delete mission.dataset.quarter;delete mission.dataset.final;delete mission.dataset.front;delete mission.dataset.finale;delete mission.dataset.frontRow;delete mission.dataset.surface;

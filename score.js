@@ -8,6 +8,7 @@ window.PlaqueScore = function (announce) {
   const pitches=[[50,53,57,62],[46,50,53,60],[48,52,55,60],[45,49,52,55],[50,53,57,62],[43,46,50,58],[46,50,53,62],[45,49,52,57]];
   const motif=[0,74,77,81,0,84,81,79,77,0,74,77,72,0,73,0];
   const hz=(n)=>440*2**((n-69)/12);
+  const christmas=()=>document.getElementById('cabinet')?.dataset.plaSeason==='christmas';
   function reportState(){
     if(!ac)return;
     announce(ac.state);
@@ -153,6 +154,48 @@ window.PlaqueScore = function (announce) {
       play(t+.108,hz(n)*1.002,0,Math.min(.16,d),.021,'square',musicBus,true);
     }
   }
+  // Same Crystal Bay themes and phrase grid, voiced as a winter overture.
+  function sleigh(t,v,accent=false){
+    // Short, inharmonic metal partials over a brush of high-band jingle.
+    const shake=(when,level)=>{
+      grit(when,.073,level*.85,'bandpass',5400,musicBus,true);
+      play(when,2365,0,.066,level*.86,'sine',musicBus,true);
+      play(when+.009,3460,0,.048,level*.63,'sine',musicBus,true);
+      play(when+.006,4525,0,.033,level*.36,'sine',musicBus,true);
+    };
+    shake(t,v);
+    if(accent)shake(t+.037,v*.65);
+  }
+  function celesta(t,n,d,v){
+    const f=hz(n);
+    play(t,f,0,d,v,'triangle',musicBus,true);
+    play(t+.004,f*2,0,Math.min(d,.18),v*.34,'sine',musicBus,true);
+    play(t+.009,f*3.006,0,Math.min(d,.088),v*.17,'sine',musicBus,true);
+  }
+  function christmasTitle(t,i){
+    const p=i%16,b=Math.floor(i/16)%16,bridge=b>=8&&b<=10,fill=b%4===3;
+    const chord=titleChords[b],root=chord[0]-(chord[0]>52?24:12);
+    if(p%2===0||fill&&p>11)sleigh(t,p===0||p===8?.059:.039,p===0||p===8);
+    if(p===0||p===8)play(t,116,47,.16,bridge?.10:.16,'sine',musicBus,true);
+    if([0,4,7,8,12,15].includes(p)){
+      const n=root+(p===7||p===15?7:p===12?12:0);
+      play(t,hz(n),0,.17,p%4===0?.142:.075,'triangle',musicBus,true);
+    }
+    if([0,8].includes(p)){
+      for(const n of chord.slice(1)){
+        play(t,hz(n),0,bridge?.68:.43,bridge?.047:.060,'sine',musicBus,true);
+        play(t+.014,hz(n+12)*1.002,0,.29,.020,'triangle',musicBus,true);
+      }
+    }
+    const hit=titlePhrases[b].find(event=>event[0]===p);
+    if(hit){
+      const [,n,d]=hit;
+      celesta(t,n,d,bridge?.105:p===0?.157:.126);
+      if(p===0||b>=12&&p===7)play(t+.013,hz(n-12),0,d*.9,.044,'triangle',musicBus,true);
+    }else if([3,7,11,15].includes(p)){
+      celesta(t+.011,chord[1+(p>>2)%3]+24,.12,bridge?.028:.039);
+    }
+  }
   // Separate boss composition: a low minor ostinato, dissonant stabs,
   // progressively faster drums, and a rising alarm that cuts at impact.
   let threat=0;
@@ -189,7 +232,14 @@ window.PlaqueScore = function (announce) {
   function pump(){
     if(!active||!musicOn||!ac||ac.state!=='running')return;
     if(next<ac.currentTime)next=ac.currentTime+(mode==='title'?.012:.025);
-    while(next<ac.currentTime+.135){if(mode==='title')titleArrange(next,note++);else if(mode==='boss')bossArrange(next,note++);else arrange(next,note++);next+=(mode==='title'?60/152:mode==='boss'?60/(112+threat*65):beat)/4;}
+    const festive=christmas();
+    while(next<ac.currentTime+.135){
+      if(mode==='title')(festive?christmasTitle:titleArrange)(next,note);
+      else if(mode==='boss'){bossArrange(next,note);if(festive&&note%16===4)sleigh(next,.023);}
+      else{arrange(next,note);if(festive&&note%4===2)sleigh(next,.033,note%16===10);}
+      note++;
+      next+=(mode==='title'?60/152:mode==='boss'?60/(112+threat*65):beat)/4;
+    }
   }
   function freeze(){
     for(const v of scheduled){try{v.stop();}catch{}}
