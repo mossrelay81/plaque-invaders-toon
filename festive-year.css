@@ -1,0 +1,48 @@
+/* The seasonal scenery is decorative, behind the controls, and never enters the combat canvas. */
+#cabinet[data-pla-season="halloween"]{
+ --year-art:url("./festive-year-halloween.svg");
+ --year-bg:#251334;--year-rail:#d465ffa6;--year-corner:#ffae69;--year-ink:#fff1db;--year-button:#ffb86b;--year-dark:#321633;--year-haze:#a028ea7c;--year-haze2:#f4632d50;
+}
+#cabinet[data-pla-season="newyear"]{
+ --year-art:url("./festive-year-newyear.svg");
+ --year-bg:#14244a;--year-rail:#b0caffaf;--year-corner:#ffde8a;--year-ink:#fff2d4;--year-button:#ffdd8d;--year-dark:#152447;--year-haze:#655bce6f;--year-haze2:#f5aa5573;
+}
+#cabinet[data-pla-season="easter"]{
+ --year-art:url("./festive-year-easter.svg");
+ --year-bg:#24334a;--year-rail:#91e4d6aa;--year-corner:#ffd0ed;--year-ink:#ffeffa;--year-button:#cef9dc;--year-dark:#273349;--year-haze:#64d4ae70;--year-haze2:#ef97d276;
+}
+#cabinet:is([data-pla-season="halloween"],[data-pla-season="newyear"],[data-pla-season="easter"]) :is(#home .cover,#hangar .hangar-art)::after{
+ content:"";position:absolute;inset:0;z-index:4;opacity:1;pointer-events:none;
+ background:var(--year-art) center / 100% 100% no-repeat,
+   radial-gradient(ellipse at 0% 13%,var(--year-haze),transparent 43%),
+   radial-gradient(ellipse at 100% 87%,var(--year-haze2),transparent 49%);
+ box-shadow:inset 0 2px 0 var(--year-rail),inset 0 -2px 0 var(--year-rail);
+}
+#cabinet:is([data-pla-season="halloween"],[data-pla-season="newyear"],[data-pla-season="easter"]) #hangar .hangar-art::after{
+ opacity:.86;
+}
+#cabinet:is([data-pla-season="halloween"],[data-pla-season="newyear"],[data-pla-season="easter"]) #home .mast h1 em{
+ color:var(--year-corner);text-shadow:0 3px var(--year-dark),0 6px #150d27,2px 10px #100919,0 0 26px var(--year-haze);
+}
+#cabinet:is([data-pla-season="halloween"],[data-pla-season="newyear"],[data-pla-season="easter"]) #home #launch{
+ background:var(--year-button);border-color:var(--year-ink);color:#20162a;box-shadow:0 4px 0 var(--year-dark),0 0 19px var(--year-haze);
+}
+#cabinet:is([data-pla-season="halloween"],[data-pla-season="newyear"],[data-pla-season="easter"]) :is(#home #hangar-open,#home .stats,#hangar .paper,#debrief .paper){
+ background-color:var(--year-bg);border-color:var(--year-rail);
+}
+#cabinet:is([data-pla-season="halloween"],[data-pla-season="newyear"],[data-pla-season="easter"]) :is(#hangar [data-hangar][aria-pressed="true"],#hangar .paper h2,#debrief .overline,#mission .hud .serial){
+ color:var(--year-ink);border-color:var(--year-corner)
+}
+#cabinet:is([data-pla-season="halloween"],[data-pla-season="newyear"],[data-pla-season="easter"]) :is(#mission .hud,#mission .comms,#debrief .paper,#hangar .paper){
+ box-shadow:inset 0 1px var(--year-rail),0 0 18px var(--year-haze);
+}
+#cabinet:is([data-pla-season="halloween"],[data-pla-season="newyear"],[data-pla-season="easter"]) #mission .hud{
+ border-radius:8px 8px 3px 3px;
+ background:linear-gradient(90deg,var(--year-dark),transparent 32% 68%,var(--year-dark));
+}
+#cabinet:is([data-pla-season="halloween"],[data-pla-season="newyear"],[data-pla-season="easter"]) #mission .comms{
+ border-color:var(--year-rail);border-bottom:2px solid var(--year-corner);
+}
+@media(forced-colors:active){
+ #cabinet:is([data-pla-season="halloween"],[data-pla-season="newyear"],[data-pla-season="easter"]) :is(#home .cover,#hangar .hangar-art)::after{display:none}
+}

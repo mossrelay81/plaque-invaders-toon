@@ -1,0 +1,65 @@
+/* Christmas special: snow and candy-cane trims stay behind touch targets. */
+@font-face{font-family:"Christmas Display";src:url("./christmas-display.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Christmas UI";src:url("./christmas-ui.woff2") format("woff2");font-weight:700 900;font-display:swap}
+#cabinet[data-pla-season="christmas"]{
+ --xmas-red:#a41e36;--xmas-deep:#410b19;--xmas-berry:#76132a;--xmas-snow:#fff9f4;--xmas-soft:#ffe2e4;--xmas-green:#1c6343;--xmas-mint:#d7f4dc;
+ --xmas-display:"Christmas Display",Georgia,serif;--xmas-ui:"Christmas UI",system-ui,sans-serif;
+ --xmas-stripe:repeating-linear-gradient(124deg,#c52442 0 9px,#fff5ee 9px 18px);
+ --xmas-cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='15' viewBox='0 0 168 15'%3E%3Cpath fill='%23fff9f4' d='M0 0h168v5q-8 3-17 1-12-2-20 2-8 3-16 1-8-3-18 1-10 6-18 1-7-5-16-1-8 3-15 0-8-4-16-1-5 2-11 2-9-1-14-5L0 6Z'/%3E%3C/svg%3E");
+ --xmas-decoration:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 47'%3E%3Cpath d='M41 36V13a8 8 0 0 0-16 0' fill='none' stroke='%238b1830' stroke-linecap='round' stroke-width='8'/%3E%3Cpath d='M41 36V13a8 8 0 0 0-16 0' fill='none' stroke='%23fff9f4' stroke-linecap='round' stroke-width='6'/%3E%3Cpath d='M41 36V13a8 8 0 0 0-16 0' fill='none' stroke='%23bc2138' stroke-width='6' stroke-dasharray='4 6'/%3E%3Cpath d='M64 21q-13-10-13-17 6 2 8 0 2 5 7 5-1 6 2 10m1 1q6-13 17-16-1 5 2 7-5 3-5 8-6-1-11 4' fill='%23246743' stroke='%23eff8e9' stroke-width='1'/%3E%3Cg fill='%23db4050' stroke='%23fff3e9' stroke-width='1'%3E%3Ccircle cx='65' cy='21' r='3'/%3E%3Ccircle cx='71' cy='20' r='3'/%3E%3Ccircle cx='69' cy='25' r='3'/%3E%3C/g%3E%3Cpath d='M102 23h30v17h-30z' fill='%239b1931' stroke='%23fff9f4' stroke-width='1.5'/%3E%3Cpath d='M100 20h34v6h-34z' fill='%23d7414e' stroke='%23fff9f4' stroke-width='1.5'/%3E%3Cpath d='M117 22v18m0-20c-12-14-14 0 0 0s12-14 0 0' fill='none' stroke='%23d7f4dc' stroke-width='3'/%3E%3Cpath d='M10 21v8m-4-4h8m135-9v8m-4-4h8' stroke='%23fff9f4' stroke-width='1.5'/%3E%3C/svg%3E");
+ --fest-ink:var(--xmas-snow);--fest-warm:var(--xmas-soft);--fest-stripe:#c3243d;--fest-glow:#89192a66;
+ --cream:var(--xmas-snow);--mint:var(--xmas-mint);--peach:var(--xmas-soft);color:var(--xmas-snow);font-family:var(--xmas-ui);
+ --xmas-poster:url("./christmas-pilot-helmet.webp?v=1");
+}
+#cabinet[data-pla-season="christmas"] :is(.screen button,dialog button,.screen label,.film-stamp,.brush-copy,.season-card){font-family:var(--xmas-ui)}
+#cabinet[data-pla-season="christmas"] :is(.mast h1,.mast h1 em,.paper h2,dialog h2,#episode-title,#phase-title){font-family:var(--xmas-display);font-weight:700;font-style:normal}
+#cabinet[data-pla-season="christmas"] #home .mast h1{font-size:clamp(3.6rem,13vw,6.8rem);letter-spacing:-.045em;line-height:.79;text-transform:none;transform:rotate(-4deg);overflow:visible}
+#cabinet[data-pla-season="christmas"] #home .mast h1 :is(span,em){color:var(--xmas-snow);text-shadow:0 2px #d64354,0 5px #80102a,2px 8px #45101d,0 0 20px #620a23}
+#cabinet[data-pla-season="christmas"] #home .mast h1 em{color:#fff7f0}
+#cabinet[data-pla-season="christmas"] #home .mast::before,#cabinet[data-pla-season="christmas"] #home .mast::after{background:var(--xmas-stripe)}
+#cabinet[data-pla-season="christmas"] #home .cover::before{
+ background:linear-gradient(180deg,#500a1b7a 0%,#58142910 24%,transparent 62%,#3a091493 91%),var(--xmas-poster) center 49%/cover no-repeat;
+ background-color:#861a31;filter:none;transform:none;animation:none
+}
+#cabinet[data-pla-season="christmas"] :is(#home .cover,#hangar .hangar-art)::after{
+ background:var(--xmas-cap) top center/168px 15px repeat-x,var(--xmas-decoration) top 9px center/160px 47px repeat-x,linear-gradient(180deg,#6d152651 0,transparent 33%,transparent 55%,#6d15266b 100%);opacity:.95;pointer-events:none
+}
+#cabinet[data-pla-season="christmas"] #home .cover .poster-embers{
+ mix-blend-mode:normal;opacity:.90;
+ background:radial-gradient(circle at 26px 41px,#fff 0 1.9px,transparent 3.4px) 0 0/123px 182px,
+            radial-gradient(circle at 79px 116px,#e6fcff 0 2.5px,transparent 3.9px) 0 0/146px 182px,
+            radial-gradient(circle at 9px 149px,#f6fcff 0 1.2px,transparent 2.35px) 0 0/77px 182px;
+}
+#cabinet[data-pla-season="christmas"] :is(.episode-intro,.mission,.launch-film,#hangar,#settings,#debrief){background-color:var(--xmas-deep)}
+#cabinet[data-pla-season="christmas"] .episode-intro{--signal:var(--xmas-mint);--flare:#ef8591;--paper:var(--xmas-snow);background-image:radial-gradient(ellipse at 52% 28%,#92253b 0,#410b19 65%,#221218)}
+#cabinet[data-pla-season="christmas"] :is(.episode-sky,.flight-back,.film-scenes){box-shadow:inset 0 12px 24px #74182c99,inset 0 -12px 32px #75142a77}
+#cabinet[data-pla-season="christmas"] :is(#home .stats,.comms,.film-stamp,.film-time,#settings .paper,#debrief .paper,#hangar .paper,.kit-preview,#confirm,#parents,#purchase-confirm){
+ color:var(--xmas-snow);border-color:#fff5eed9;background:var(--xmas-cap) top center/168px 10px repeat-x,linear-gradient(150deg,#9e1d35f7 0,#691226f5 61%,#450b1cfa 100%);box-shadow:0 2px 0 #fff7f1b0,0 6px 24px #36071175
+}
+#cabinet[data-pla-season="christmas"] :is(#hangar .paper,#settings .paper,#debrief .paper){border:1px solid #fff2eeb5;border-radius:16px;padding-inline:clamp(9px,2.6vw,16px)}
+#cabinet[data-pla-season="christmas"] #hangar .paper{padding-block-start:12px}
+#cabinet[data-pla-season="christmas"] :is(#brush-slots,.active-loadout,.preview-note,.preview-balance,.preview-copy,.brush-copy p,.film-time span,.overline,.hangar-crystals,.kit-card small){color:var(--xmas-soft);text-shadow:0 1px 2px #400916}
+#cabinet[data-pla-season="christmas"] :is(.kit-card,.setting,.parents-summary,.parents-review){background:linear-gradient(105deg,#7b172c,#531222);border-color:#f4b6b8;color:var(--xmas-snow)}
+#cabinet[data-pla-season="christmas"] :is(.kit-price,.stat-star,.stat-gem,.phase-card span){color:var(--xmas-mint)}
+#cabinet[data-pla-season="christmas"] :is(.episode-controls button,#home .actions #launch,#home .actions .secondary,.screen button.chip,button.secondary,#hangar [data-hangar],#hangar .paper>button,.preview-controls button,.film-controls button){
+ color:#70172b;background:#fff9f4;border-color:#f6afb7;box-shadow:0 2px 0 #941c35;text-shadow:none
+}
+#cabinet[data-pla-season="christmas"] :is(#home #launch,.screen .primary,.preview-controls .primary,dialog .primary){background:#a41e36;color:#fff9f4;border-color:#fff9f4;box-shadow:0 4px 0 #fff4ed}
+#cabinet[data-pla-season="christmas"] :is(#hangar [data-hangar][aria-pressed=true],.screen button.chip[aria-pressed=true]){background:#235d3d;color:#fff9f4;border-color:#ddf5e3;box-shadow:0 2px 0 #aacfb0}
+#cabinet[data-pla-season="christmas"] :is(.screen,.kit-preview,#confirm,#parents,#purchase-confirm) button:is(:disabled,[aria-disabled=true]){color:#644854;background:#f0dce0;box-shadow:none;border-color:#e2bec5}
+#cabinet[data-pla-season="christmas"] :is(button,input,select,summary):focus-visible{outline:3px solid #fff9f4;outline-offset:2px;box-shadow:0 0 0 6px #295b3f}
+#cabinet[data-pla-season="christmas"] :is(#timer,#count,#cue,#phase-title,#hangar .paper h2,.kit-preview h2,#purchase-title,#parents-title){color:var(--xmas-snow);text-shadow:0 3px #81152b,0 5px 10px #390b19}
+#cabinet[data-pla-season="christmas"] :is(.film-stamp span,.film-stamp span:last-child){background:#68152ae6;color:#fff9f4;border-left-color:#daf2dd}
+#cabinet[data-pla-season="christmas"] .phase-card>div{background:var(--xmas-cap) top center/168px 10px repeat-x,linear-gradient(105deg,#721529f7,#af213af7,#70162bef);border-color:#fff9f4;box-shadow:0 0 0 4px #590d1da8,0 5px 26px #400817}
+#cabinet[data-pla-season="christmas"] :is(.quadrants i.active,.charge>i){background-color:#ffebdf}
+#cabinet[data-pla-season="christmas"] .charge>i{background-image:var(--xmas-stripe)}
+#cabinet[data-pla-season="christmas"] .reward-bay{background:radial-gradient(ellipse at center,#c53853,#751326 62%,transparent);border-color:#f7d6d5}
+#cabinet[data-pla-season="christmas"] .cargo-chest{outline-color:#fff9f4}
+#cabinet[data-pla-season="christmas"] :is(.screen .pilot-helmet,.screen .settings-chip){color:#571227;background:#fff6ee;border-color:#bc3650;box-shadow:0 2px 0 #9d2440}
+#cabinet[data-pla-season="christmas"] .screen .pilot-helmet .helmet-state{color:#0f5840}
+@media(max-height:570px) and (orientation:landscape){
+ #cabinet[data-pla-season="christmas"] #home .mast h1{font-size:clamp(2.65rem,11svh,4.4rem)}
+}
+@media(forced-colors:active){#cabinet[data-pla-season="christmas"] :is(#home .cover,#hangar .hangar-art)::after{display:none}}
+
+#cabinet[data-pla-season="christmas"] #home .pilot-helmet{width:auto;min-width:80px;max-width:122px}
