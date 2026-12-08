@@ -1,6 +1,7 @@
 'use strict';
-const CACHE='plaque-toon-fleet-pages-v1';
-const assets=['./','./index.html','./style.css?v=fleet-pages1','./app.js?v=fleet-pages1','./flight.js?v=crossover-ships1','./score.js?v=mega-phaser1','./art.js?v=flightaudit2','./manifest.webmanifest','./icon-512.png','./fang.webp','./reaper.webp','./pilot-cover.webp?v=helmet-poster1','./comet-launch-still.webp','./comet-launch.mp4'];
+const CACHE='plaque-toon-painted-ships1';
+const assets=['./','./index.html','./style.css?v=painted-ships1','./app.js?v=painted-ships1','./flight.js?v=crossover-ships1','./score.js?v=mega-phaser1','./art.js?v=flightaudit2','./manifest.webmanifest','./icon-512.png','./fang.webp','./reaper.webp','./pilot-cover.webp?v=helmet-poster1','./comet-launch-still.webp','./comet-launch.mp4'];
+assets.push("./hulls/x-wing.webp?v=painted-ships1", "./hulls/millennium-falcon.webp?v=painted-ships1", "./hulls/tie-fighter.webp?v=painted-ships1", "./hulls/tie-interceptor.webp?v=painted-ships1", "./hulls/enterprise.webp?v=painted-ships1", "./hulls/bird-prey.webp?v=painted-ships1", "./hulls/blackbird-cartoon.webp?v=painted-ships1", "./hulls/gunstar.webp?v=painted-ships1", "./hulls/thunderbird-3.webp?v=painted-ships1", "./hulls/blockdrift.webp?v=painted-ships1", "./hulls/zipcritter.webp?v=painted-ships1", "./hulls/gyrobreak.webp?v=painted-ships1");
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('plaque-toon-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
