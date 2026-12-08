@@ -913,14 +913,14 @@ body:has(#cabinet[data-view=launch-film]){overflow:hidden}
 /* Painted arcade cels on the new spacecraft. Keep their mount offsets and independent paint. */
 [data-hull="x-wing"]{--painted-ship:url("./hulls/x-wing.webp?v=painted-ships1")}
 [data-hull="millennium-falcon"]{--painted-ship:url("./hulls/millennium-falcon.webp?v=painted-ships1")}
-[data-hull="tie-fighter"]{--painted-ship:url("./hulls/tie-fighter.webp?v=painted-ships1")}
-[data-hull="tie-interceptor"]{--painted-ship:url("./hulls/tie-interceptor.webp?v=painted-ships1")}
+[data-hull="tie-fighter"]{--painted-ship:url("./hulls/tie-fighter.webp?v=painted-fleet2")}
+[data-hull="tie-interceptor"]{--painted-ship:url("./hulls/tie-interceptor.webp?v=painted-fleet2")}
 [data-hull="enterprise"]{--painted-ship:url("./hulls/enterprise.webp?v=painted-ships1")}
 [data-hull="bird-prey"]{--painted-ship:url("./hulls/bird-prey.webp?v=painted-ships1")}
 [data-hull="blackbird-cartoon"]{--painted-ship:url("./hulls/blackbird-cartoon.webp?v=painted-ships1")}
 [data-hull="gunstar"]{--painted-ship:url("./hulls/gunstar.webp?v=painted-ships1")}
 [data-hull="thunderbird-3"]{--painted-ship:url("./hulls/thunderbird-3.webp?v=painted-ships1")}
-[data-hull="blockdrift"]{--painted-ship:url("./hulls/blockdrift.webp?v=painted-ships1")}
+[data-hull="blockdrift"]{--painted-ship:url("./hulls/blockdrift.webp?v=painted-fleet2")}
 [data-hull="zipcritter"]{--painted-ship:url("./hulls/zipcritter.webp?v=painted-ships1")}
 [data-hull="gyrobreak"]{--painted-ship:url("./hulls/gyrobreak.webp?v=painted-ships1")}
 .ship-mini[data-painted="true"],#cabinet[data-painted="true"] .player .hull-overlay,.preview-bay[data-painted="true"] .preview-fighter .hull-overlay{position:absolute;isolation:isolate;clip-path:none;image-rendering:auto;background:var(--painted-ship) center/100% 100% no-repeat}
@@ -975,3 +975,79 @@ body:has(#cabinet[data-view=launch-film]){overflow:hidden}
 #cabinet[data-hull="gyrobreak"] .player{--wing-port:18%;--wing-starboard:82%;--port-x:39%;--starboard-x:61%;--engine-y:89%}
 .preview-bay[data-hull="gyrobreak"] .preview-chassis{--preview-gun-left:18%;--preview-gun-right:82%;--preview-engine-left:39%;--preview-engine-right:61%;--preview-engine-y:89%}
 #cabinet[data-hull="gyrobreak"] .player .gun-pod,.preview-bay[data-hull="gyrobreak"] .preview-gun{top:69%}
+
+/* Painted kids fleet and forward-facing TIE emitters. */
+[data-hull="comet"]{--painted-ship:url("./hulls/comet.webp?v=painted-fleet2")}
+[data-hull="8bit"]{--painted-ship:url("./hulls/8bit.webp?v=painted-fleet2")}
+[data-hull="mint"]{--painted-ship:url("./hulls/mint.webp?v=painted-fleet2")}
+[data-hull="sun"]{--painted-ship:url("./hulls/sun.webp?v=painted-fleet2")}
+[data-hull="violet"]{--painted-ship:url("./hulls/violet.webp?v=painted-fleet2")}
+[data-hull="razor"]{--painted-ship:url("./hulls/razor.webp?v=painted-fleet2")}
+[data-hull="atlas"]{--painted-ship:url("./hulls/atlas.webp?v=painted-fleet2")}
+[data-hull="eclipse"]{--painted-ship:url("./hulls/eclipse.webp?v=painted-fleet2")}
+[data-hull="pip"]{--painted-ship:url("./hulls/pip.webp?v=painted-fleet2")}
+[data-hull="luna"]{--painted-ship:url("./hulls/luna.webp?v=painted-fleet2")}
+[data-hull="coral"]{--painted-ship:url("./hulls/coral.webp?v=painted-fleet2")}
+[data-hull="mirror"]{--painted-ship:url("./hulls/mirror.webp?v=painted-fleet2")}
+[data-hull="nightjar"]{--painted-ship:url("./hulls/nightjar.webp?v=painted-fleet2")}
+[data-hull="needlewing"]{--painted-ship:url("./hulls/needlewing.webp?v=painted-fleet2")}
+[data-hull="halo"]{--painted-ship:url("./hulls/halo.webp?v=painted-fleet2")}
+[data-hull="cathedral"]{--painted-ship:url("./hulls/cathedral.webp?v=painted-fleet2")}
+#cabinet[data-painted="true"] .player .cockpit-glow,.preview-bay[data-painted="true"] .preview-glow{display:none}
+#cabinet[data-hull="comet"] .player{--wing-port:9%;--wing-starboard:91%;--port-x:39%;--starboard-x:61%;--engine-y:77%}
+.preview-bay[data-hull="comet"] .preview-chassis{--preview-gun-left:9%;--preview-gun-right:91%;--preview-engine-left:39%;--preview-engine-right:61%;--preview-engine-y:77%}
+#cabinet[data-hull="comet"] .player .gun-pod,.preview-bay[data-hull="comet"] .preview-gun{top:68%}
+#cabinet[data-hull="8bit"] .player{--wing-port:36%;--wing-starboard:64%;--port-x:43%;--starboard-x:57%;--engine-y:86%}
+.preview-bay[data-hull="8bit"] .preview-chassis{--preview-gun-left:36%;--preview-gun-right:64%;--preview-engine-left:43%;--preview-engine-right:57%;--preview-engine-y:86%}
+#cabinet[data-hull="8bit"] .player .gun-pod,.preview-bay[data-hull="8bit"] .preview-gun{top:53%}
+#cabinet[data-hull="mint"] .player{--wing-port:35%;--wing-starboard:65%;--port-x:43%;--starboard-x:57%;--engine-y:86%}
+.preview-bay[data-hull="mint"] .preview-chassis{--preview-gun-left:35%;--preview-gun-right:65%;--preview-engine-left:43%;--preview-engine-right:57%;--preview-engine-y:86%}
+#cabinet[data-hull="mint"] .player .gun-pod,.preview-bay[data-hull="mint"] .preview-gun{top:60%}
+#cabinet[data-hull="sun"] .player{--wing-port:26%;--wing-starboard:74%;--port-x:41%;--starboard-x:59%;--engine-y:85%}
+.preview-bay[data-hull="sun"] .preview-chassis{--preview-gun-left:26%;--preview-gun-right:74%;--preview-engine-left:41%;--preview-engine-right:59%;--preview-engine-y:85%}
+#cabinet[data-hull="sun"] .player .gun-pod,.preview-bay[data-hull="sun"] .preview-gun{top:66%}
+#cabinet[data-hull="violet"] .player{--wing-port:29%;--wing-starboard:71%;--port-x:43%;--starboard-x:57%;--engine-y:86%}
+.preview-bay[data-hull="violet"] .preview-chassis{--preview-gun-left:29%;--preview-gun-right:71%;--preview-engine-left:43%;--preview-engine-right:57%;--preview-engine-y:86%}
+#cabinet[data-hull="violet"] .player .gun-pod,.preview-bay[data-hull="violet"] .preview-gun{top:61%}
+#cabinet[data-hull="razor"] .player{--wing-port:42%;--wing-starboard:58%;--port-x:43%;--starboard-x:57%;--engine-y:87%}
+.preview-bay[data-hull="razor"] .preview-chassis{--preview-gun-left:42%;--preview-gun-right:58%;--preview-engine-left:43%;--preview-engine-right:57%;--preview-engine-y:87%}
+#cabinet[data-hull="razor"] .player .gun-pod,.preview-bay[data-hull="razor"] .preview-gun{top:53%}
+#cabinet[data-hull="atlas"] .player{--wing-port:22%;--wing-starboard:78%;--port-x:42%;--starboard-x:58%;--engine-y:86%}
+.preview-bay[data-hull="atlas"] .preview-chassis{--preview-gun-left:22%;--preview-gun-right:78%;--preview-engine-left:42%;--preview-engine-right:58%;--preview-engine-y:86%}
+#cabinet[data-hull="atlas"] .player .gun-pod,.preview-bay[data-hull="atlas"] .preview-gun{top:59%}
+#cabinet[data-hull="eclipse"] .player{--wing-port:38%;--wing-starboard:62%;--port-x:42%;--starboard-x:58%;--engine-y:86%}
+.preview-bay[data-hull="eclipse"] .preview-chassis{--preview-gun-left:38%;--preview-gun-right:62%;--preview-engine-left:42%;--preview-engine-right:58%;--preview-engine-y:86%}
+#cabinet[data-hull="eclipse"] .player .gun-pod,.preview-bay[data-hull="eclipse"] .preview-gun{top:58%}
+#cabinet[data-hull="pip"] .player{--wing-port:29%;--wing-starboard:71%;--port-x:28%;--starboard-x:72%;--engine-y:85%}
+.preview-bay[data-hull="pip"] .preview-chassis{--preview-gun-left:29%;--preview-gun-right:71%;--preview-engine-left:28%;--preview-engine-right:72%;--preview-engine-y:85%}
+#cabinet[data-hull="pip"] .player .gun-pod,.preview-bay[data-hull="pip"] .preview-gun{top:59%}
+#cabinet[data-hull="luna"] .player{--wing-port:27%;--wing-starboard:73%;--port-x:43%;--starboard-x:57%;--engine-y:78%}
+.preview-bay[data-hull="luna"] .preview-chassis{--preview-gun-left:27%;--preview-gun-right:73%;--preview-engine-left:43%;--preview-engine-right:57%;--preview-engine-y:78%}
+#cabinet[data-hull="luna"] .player .gun-pod,.preview-bay[data-hull="luna"] .preview-gun{top:54%}
+#cabinet[data-hull="coral"] .player{--wing-port:24%;--wing-starboard:76%;--port-x:41%;--starboard-x:59%;--engine-y:88%}
+.preview-bay[data-hull="coral"] .preview-chassis{--preview-gun-left:24%;--preview-gun-right:76%;--preview-engine-left:41%;--preview-engine-right:59%;--preview-engine-y:88%}
+#cabinet[data-hull="coral"] .player .gun-pod,.preview-bay[data-hull="coral"] .preview-gun{top:38%}
+#cabinet[data-hull="mirror"] .player{--wing-port:31%;--wing-starboard:69%;--port-x:43%;--starboard-x:57%;--engine-y:85%}
+.preview-bay[data-hull="mirror"] .preview-chassis{--preview-gun-left:31%;--preview-gun-right:69%;--preview-engine-left:43%;--preview-engine-right:57%;--preview-engine-y:85%}
+#cabinet[data-hull="mirror"] .player .gun-pod,.preview-bay[data-hull="mirror"] .preview-gun{top:58%}
+#cabinet[data-hull="nightjar"] .player{--wing-port:37%;--wing-starboard:63%;--port-x:39%;--starboard-x:61%;--engine-y:85%}
+.preview-bay[data-hull="nightjar"] .preview-chassis{--preview-gun-left:37%;--preview-gun-right:63%;--preview-engine-left:39%;--preview-engine-right:61%;--preview-engine-y:85%}
+#cabinet[data-hull="nightjar"] .player .gun-pod,.preview-bay[data-hull="nightjar"] .preview-gun{top:31%}
+#cabinet[data-hull="needlewing"] .player{--wing-port:33%;--wing-starboard:67%;--port-x:44%;--starboard-x:56%;--engine-y:88%}
+.preview-bay[data-hull="needlewing"] .preview-chassis{--preview-gun-left:33%;--preview-gun-right:67%;--preview-engine-left:44%;--preview-engine-right:56%;--preview-engine-y:88%}
+#cabinet[data-hull="needlewing"] .player .gun-pod,.preview-bay[data-hull="needlewing"] .preview-gun{top:47%}
+#cabinet[data-hull="halo"] .player{--wing-port:32%;--wing-starboard:68%;--port-x:43%;--starboard-x:57%;--engine-y:86%}
+.preview-bay[data-hull="halo"] .preview-chassis{--preview-gun-left:32%;--preview-gun-right:68%;--preview-engine-left:43%;--preview-engine-right:57%;--preview-engine-y:86%}
+#cabinet[data-hull="halo"] .player .gun-pod,.preview-bay[data-hull="halo"] .preview-gun{top:21%}
+#cabinet[data-hull="cathedral"] .player{--wing-port:36%;--wing-starboard:64%;--port-x:44%;--starboard-x:56%;--engine-y:88%}
+.preview-bay[data-hull="cathedral"] .preview-chassis{--preview-gun-left:36%;--preview-gun-right:64%;--preview-engine-left:44%;--preview-engine-right:56%;--preview-engine-y:88%}
+#cabinet[data-hull="cathedral"] .player .gun-pod,.preview-bay[data-hull="cathedral"] .preview-gun{top:43%}
+#cabinet[data-hull="blockdrift"] .player{--wing-port:31%;--wing-starboard:69%;--port-x:43%;--starboard-x:57%;--engine-y:87%}
+.preview-bay[data-hull="blockdrift"] .preview-chassis{--preview-gun-left:31%;--preview-gun-right:69%;--preview-engine-left:43%;--preview-engine-right:57%;--preview-engine-y:87%}
+#cabinet[data-hull="blockdrift"] .player .gun-pod,.preview-bay[data-hull="blockdrift"] .preview-gun{top:58%}
+#cabinet[data-hull="tie-fighter"] .player{--wing-port:46%;--wing-starboard:54%;--port-x:46%;--starboard-x:54%;--engine-y:70%}
+.preview-bay[data-hull="tie-fighter"] .preview-chassis{--preview-gun-left:46%;--preview-gun-right:54%;--preview-engine-left:46%;--preview-engine-right:54%;--preview-engine-y:70%}
+#cabinet[data-hull="tie-fighter"] .player .gun-pod,.preview-bay[data-hull="tie-fighter"] .preview-gun{top:36%}
+#cabinet[data-hull="tie-interceptor"] .player{--wing-port:42%;--wing-starboard:58%;--port-x:43%;--starboard-x:57%;--engine-y:72%}
+.preview-bay[data-hull="tie-interceptor"] .preview-chassis{--preview-gun-left:42%;--preview-gun-right:58%;--preview-engine-left:43%;--preview-engine-right:57%;--preview-engine-y:72%}
+#cabinet[data-hull="tie-interceptor"] .player .gun-pod,.preview-bay[data-hull="tie-interceptor"] .preview-gun{top:5%}
