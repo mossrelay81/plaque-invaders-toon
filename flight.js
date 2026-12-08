@@ -23,7 +23,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   const zonePoint=q=>q===BOSS_PHASE?{x:w*.5,y:h*(mission.dataset.frontRow==='bottom'?.60:.43)}:{x:w*(zones[q].left?.24:.76),y:h*(zones[q].top?.30:.65)};
   const moment=()=>Number(mission.dataset.surface||0);
   let bursts=[],muzzleHeat=0,nextDetonation=-5;
-  const gunY=.041;
+  const playerGunY=()=>app.dataset?.muzzle?(Number(app.dataset.muzzle)/100-.5)/1.55:.041;
   const playerOffset=()=>app.dataset?.wing?(50-Number(app.dataset.wing))/100:app.dataset?.hull==='atlas'?.34:app.dataset?.hull==='razor'?.26:app.dataset?.hull==='eclipse'?.25:app.dataset?.hull==='8bit'?.26:.295;
   const bossGuns=(x,y,width)=>[-.128,0,.128].map(off=>({x:x+off*width,y:y+width*(off===0?-.015:-.051)}));
   const enemyGuns=z=>{
@@ -212,7 +212,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     const port=playerOffset();muzzleHeat=clock+.105;
     for(let i=0;i<kit.count;i++){
       const mix=kit.count===1?0:2*i/(kit.count-1)-1;
-      const mx=(kit.spread?Math.sign(mix):mix)*shipWidth*port,my=shipWidth*gunY;
+      const mx=(kit.spread?Math.sign(mix):mix)*shipWidth*port,my=shipWidth*playerGunY();
       const fromX=x+ca*mx-sa*my,fromY=y+sa*mx+ca*my;
       if(kit.spread){
         // Screen-space fan relative to the cockpit heading. Full Spread still covers ±45°.
