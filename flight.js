@@ -24,7 +24,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   const moment=()=>Number(mission.dataset.surface||0);
   let bursts=[],muzzleHeat=0,nextDetonation=-5;
   const gunY=.041;
-  const playerOffset=()=>app.dataset?.hull==='atlas'?.34:app.dataset?.hull==='razor'?.26:app.dataset?.hull==='eclipse'?.25:app.dataset?.hull==='8bit'?.26:.295;
+  const playerOffset=()=>app.dataset?.wing?(50-Number(app.dataset.wing))/100:app.dataset?.hull==='atlas'?.34:app.dataset?.hull==='razor'?.26:app.dataset?.hull==='eclipse'?.25:app.dataset?.hull==='8bit'?.26:.295;
   const bossGuns=(x,y,width)=>[-.128,0,.128].map(off=>({x:x+off*width,y:y+width*(off===0?-.015:-.051)}));
   const enemyGuns=z=>{
     const set=z.section===1?[[ -.407,.091],[0,.139],[.407,.091]]:z.section>=2?[[-.148,.145],[0,.145],[.148,.145]]:[[-.32,.045],[0,.130],[.32,.045]];
@@ -215,16 +215,16 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       const mx=(kit.spread?Math.sign(mix):mix)*shipWidth*port,my=shipWidth*gunY;
       const fromX=x+ca*mx-sa*my,fromY=y+sa*mx+ca*my;
       if(kit.spread){
-        // Screen-space fan relative to the cockpit heading; endpoints are exactly ±45°.
-        const direction=angle+mix*Math.PI/4;
+        // Screen-space fan relative to the cockpit heading. Full Spread still covers ±45°.
+        const direction=angle+mix*(kit.arc??45)*Math.PI/180;
         bolt(fromX,fromY,fromX+Math.sin(direction)*1100,fromY-Math.cos(direction)*1100,kit.speed,false,kit);
       }else{
-        bolt(fromX,fromY,tx+mix*(kit.id==='triad'?20:3),ty,kit.speed,false,kit,
-          kit.id==='photon'&&pilotTarget?pilotTarget:null);
+        bolt(fromX,fromY,tx+mix*(kit.fan??(kit.id==='triad'?20:3)),ty,kit.speed,false,kit,
+          (kit.homing||kit.id==='photon')&&pilotTarget?pilotTarget:null);
       }
-      if(!kit.spread||i===0||i===3||i===6)flash(fromX,fromY,'muzzle',kit.paint);
+      if(!kit.spread||i===0||i===kit.count-1||mix===0)flash(fromX,fromY,'muzzle',kit.paint);
     }
-    fx(kit.id==='pulse'?'player':kit.id);
+    fx(kit.fx??(kit.id==='pulse'?'player':kit.id));
   }
   function enemyVolley(z,q,count,speed){
     const guns=enemyGuns(z);
@@ -301,9 +301,9 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
         line(b.x-b.dx*tail(12),b.y-b.dy*tail(12),b.x,b.y,b.kit.paint,b.kit.spread?5.4:9,.94);
         line(b.x-b.dx*tail(5),b.y-b.dy*tail(5),b.x,b.y,'#fff7dd',3.1,1);
       }else{
-        const len=Math.min(b.distance,b.len*(b.kit.id==='nova'?2.3:1)),x2=b.x-b.dx*len,y2=b.y-b.dy*len;
-        line(x2,y2,b.x,b.y,b.kit.paint,b.hostile?7:b.kit.id==='nova'?12:5.5,.72);
-        line(x2,y2,b.x,b.y,b.hostile?b.kit.core:'#fff6ba',b.kit.id==='nova'?3:1.65,.99);
+        const len=Math.min(b.distance,b.len*(b.kit.beam??(b.kit.id==='nova'?2.3:1))),x2=b.x-b.dx*len,y2=b.y-b.dy*len;
+        line(x2,y2,b.x,b.y,b.kit.paint,b.hostile?7:b.kit.weight??(b.kit.id==='nova'?12:5.5),.72);
+        line(x2,y2,b.x,b.y,b.hostile?b.kit.core:'#fff6ba',b.kit.beam||b.kit.id==='nova'?3:1.65,.99);
       }
       return true;
     });

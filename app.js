@@ -10,7 +10,15 @@ const ships = [
  {id:'violet',name:'Violet Ghost',label:'Night division paint',paint:'#a585ee',cost:90},
  {id:'razor',name:'Razorwing',label:'Interceptor with swept wings',paint:'#78ebff',cost:110,frame:'razor'},
  {id:'atlas',name:'Atlas Heavy',label:'Armoured twin-engine gunship',paint:'#ff9559',cost:165,frame:'atlas'},
- {id:'eclipse',name:'Eclipse Zero',label:'Stealth wing with luminous edges',paint:'#ff93f3',cost:230,frame:'eclipse'}
+ {id:'eclipse',name:'Eclipse Zero',label:'Stealth wing with luminous edges',paint:'#ff93f3',cost:230,frame:'eclipse'},
+ {"id":"pip","name":"Pip Scout","label":"Lime microfighter with twin outriggers","paint":"#b4ff9b","cost":20,"frame":"pip","wing":25},
+ {"id":"luna","name":"Luna Moth","label":"Lavender crescent wing with a split tail","paint":"#a4adff","cost":38,"frame":"luna","wing":20},
+ {"id":"coral","name":"Coral Cutter","label":"Coral sea-green hooks and twin fins","paint":"#ff8389","cost":65,"frame":"coral","wing":19},
+ {"id":"mirror","name":"Mirror Kite","label":"Ice-blue diamond wing","paint":"#a3f8ff","cost":92,"frame":"mirror","wing":27},
+ {"id":"nightjar","name":"Nightjar","label":"Violet twin-boom night courier","paint":"#a299fd","cost":125,"frame":"nightjar","wing":19},
+ {"id":"needlewing","name":"Needlewing","label":"Gold forward-swept racer with a long nose","paint":"#ffdb7e","cost":215,"frame":"needlewing","wing":20},
+ {"id":"halo","name":"Halo Ark","label":"An ivory ring around a blue command pod","paint":"#f8e7c1","cost":390,"frame":"halo","wing":17},
+ {"id":"cathedral","name":"Crystal Cathedral","label":"Mint crystal prow and forked rose wings","paint":"#b0fff0","cost":950,"frame":"cathedral","wing":19}
 ];
 const armoury=[
  {id:'pulse',name:'Pulse Cannons',label:'Twin laser bolts',cost:0,icon:'Ⅱ',paint:'#ff8b70',damage:1,rate:1,speed:690,count:2},
@@ -18,7 +26,13 @@ const armoury=[
  {id:'triad',name:'Triad Blaster',label:'Three violet bolts per volley',cost:45,icon:'Ⅲ',paint:'#d38aff',damage:1.6,rate:.74,speed:790,count:3},
  {id:'nova',name:'Nova Lance',label:'Giant gold plasma bolts',cost:75,icon:'✦',paint:'#ffc758',damage:3,rate:.69,speed:840,count:2},
  {id:'photon',name:'Photon Torpedoes',label:'Twin guided shots with a blast radius',cost:120,icon:'◈',paint:'#77eaff',damage:4.5,rate:.67,speed:660,count:2,missile:true,radius:40},
- {id:'spread',name:'FULL SPREAD',label:'Seven missiles, repeatedly, in a 90° forward fan',cost:180,icon:'✺',paint:'#ff8797',damage:5.5,rate:.58,speed:720,count:7,missile:true,radius:29,spread:true}
+ {id:'spread',name:'FULL SPREAD',label:'Seven missiles, repeatedly, in a 90° forward fan',cost:180,icon:'✺',paint:'#ff8797',damage:5.5,rate:.58,speed:720,count:7,missile:true,radius:29,spread:true},
+ {"id":"needle","name":"Needle Ray","label":"Quick, precise single shots","paint":"#7affc8","cost":18,"icon":"│","damage":1.45,"rate":0.62,"speed":940,"count":1,"fx":"ion","weight":3.4},
+ {"id":"ripple","name":"Ripple Triad","label":"Three bolts aimed across a wide area","paint":"#ff91d9","cost":48,"icon":"≋","damage":1.55,"rate":0.77,"speed":745,"count":3,"fan":37,"fx":"triad"},
+ {"id":"sundrop","name":"Sundrop Bomb","label":"One slow shot with a wide blast","paint":"#ffb561","cost":85,"icon":"●","damage":4.25,"rate":1.05,"speed":445,"count":1,"missile":true,"radius":62,"fx":"photon"},
+ {"id":"boreal","name":"Boreal Stinger","label":"Fast twin seekers with tight blasts","paint":"#95afff","cost":135,"icon":"◇","damage":4,"rate":0.66,"speed":770,"count":2,"missile":true,"radius":16,"homing":true,"fx":"photon"},
+ {"id":"starbloom","name":"Starbloom","label":"Five pink plasma bolts in a narrow fan","paint":"#ff7fbd","cost":260,"icon":"❋","damage":3.6,"rate":0.72,"speed":760,"count":5,"spread":true,"arc":24,"fx":"nova","weight":6.5},
+ {"id":"sunhammer","name":"Sunhammer","label":"A slow, heavy gold shot for the mothership","paint":"#ffe38c","cost":540,"icon":"✦","damage":14,"rate":1.31,"speed":585,"count":1,"fx":"nova","weight":15,"beam":2.4}
 ];
 const gear=[
  {id:'cadet',name:'Cadet',label:'Original flight gear',cost:0,icon:'◉',paint:'#9de9f2'},
@@ -26,18 +40,32 @@ const gear=[
  {id:'glacier',name:'Glacier Ace',label:'Ice-blue visor + diamond patch',cost:40,icon:'◆',paint:'#83ecff'},
  {id:'phantom',name:'Night Phantom',label:'Violet visor + neon crescent patch',cost:75,icon:'☾',paint:'#c9a2ff'},
  {id:'dragon',name:'Crimson Dragon',label:'Red visor + animated flame patch',cost:110,icon:'♨',paint:'#ff8574'},
- {id:'star',name:'Star Commander',label:'Prismatic visor + animated wings badge',cost:160,icon:'✶',paint:'#fff2ad'}
+ {id:'star',name:'Star Commander',label:'Prismatic visor + animated wings badge',cost:160,icon:'✶',paint:'#fff2ad'},
+ {"id":"bubble","name":"Bubble Dome","label":"Aqua bubble visor and round badge","paint":"#a5f9fa","cost":12,"icon":"◌"},
+ {"id":"rosy","name":"Rose Comms","label":"Pink angled visor and signal badge","paint":"#ffaacb","cost":28,"icon":"⌁"},
+ {"id":"moth","name":"Moon Moth","label":"Lavender twin-lens visor and crescent badge","paint":"#bcabff","cost":48,"icon":"☽"},
+ {"id":"sunny","name":"Sunbird","label":"Amber swept visor and sunrise badge","paint":"#ffa763","cost":72,"icon":"☀"},
+ {"id":"hydra","name":"Hydra Pilot","label":"Lime diamond visor and three-point badge","paint":"#a8fa6f","cost":125,"icon":"♆"},
+ {"id":"void","name":"Void Marshal","label":"Ice-white slit visor and eclipse badge","paint":"#e7e9ff","cost":240,"icon":"◑"},
+ {"id":"supernova","name":"Supernova Crown","label":"Prismatic star visor and starburst badge","paint":"#ffeb9e","cost":675,"icon":"✺"}
 ];
 const trails=[
  {id:'standard',name:'Standard Ion',label:'Original engine wake',cost:0,icon:'≋',paint:'#83eadd'},
  {id:'ember',name:'Solar Flare',label:'Hot orange exhaust',cost:25,icon:'♨',paint:'#ff9a5c'},
  {id:'ice',name:'Comet Ice',label:'Electric blue exhaust',cost:50,icon:'❄',paint:'#83c8ff'},
  {id:'aurora',name:'Aurora Wake',label:'Shifting emerald and violet',cost:95,icon:'◒',paint:'#9cecc1'},
- {id:'prism',name:'Prism Drive',label:'Animated rainbow exhaust',cost:145,icon:'✧',paint:'#ff9be8'}
+ {id:'prism',name:'Prism Drive',label:'Animated rainbow exhaust',cost:145,icon:'✧',paint:'#ff9be8'},
+ {"id":"mintwake","name":"Mint Vapour","label":"Short turquoise exhaust","paint":"#79eac8","cost":15,"icon":"≋"},
+ {"id":"bubblegum","name":"Bubblegum Burn","label":"Pink exhaust with a pale core","paint":"#ff8ed1","cost":30,"icon":"○"},
+ {"id":"sunmist","name":"Sunmist","label":"Soft gold exhaust with a long tail","paint":"#ffc75c","cost":48,"icon":"✧"},
+ {"id":"violetcomet","name":"Amethyst Wake","label":"Violet flame with a bright lavender core","paint":"#bb89ff","cost":74,"icon":"◇"},
+ {"id":"redshift","name":"Redshift","label":"Long crimson afterburn","paint":"#ff8379","cost":130,"icon":"»"},
+ {"id":"ghostwake","name":"Ghost Wake","label":"Faint ice-blue flames with white centres","paint":"#b6c8ff","cost":240,"icon":"☁"},
+ {"id":"blackstar","name":"Blackstar Afterburn","label":"Long deep-violet flames with white-hot cores","paint":"#b450ff","cost":790,"icon":"✴"}
 ];
 const hangarCatalog={weapons:armoury,ships,pilot:gear,trails};
 const equippedKey={weapons:'weapon',ships:'craft',pilot:'gear',trails:'trail'};
-let hangarTab='weapons';
+let hangarTab='weapons',hangarFilter='all';
 const cues = ['Your top left','Your top right','Your bottom right','Your bottom left'];
 const surfaces = ['Outside surfaces','Inside surfaces','Chewing surfaces'];
 const brushHints = ['Brush the outside to charge your shield.','Brush the inside to hold the shield.','Brush the chewing surfaces to power the counterattack.'];
@@ -119,6 +147,7 @@ const deck = () => {
  app.style.setProperty('--paint',defined.paint);
  app.dataset.craft=defined.id;
  app.dataset.hull=defined.frame||'stock';
+ app.dataset.wing=String(defined.wing??'');
  app.dataset.engine=save.trail;
  app.dataset.gear=save.gear;
  const kit=gear.find(p=>p.id===save.gear),wake=trails.find(p=>p.id===save.trail);
@@ -127,6 +156,7 @@ const deck = () => {
  $('pilot-insignia').textContent=kit.icon;
  $('pilot-insignia').title=kit.name;
  $('active-loadout').textContent=defined.name+' · '+armoury.find(p=>p.id===save.weapon).name;
+ $('active-cosmetics').textContent=kit.name+' · '+wake.name;
 };
 let openingStarted=false, openingPaused=false;
 const runOpening=()=>{
@@ -473,10 +503,10 @@ function paintDemo(now){
      const gun=$(mix<0?'preview-port':mix>0?'preview-starboard':'preview-centre').getBoundingClientRect();
      const x=(gun.left+gun.width/2-base.left)/Math.max(1,base.width)*W;
      const y0=(gun.top-base.top)/Math.max(1,base.height)*H;
-     const angle=kit.spread?mix*Math.PI/4:Math.atan2(W*.50+mix*(kit.id==='triad'?20:3)-x,y0-63);
+     const angle=kit.spread?mix*(kit.arc??45)*Math.PI/180:Math.atan2(W*.50+mix*(kit.fan??(kit.id==='triad'?20:3))-x,y0-63);
      demoShots.push({x,y0,at:now,angle,hit:false,mix});
    }
-   playFx(kit.id==='pulse'?'player':kit.id);
+   playFx(kit.fx??(kit.id==='pulse'?'player':kit.id));
  }
  const speed=kit.speed*.46;
  demoShots=demoShots.filter(b=>{
@@ -487,12 +517,12 @@ function paintDemo(now){
      b.hit=true;demoFlash=now+(kit.missile?130:65);
      if(!kit.spread)return false;
    }
-   const length=kit.missile?19:kit.id==='nova'?28:12;
+   const length=kit.missile?19:kit.beam?12*kit.beam:kit.id==='nova'?28:12;
    const stroke=(colour,width,len)=>{
      const tail=Math.min(distance,len);ctx.beginPath();ctx.moveTo(x-dx*tail,y-dy*tail);ctx.lineTo(x,y);
      ctx.strokeStyle=colour;ctx.lineWidth=width;ctx.lineCap='round';ctx.stroke();
    };
-   stroke(kit.paint,kit.missile?7:kit.id==='nova'?10:5,length);
+   stroke(kit.paint,kit.missile?7:kit.weight??(kit.id==='nova'?10:5),length);
    stroke('#fff7dc',2,kit.missile?6:length);
    return true;
  });
@@ -520,9 +550,14 @@ function hangar(keepFocus) {
  $('hangar-gems').textContent=save.gems;
  const fleet=$('fleet'),cat=hangarTab,items=hangarCatalog[cat],key=equippedKey[cat];
  const ownedList=ownedFor(cat);
+ const shown=items.filter(p=>hangarFilter==='all'||(hangarFilter==='owned'?ownedList.includes(p.id):!ownedList.includes(p.id)&&(p.redeem||p.cost<=save.gems))).sort((a,b)=>a.cost-b.cost);
  fleet.replaceChildren();
+ $('hangar-count').textContent=shown.length+' of '+items.length+' items';
+ $('hangar-empty').hidden=shown.length!==0;
+ $('hangar-empty').textContent=hangarFilter==='owned'?'Nothing owned in this category yet.':'Nothing else is affordable in this category yet.';
  for(const tab of document.querySelectorAll('[data-hangar]'))tab.setAttribute('aria-pressed',String(tab.dataset.hangar===hangarTab));
- for(const p of items) {
+ for(const tab of document.querySelectorAll('[data-hangar-filter]'))tab.setAttribute('aria-pressed',String(tab.dataset.hangarFilter===hangarFilter));
+ for(const p of shown) {
    const owned=ownedList.includes(p.id),equipped=save[key]===p.id;
    const row=document.createElement('div');row.className='kit-card';row.dataset.equipped=String(equipped);
    row.dataset.rarity=p.cost>=140?'elite':p.cost>=75?'rare':'standard';
@@ -537,12 +572,15 @@ function hangar(keepFocus) {
    button.setAttribute('aria-label','Preview '+p.name);
    button.addEventListener('click',()=>openPreview(cat,p,button.id));
    const price=document.createElement('span');price.className='kit-price';
-   price.textContent=equipped?'Equipped':owned?'Owned':p.redeem?'Free':p.cost+' ◆';
+   price.id='kit-price-'+p.id;label.id='kit-detail-'+p.id;
+ button.setAttribute('aria-describedby',label.id+' '+price.id);
+ price.textContent=equipped?'Equipped':owned?'Owned':p.redeem?'Free':p.cost+' ◆';
    button.append(icon,data,price);row.append(button);fleet.append(row);
  }
- go('hangar',keepFocus||'hangar-weapons');
+ go('hangar',keepFocus&&$(keepFocus)?keepFocus:'hangar-'+hangarTab);
 }
 for(const tab of document.querySelectorAll('[data-hangar]'))tab.onclick=()=>{hangarTab=tab.dataset.hangar;hangar(tab.id);};
+for(const tab of document.querySelectorAll('[data-hangar-filter]'))tab.onclick=()=>{hangarFilter=tab.dataset.hangarFilter;hangar(tab.id);};
 $('launch').onclick=launch;
 $('pause').onclick=()=>pause(false);
 $('film-pause').onclick=()=>pause(false);
