@@ -675,15 +675,56 @@ $('apply-lab').onclick=()=>{
  fitPaint(craft,previewKit.p.id);persist();deck();$('notice').textContent='Custom colours applied to '+craft.name+'.';
  fitting.close();hangar(from);
 };
-$('preview-buy').onclick=()=>{
- if(!previewKit)return;
- const {cat,p,from}=previewKit, key=equippedKey[cat], list=ownedFor(cat), owned=list.includes(p.id),craft=currentCraft();
- if((factoryLocked(craft)&&visualCategories.has(cat))||equippedFor(cat,craft)===p.id||(!owned&&!p.redeem&&save.gems<p.cost))return;
- if(!owned){if(!p.redeem)save.gems-=p.cost;list.push(p.id);}
- if(cat==='paint')fitPaint(craft,p.id);else save[key]=p.id;
+const purchaseDialog=$('purchase-confirm'),purchaseButton=$('purchase-buy');
+let pendingPurchase=null,purchaseArm=0;
+const crystalText=n=>n+(n===1?' crystal':' crystals');
+function dismissPurchase(){
+ pendingPurchase=null;
+ clearTimeout(purchaseArm);purchaseArm=0;purchaseButton.disabled=true;
+ if(purchaseDialog.open)purchaseDialog.close();
+}
+function eligiblePreview(kit){
+ if(!kit||!fitting.open||kit!==previewKit)return null;
+ const {cat,p}=kit,craft=currentCraft(),list=ownedFor(cat),owned=list.includes(p.id);
+ if((factoryLocked(craft)&&visualCategories.has(cat))||equippedFor(cat,craft)===p.id)return null;
+ const cost=owned||p.redeem?0:p.cost;
+ if(!Number.isSafeInteger(cost)||cost<0||save.gems<cost)return null;
+ return {craft,list,owned,cost};
+}
+function equipPreview(kit,offer){
+ const {cat,p,from}=kit,{craft,list,owned}=offer;
+ if(!owned)list.push(p.id);
+ if(cat==='paint')fitPaint(craft,p.id);else save[equippedKey[cat]]=p.id;
  persist();deck();unlock();playFx('cargo');
- $('notice').textContent=p.name+(p.redeem&&!owned?' redeemed and equipped':' equipped');
+ $('notice').textContent=p.name+(p.redeem&&!owned?' redeemed and equipped':!owned&&offer.cost>0?' purchased and equipped':' equipped');
  fitting.close();hangar(from);
+}
+$('preview-buy').onclick=()=>{
+ if(purchaseDialog.open)return;
+ const kit=previewKit,offer=eligiblePreview(kit);
+ if(!offer)return;
+ if(!offer.cost){equipPreview(kit,offer);return;}
+ pendingPurchase={kit,cost:offer.cost};
+ const {p}=kit;
+ $('purchase-title').textContent='Buy '+p.name+'?';
+ $('purchase-summary').textContent='Cost: '+crystalText(offer.cost);
+ $('purchase-balance').textContent='Balance after purchase: '+crystalText(save.gems-offer.cost);
+ purchaseButton.disabled=true;
+ purchaseDialog.showModal();
+ // A double tap on Buy cannot also press Confirm when this opens over it.
+ purchaseArm=setTimeout(()=>{if(purchaseDialog.open&&pendingPurchase)purchaseButton.disabled=false;},300);
+};
+$('purchase-cancel').onclick=dismissPurchase;
+purchaseDialog.addEventListener('cancel',e=>{e.preventDefault();dismissPurchase();});
+purchaseDialog.addEventListener('close',()=>{if(!purchaseDialog.open)dismissPurchase();});
+fitting.addEventListener('close',()=>{if(!fitting.open)dismissPurchase();});
+purchaseButton.onclick=()=>{
+ if(!purchaseDialog.open||purchaseButton.disabled||!pendingPurchase)return;
+ const {kit,cost}=pendingPurchase,offer=eligiblePreview(kit);
+ dismissPurchase();
+ if(!offer||offer.owned||!cost||offer.cost!==cost)return;
+ save.gems-=cost;
+ equipPreview(kit,offer);
 };
 function hangar(keepFocus) {
  $('hangar-gems').textContent=save.gems;
