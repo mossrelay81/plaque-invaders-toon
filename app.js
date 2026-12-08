@@ -1,8 +1,11 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
 const app = $('cabinet');
+const FREE_SHIP='eight-bit-starship';
+const FREE_SHIP_BRUSHES=1;
 const ships = [
  {id:'comet',name:'Comet Mk I',label:'Scarlet patrol',paint:'#eb574d',cost:0},
+ {id:FREE_SHIP,name:'8 Bit Starship',label:'Pixel-built arcade fighter',paint:'#5debd9',cost:0,frame:'8bit',brushes:FREE_SHIP_BRUSHES},
  {id:'mint',name:'Mint Vector',label:'Glacier squad',paint:'#4dcbbc',cost:25},
  {id:'sun',name:'Sunflare',label:'Solar rescue',paint:'#ffbc45',cost:55},
  {id:'violet',name:'Violet Ghost',label:'Night division paint',paint:'#a585ee',cost:90},
@@ -97,6 +100,13 @@ for(const [cat,items] of Object.entries(hangarCatalog)){
  if(cat==='ships')save.owned=owned;else save.inventory[cat]=owned;
  if(!owned.includes(save[equippedKey[cat]]))save[equippedKey[cat]]=owned[0];
 }
+function unlockBrushShip(){
+ if(save.total<FREE_SHIP_BRUSHES||save.owned.includes(FREE_SHIP))return false;
+ save.owned.push(FREE_SHIP);
+ return true;
+}
+// Existing pilots qualify without needing to repeat a brushing mission.
+unlockBrushShip();
 const persist = () => {try { localStorage.setItem(KEY,JSON.stringify(save)); } catch { $('notice').textContent='Progress can only be kept while this page is open.'; }};
 const BASE_CRYSTALS=8;
 function updateBrushDeck(){
@@ -402,6 +412,7 @@ function recordBrush() {
  const index=slotIndex(run.slot),chain=1+streakThrough(index-1,slotLedger());
  if(!finishSlot(run.slot)){deck();return;}
  save.total++;
+ unlockBrushShip();
  save.brushChain={index,count:chain};
  save.cargo={amount:BASE_CRYSTALS+chain-1,chain};
  persist();deck();
@@ -418,6 +429,9 @@ function debrief(opened) {
  $('chest-art').setAttribute('aria-label',opened?'Open chest full of crystals':'Open crystal chest');
  $('debrief-home').hidden=!opened;
  if(!opened){$('reward-text').textContent='Cargo secured';$('reward-detail').textContent='Tap to open your crystal cargo.';}
+ if(!opened&&save.total===FREE_SHIP_BRUSHES&&save.owned.includes(FREE_SHIP)){
+  $('reward-detail').textContent='8 Bit Starship unlocked! Find it in Hangar → Ships. Tap to open your crystal cargo.';
+ }
  go('debrief',opened?'debrief-home':'claim');
 }
 function claim() {
@@ -432,17 +446,18 @@ const fitting=$('kit-preview');
 let previewKit=null, demoFrame=0, demoUntil=0, demoNext=0, demoShots=[], demoFlash=0;
 const stopDemo=()=>{if(demoFrame)cancelAnimationFrame(demoFrame);demoFrame=0;demoUntil=0;demoNext=0;demoShots=[];demoFlash=0;};
 const ownedFor=cat=>cat==='ships'?save.owned:save.inventory[cat];
-const actionText=(cat,p)=>save[equippedKey[cat]]===p.id?'Equipped':ownedFor(cat).includes(p.id)?'Equip':'Buy · '+p.cost+' ◆';
+const actionText=(cat,p)=>save[equippedKey[cat]]===p.id?'Equipped':ownedFor(cat).includes(p.id)?'Equip':p.brushes?'Brush to unlock':'Buy · '+p.cost+' ◆';
 function openPreview(cat,p,from){
  const owned=ownedFor(cat).includes(p.id),equipped=save[equippedKey[cat]]===p.id;
  previewKit={cat,p,from};
  $('preview-name').textContent=p.name;
  $('preview-detail').textContent=p.label;
  $('preview-balance').textContent=save.gems+' crystals available';
+ const lockedByBrush=!owned&&!!p.brushes;
  const buy=$('preview-buy');
  buy.textContent=actionText(cat,p);
- buy.disabled=equipped||(!owned&&save.gems<p.cost);
- $('preview-note').textContent=equipped?'Already in your loadout.':!owned&&save.gems<p.cost?'Earn '+(p.cost-save.gems)+' more crystals to unlock.':'Previewing won’t spend crystals.';
+ buy.disabled=equipped||(!owned&&(lockedByBrush||save.gems<p.cost));
+ $('preview-note').textContent=equipped?'Already in your loadout.':lockedByBrush?'Finish one brushing mission to unlock. No crystals needed.':p.brushes?'Unlocked for free. Equipping won’t spend crystals.':!owned&&save.gems<p.cost?'Earn '+(p.cost-save.gems)+' more crystals to unlock.':'Previewing won’t spend crystals.';
  const bay=$('preview-bay');bay.dataset.category=cat;bay.dataset.ordnance=String(cat==='weapons'&&p.count%2===1);
  const craft=cat==='ships'?p:ships.find(x=>x.id===save.craft);
  const pilot=cat==='pilot'?p:gear.find(x=>x.id===save.gear);
@@ -508,7 +523,7 @@ fitting.addEventListener('close',()=>{
 $('preview-buy').onclick=()=>{
  if(!previewKit)return;
  const {cat,p,from}=previewKit, key=equippedKey[cat], list=ownedFor(cat), owned=list.includes(p.id);
- if(save[key]===p.id||(!owned&&save.gems<p.cost))return;
+ if(save[key]===p.id||(!owned&&(p.brushes||save.gems<p.cost)))return;
  if(!owned){save.gems-=p.cost;list.push(p.id);}
  save[key]=p.id;persist();deck();unlock();playFx('cargo');
  $('notice').textContent=p.name+' equipped';
@@ -530,12 +545,12 @@ function hangar(keepFocus) {
    if(hangarTab==='ships'){icon.classList.add('ship-mini');icon.dataset.hull=p.frame||'stock';}
    if(hangarTab==='pilot')icon.classList.add('visor-mini');
    const data=document.createElement('div'),name=document.createElement('strong'),label=document.createElement('small');
-   name.textContent=p.name;label.textContent=p.label;data.append(name,label);
+   name.textContent=p.name;label.textContent=p.brushes&&!owned?'Free after your first brushing mission':p.label;data.append(name,label);
    const button=document.createElement('button');button.id='kit-'+p.id;button.className='kit-hit';
    button.setAttribute('aria-label','Preview '+p.name);
    button.addEventListener('click',()=>openPreview(cat,p,button.id));
    const price=document.createElement('span');price.className='kit-price';
-   price.textContent=equipped?'Equipped':owned?'Owned':p.cost+' ◆';
+   price.textContent=equipped?'Equipped':p.brushes?(owned?'Unlocked':'Free'):owned?'Owned':p.cost+' ◆';
    button.append(icon,data,price);row.append(button);fleet.append(row);
  }
  go('hangar',keepFocus||'hangar-weapons');

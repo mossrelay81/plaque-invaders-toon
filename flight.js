@@ -24,7 +24,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   const moment=()=>Number(mission.dataset.surface||0);
   let bursts=[],muzzleHeat=0,nextDetonation=-5;
   const gunY=.041;
-  const playerOffset=()=>app.dataset?.hull==='atlas'?.34:app.dataset?.hull==='razor'?.26:app.dataset?.hull==='eclipse'?.25:.295;
+  const playerOffset=()=>app.dataset?.hull==='atlas'?.34:app.dataset?.hull==='razor'?.26:app.dataset?.hull==='eclipse'?.25:app.dataset?.hull==='8bit'?.26:.295;
   const bossGuns=(x,y,width)=>[-.128,0,.128].map(off=>({x:x+off*width,y:y+width*(off===0?-.015:-.051)}));
   const enemyGuns=z=>{
     const set=z.section===1?[[ -.407,.091],[0,.139],[.407,.091]]:z.section>=2?[[-.148,.145],[0,.145],[.148,.145]]:[[-.32,.045],[0,.130],[.32,.045]];
