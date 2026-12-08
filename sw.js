@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='plaque-toon-hangar-expansion-v1';
-const assets=['./','./index.html','./style.css?v=hangar-expansion1','./app.js?v=hangar-expansion1','./flight.js?v=hangar-expansion1','./score.js?v=mega-phaser1','./art.js?v=flightaudit2','./manifest.webmanifest','./icon-512.png','./fang.webp','./reaper.webp','./pilot-cover.webp?v=helmet-poster1','./comet-launch-still.webp','./comet-launch.mp4'];
+const CACHE='plaque-toon-pixel-garage-v1';
+const assets=['./','./index.html','./style.css?v=pixel-garage1','./app.js?v=pixel-garage1','./flight.js?v=hangar-expansion1','./score.js?v=mega-phaser1','./art.js?v=flightaudit2','./manifest.webmanifest','./icon-512.png','./fang.webp','./reaper.webp','./pilot-cover.webp?v=helmet-poster1','./comet-launch-still.webp','./comet-launch.mp4'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('plaque-toon-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
