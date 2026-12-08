@@ -81,11 +81,15 @@ const trails=[
  {"id":"static-sprites","name":"Static Sprites","label":"Pokémon set · short crackling yellow trails","cost":125,"icon":"ϟ","paint":"#ffdb53"},
  {"id":"gyro-sparks","name":"Gyro Sparks","label":"Beyblade X set · ringed coral spirals","cost":260,"icon":"◎","paint":"#ff947f"}
 ];
-const pixelSkins=[{"id":"pixel-stock","name":"Original 8-bit frame","label":"The frame that came with 8 Bit Starship","paint":"#e0d6f5","cost":0,"stock":true,"hull":"M13 0H19V2H21V7H23V10H26V12H30V15H32V21H27V19H25V22H22V24H18V21H14V24H10V22H7V19H5V21H0V15H2V12H6V10H9V7H11V2H13Z","trim":"M3 15H9V17H3ZM23 15H29V17H23ZM14 14H18V16H14Z"},{"id":"byte-dart","name":"Byte Dart","cost":48,"label":"Narrow nose and stepped outriggers","hull":"M14 1H18V4H20V9H22V12H27V11H30V17H25V18H22V22H18V20H14V22H10V18H7V17H2V11H5V12H10V9H12V4H14Z","trim":"M5 13H11V16H5ZM21 13H27V16H21ZM15 3H17V6H15Z","paint":"#80ead8"},{"id":"twin-boot","name":"Twin Boot","cost":75,"label":"Two chunky rocket pods","hull":"M13 3H19V6H21V11H24V5H29V11H31V19H28V21H24V18H22V23H19V20H13V23H10V18H8V21H4V19H1V11H3V5H8V11H11V6H13Z","trim":"M4 7H7V15H4ZM25 7H28V15H25ZM13 14H19V17H13Z","paint":"#80ead8"},{"id":"dpad","name":"D-Pad Deluxe","cost":110,"label":"Arcade-controller wings and direction pads","hull":"M14 2H18V6H21V10H27V11H31V17H27V20H20V23H17V21H15V23H12V20H5V17H1V11H5V10H11V6H14Z","trim":"M6 12H8V14H10V16H8V18H6V16H4V14H6ZM24 12H26V14H28V16H26V18H24V16H22V14H24Z","paint":"#80ead8"},{"id":"pixel-crab","name":"Pixel Crab","cost":158,"label":"Square hooked pincers and a low armoured centre","hull":"M13 5H19V7H22V11H25V6H29V8H31V14H29V18H24V16H22V22H18V20H14V22H10V16H8V18H3V14H1V8H3V6H7V11H10V7H13Z","trim":"M3 8H6V13H9V15H5V13H3ZM29 8H26V13H23V15H27V13H29Z","paint":"#80ead8"},{"id":"pixel-manta","name":"Manta Byte","cost":218,"label":"Sweep-back wings with clear-cut pixel edges","hull":"M14 2H18V4H20V7H23V9H26V11H29V13H31V19H28V17H25V16H22V18H20V22H18V20H14V22H12V18H10V16H7V17H4V19H1V13H3V11H6V9H9V7H12V4H14Z","trim":"M4 12H7V11H10V10H13V13H10V15H7V16H4ZM28 12H25V11H22V10H19V13H22V15H25V16H28Z","paint":"#80ead8"},{"id":"cassette","name":"Cassette Cruiser","cost":295,"label":"A tape-deck hull with square reels","hull":"M12 4H20V6H25V9H29V11H31V19H28V22H20V20H12V22H4V19H1V11H3V9H7V6H12Z","trim":"M5 11H11V17H5ZM21 11H27V17H21ZM13 15H19V17H13Z","paint":"#80ead8"},{"id":"vhs-ghost","name":"VHS Ghost","cost":390,"label":"Broken scanlines and a reverse-V tail","hull":"M14 2H18V5H21V8H24V11H27V10H30V12H28V14H31V17H28V19H24V17H21V21H19V23H17V20H15V23H13V21H11V17H8V19H4V17H1V14H4V12H2V10H5V11H8V8H11V5H14Z","trim":"M5 12H11V13H5ZM3 15H10V16H3ZM21 12H27V13H21ZM22 15H29V16H22Z","paint":"#80ead8"},{"id":"ring-console","name":"Ring Console","cost":535,"label":"A stepped halo wrapped around the cockpit","hull":"M12 2H20V4H24V6H28V9H30V12H31V17H29V20H25V22H20V23H12V22H7V20H3V17H1V12H2V9H4V6H8V4H12Z M11 8H8V10H6V16H8V18H11V16H10V10H11Z M21 8H24V10H26V16H24V18H21V16H22V10H21Z","trim":"M3 13H6V16H3ZM26 13H29V16H26ZM12 4H20V6H12Z","paint":"#80ead8"},{"id":"cartridge","name":"Cartridge King","cost":695,"label":"Squared cartridge body and plated corner fins","hull":"M7 3H25V6H28V9H30V12H31V18H28V20H23V22H19V20H13V22H9V20H4V18H1V12H2V9H4V6H7Z","trim":"M8 5H24V7H8ZM4 11H9V13H4ZM23 11H28V13H23ZM4 15H9V17H4ZM23 15H28V17H23Z","paint":"#80ead8"},{"id":"final-form","name":"Final Form","cost":950,"label":"Tall crown, three-point wings and a forked tail","hull":"M14 0H18V3H20V6H22V10H25V6H27V9H29V12H31V17H29V20H24V18H22V21H20V23H18V21H14V23H12V21H10V18H8V20H3V17H1V12H3V9H5V6H7V10H10V6H12V3H14Z","trim":"M3 13H6V10H7V13H10V16H7V18H5V16H3ZM29 13H26V10H25V13H22V16H25V18H27V16H29ZM15 2H17V5H15Z","paint":"#80ead8"}];
-const paintKits=[{"id":"paint-stock","name":"Factory colours","label":"Restore the colours that came with this skin","cost":0,"stock":true,"paint":"#c4c3f0","trim":"#f36ead","glass":"#50ebd9"},{"id":"acid-lime","name":"Acid Lime","cost":28,"label":"Lime hull, violet decals and gold glass","paint":"#a6f567","trim":"#7a67fa","glass":"#ffda73"},{"id":"soft-serve","name":"Soft Serve","cost":42,"label":"Ice-cream pink, cream and mint","paint":"#faafd7","trim":"#ffe7aa","glass":"#53f8d8"},{"id":"deep-sea","name":"Deep Sea","cost":58,"label":"Cobalt hull, mint lines and pale blue glass","paint":"#577bfd","trim":"#54e6c4","glass":"#b5f8ff"},{"id":"redline","name":"Redline","cost":72,"label":"Scarlet panels and white racing stripes","paint":"#ee425e","trim":"#fff0d6","glass":"#a9eaff"},{"id":"night-arcade","name":"Night Arcade","cost":88,"label":"Purple body with neon magenta and cyan","paint":"#8c68da","trim":"#ff70cb","glass":"#65f2ff"},{"id":"forest-fade","name":"Forest Fade","cost":115,"label":"Evergreen body, peach pinstripes and honey glass","paint":"#349b74","trim":"#ff946f","glass":"#ffe681"},{"id":"space-milk","name":"Space Milk","cost":138,"label":"Pale silver, blue-grey and cherry glass","paint":"#e6edff","trim":"#7f92c8","glass":"#ff7990"},{"id":"sunset-drive","name":"Sunset Drive","cost":165,"label":"Burnt orange with lilac and hot pink","paint":"#ff9954","trim":"#af8afa","glass":"#ff74bd"},{"id":"glitch-gold","name":"Glitch Gold","cost":205,"label":"Gold panels, hot pink flashes and ultraviolet glass","paint":"#f0c44d","trim":"#ff77d2","glass":"#b8a5ff"},{"id":"mint-condition","name":"Mint Condition","cost":250,"label":"Bright jade, frosted silver and lavender","paint":"#67e9a6","trim":"#e7fffb","glass":"#d4aaff"},{"id":"moon-metal","name":"Moon Metal","cost":325,"label":"Graphite body, orange striping and frost-blue glass","paint":"#8694b1","trim":"#ff925f","glass":"#bde9ff"},{"id":"ultraviolet","name":"Ultraviolet","cost":420,"label":"Electric violet, vivid peach and lime glass","paint":"#a270fc","trim":"#ff995e","glass":"#c3fa75"},{"id":"quarry-colours","name":"Moss & Copper","cost":130,"label":"Minecraft set · moss-green plates with copper trim","paint":"#75ad62","trim":"#db9a58","glass":"#bfec93"},{"id":"pocket-colours","name":"Thunder Pop","cost":190,"label":"Pokémon set · yellow fins with bright teal trim","paint":"#ffd54e","trim":"#267c96","glass":"#8af0ed"},{"id":"arena-colours","name":"Spin Circuit","cost":350,"label":"Beyblade X set · graphite with lilac and peach","paint":"#8487b5","trim":"#caa5fc","glass":"#ffac82"},{"id":"rebel-scarlet","name":"Squadron Scarlet","cost":225,"label":"Star Wars · cream plates, red panels and cool glass","paint":"#ece4d3","trim":"#e84d60","glass":"#96e0fd"},{"id":"warp-pearl","name":"Warp Pearl","cost":315,"label":"Star Trek · silver and blue with pale nacelle glass","paint":"#e1e8f6","trim":"#6794ef","glass":"#ebfbff"},{"id":"midnight-jet","name":"Midnight Jet","cost":385,"label":"X-Men · deep slate, violet trim and cyan glass","paint":"#525d84","trim":"#a78cff","glass":"#86e7ff"},{"id":"star-league","name":"Star League","cost":475,"label":"The Last Starfighter · silver plates and amber engine highlights","paint":"#b8c1ce","trim":"#eab081","glass":"#65ddff"},{"id":"colour-lab","name":"Custom Colour Lab","label":"Buy once, then mix your own hull, trim and cockpit colours","cost":750,"lab":true,"paint":"#70e6dd","trim":"#f777ba","glass":"#fdcc73"}];
-const hangarCatalog={weapons:armoury,ships,pilot:gear,trails,pixel:pixelSkins,paint:paintKits};
-const equippedKey={weapons:'weapon',ships:'craft',pilot:'gear',trails:'trail',pixel:'skin',paint:'palette'};
-let hangarTab='weapons',hangarFilter='all';
+const classicPixelFrame={"id":"pixel-stock","name":"Original 8-bit frame","label":"The frame that came with 8 Bit Starship","paint":"#e0d6f5","cost":0,"stock":true,"hull":"M13 0H19V2H21V7H23V10H26V12H30V15H32V21H27V19H25V22H22V24H18V21H14V24H10V22H7V19H5V21H0V15H2V12H6V10H9V7H11V2H13Z","trim":"M3 15H9V17H3ZM23 15H29V17H23ZM14 14H18V16H14Z"};
+const retiredSkinCosts=new Map(Object.entries({"byte-dart":48,"twin-boot":75,"dpad":110,"pixel-crab":158,"pixel-manta":218,"cassette":295,"vhs-ghost":390,"ring-console":535,"cartridge":695,"final-form":950}));
+const paintKits=[{"id":"paint-stock","name":"Factory colours","label":"Restore the selected ship’s original colours","cost":0,"stock":true,"paint":"#c4c3f0","trim":"#f36ead","glass":"#50ebd9"},{"id":"acid-lime","name":"Acid Lime","cost":28,"label":"Lime hull, violet decals and gold glass","paint":"#a6f567","trim":"#7a67fa","glass":"#ffda73"},{"id":"soft-serve","name":"Soft Serve","cost":42,"label":"Ice-cream pink, cream and mint","paint":"#faafd7","trim":"#ffe7aa","glass":"#53f8d8"},{"id":"deep-sea","name":"Deep Sea","cost":58,"label":"Cobalt hull, mint lines and pale blue glass","paint":"#577bfd","trim":"#54e6c4","glass":"#b5f8ff"},{"id":"redline","name":"Redline","cost":72,"label":"Scarlet panels and white racing stripes","paint":"#ee425e","trim":"#fff0d6","glass":"#a9eaff"},{"id":"night-arcade","name":"Night Arcade","cost":88,"label":"Purple body with neon magenta and cyan","paint":"#8c68da","trim":"#ff70cb","glass":"#65f2ff"},{"id":"forest-fade","name":"Forest Fade","cost":115,"label":"Evergreen body, peach pinstripes and honey glass","paint":"#349b74","trim":"#ff946f","glass":"#ffe681"},{"id":"space-milk","name":"Space Milk","cost":138,"label":"Pale silver, blue-grey and cherry glass","paint":"#e6edff","trim":"#7f92c8","glass":"#ff7990"},{"id":"sunset-drive","name":"Sunset Drive","cost":165,"label":"Burnt orange with lilac and hot pink","paint":"#ff9954","trim":"#af8afa","glass":"#ff74bd"},{"id":"glitch-gold","name":"Glitch Gold","cost":205,"label":"Gold panels, hot pink flashes and ultraviolet glass","paint":"#f0c44d","trim":"#ff77d2","glass":"#b8a5ff"},{"id":"mint-condition","name":"Mint Condition","cost":250,"label":"Bright jade, frosted silver and lavender","paint":"#67e9a6","trim":"#e7fffb","glass":"#d4aaff"},{"id":"moon-metal","name":"Moon Metal","cost":325,"label":"Graphite body, orange striping and frost-blue glass","paint":"#8694b1","trim":"#ff925f","glass":"#bde9ff"},{"id":"ultraviolet","name":"Ultraviolet","cost":420,"label":"Electric violet, vivid peach and lime glass","paint":"#a270fc","trim":"#ff995e","glass":"#c3fa75"},{"id":"quarry-colours","name":"Moss & Copper","cost":130,"label":"Minecraft set · moss-green plates with copper trim","paint":"#75ad62","trim":"#db9a58","glass":"#bfec93"},{"id":"pocket-colours","name":"Thunder Pop","cost":190,"label":"Pokémon set · yellow fins with bright teal trim","paint":"#ffd54e","trim":"#267c96","glass":"#8af0ed"},{"id":"arena-colours","name":"Spin Circuit","cost":350,"label":"Beyblade X set · graphite with lilac and peach","paint":"#8487b5","trim":"#caa5fc","glass":"#ffac82"},{"id":"rebel-scarlet","name":"Squadron Scarlet","cost":225,"label":"Star Wars · cream plates, red panels and cool glass","paint":"#ece4d3","trim":"#e84d60","glass":"#96e0fd"},{"id":"warp-pearl","name":"Warp Pearl","cost":315,"label":"Star Trek · silver and blue with pale nacelle glass","paint":"#e1e8f6","trim":"#6794ef","glass":"#ebfbff"},{"id":"midnight-jet","name":"Midnight Jet","cost":385,"label":"X-Men · deep slate, violet trim and cyan glass","paint":"#525d84","trim":"#a78cff","glass":"#86e7ff"},{"id":"star-league","name":"Star League","cost":475,"label":"The Last Starfighter · silver plates and amber engine highlights","paint":"#b8c1ce","trim":"#eab081","glass":"#65ddff"},{"id":"colour-lab","name":"Custom Colour Lab","label":"Buy once, then mix your own hull, trim and cockpit colours","cost":750,"lab":true,"paint":"#70e6dd","trim":"#f777ba","glass":"#fdcc73"}];
+const hangarCatalog={weapons:armoury,ships,pilot:gear,trails,paint:paintKits};
+const paintSvgTemplates={"stock":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 160\" preserveAspectRatio=\"none\"><path fill=\"#0b1125\" stroke=\"#05091a\" stroke-width=\"6\" stroke-linejoin=\"round\" d=\"M120 7 139 60 221 110 235 142 156 125 134 144 106 144 84 125 5 142 19 110 101 60Z\"/><path fill=\"__BODY__\" d=\"m120 12 15 54 81 48 13 22-80-18-29 20-29-20-80 18 13-22 81-48Z\"/><path fill=\"__SHADE__\" d=\"m12 136 81-18 11 10 16 10 16-10 13-10 80 18-13-22-66-18-30 22-30-22-66 18Z\"/><path fill=\"__TRIM__\" d=\"m120 12 12 43-12-6-12 6Zm-95 103 55-28 12 9-68 27Zm190 0-55-28-12 9 68 27ZM110 122h20v16h-20Z\"/><path fill=\"#1e3855\" stroke=\"#0b1125\" stroke-width=\"4\" d=\"m120 53 17 32-17 19-17-19Z\"/><path fill=\"__GLASS__\" d=\"m120 58 11 23-11 9-11-9Z\"/><path stroke=\"#65354e\" stroke-width=\"2\" d=\"m64 108-19 9m131-9 19 9\"/></svg>","pip":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"body\" x2=\"0.9\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".42\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"__TRIM__\"/></linearGradient></defs><path d=\"M50 3 59 11 66 36 73 42 78 25 86 24 87 38 97 54 84 58 64 53 60 63 40 63 36 53 16 58 3 54 13 38 14 24 22 25 27 42 34 36 41 11Z\" fill=\"url(#body)\" fill-rule=\"evenodd\" stroke=\"#101529\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M15 48 22 39 29 45 34 39 39 45 32 51 16 55Zm70 0-7-9-7 6-5-6-5 6 7 6 16 4Z\" fill=\"__TRIM__\" stroke=\"#18203b\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path fill=\"#354567\" d=\"M29 49h10v12H29zm32 0h10v12H61z\"/><path fill=\"#262f4e\" d=\"M50 15 61 35 56 45H44l-5-10Z\"/><path fill=\"__GLASS__\" d=\"m50 20 7 15-3 5h-8l-3-5Z\"/><path fill=\"#e9fffb\" d=\"m50 22 2 6-4 5-2-1Z\"/></svg>","luna":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"body\" x2=\"0.9\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".42\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"__TRIM__\"/></linearGradient></defs><path d=\"M50 6Q59 13 63 27 82 23 96 8L99 40 85 61 66 63 57 54 50 65 43 54 34 63 15 61 1 40 4 8Q18 23 37 27 41 13 50 6Z\" fill=\"url(#body)\" fill-rule=\"evenodd\" stroke=\"#101529\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M7 20 22 34 37 37 36 43 17 42 9 35Zm86 0-15 14-15 3 1 6 19-1 8-7Z\" fill=\"__TRIM__\" stroke=\"#18203b\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path fill=\"#354567\" d=\"M29 49h10v12H29zm32 0h10v12H61z\"/><path fill=\"#262f4e\" d=\"M50 15 61 35 56 45H44l-5-10Z\"/><path fill=\"__GLASS__\" d=\"m50 20 7 15-3 5h-8l-3-5Z\"/><path fill=\"#e9fffb\" d=\"m50 22 2 6-4 5-2-1Z\"/></svg>","coral":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"body\" x2=\"0.9\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".42\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"__TRIM__\"/></linearGradient></defs><path d=\"M50 3 64 24 71 33 82 22 97 18 86 35 97 56 75 54 67 47 62 65 54 58 46 58 38 65 33 47 25 54 3 56 14 35 3 18 18 22 29 33 36 24Z\" fill=\"url(#body)\" fill-rule=\"evenodd\" stroke=\"#101529\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M6 50 19 36 29 37 39 46 27 48 23 46Zm88 0-13-14-10 1-10 9 12 2 4-2Z\" fill=\"__TRIM__\" stroke=\"#18203b\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path fill=\"#354567\" d=\"M29 49h10v12H29zm32 0h10v12H61z\"/><path fill=\"#262f4e\" d=\"M50 15 61 35 56 45H44l-5-10Z\"/><path fill=\"__GLASS__\" d=\"m50 20 7 15-3 5h-8l-3-5Z\"/><path fill=\"#e9fffb\" d=\"m50 22 2 6-4 5-2-1Z\"/></svg>","mirror":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"body\" x2=\"0.9\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".42\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"__TRIM__\"/></linearGradient></defs><path d=\"M50 2 66 22 98 47 71 55 59 57 50 67 41 57 29 55 2 47 34 22Z\" fill=\"url(#body)\" fill-rule=\"evenodd\" stroke=\"#101529\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M11 45 39 20 34 37 45 39 31 50Zm78 0L61 20l5 17-11 2 14 11Z\" fill=\"__TRIM__\" stroke=\"#18203b\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path fill=\"#354567\" d=\"M29 49h10v12H29zm32 0h10v12H61z\"/><path fill=\"#262f4e\" d=\"M50 15 61 35 56 45H44l-5-10Z\"/><path fill=\"__GLASS__\" d=\"m50 20 7 15-3 5h-8l-3-5Z\"/><path fill=\"#e9fffb\" d=\"m50 22 2 6-4 5-2-1Z\"/></svg>","nightjar":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"body\" x2=\"0.9\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".42\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"__TRIM__\"/></linearGradient></defs><path d=\"M50 5 62 14 63 35 74 38 77 10 85 12 92 48 88 63 73 66 66 56 60 69 40 69 34 56 27 66 12 63 8 48 15 12 23 10 26 38 37 35 38 14Z\" fill=\"url(#body)\" fill-rule=\"evenodd\" stroke=\"#101529\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M15 48 18 18 21 18 24 51 36 44 35 50 20 58Zm70 0-3-30h-3l-3 33-12-7 1 6 15 8Z\" fill=\"__TRIM__\" stroke=\"#18203b\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path fill=\"#354567\" d=\"M29 49h10v12H29zm32 0h10v12H61z\"/><path fill=\"#262f4e\" d=\"M50 15 61 35 56 45H44l-5-10Z\"/><path fill=\"__GLASS__\" d=\"m50 20 7 15-3 5h-8l-3-5Z\"/><path fill=\"#e9fffb\" d=\"m50 22 2 6-4 5-2-1Z\"/></svg>","needlewing":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"body\" x2=\"0.9\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".42\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"__TRIM__\"/></linearGradient></defs><path d=\"M50 1 56 8 61 40 78 26 91 22 98 49 76 54 68 49 58 62 42 62 32 49 24 54 2 49 9 22 22 26 39 40 44 8Z\" fill=\"url(#body)\" fill-rule=\"evenodd\" stroke=\"#101529\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M10 28 32 42 33 47 20 50 8 45Zm80 0L68 42l-1 5 13 3 12-5Z\" fill=\"__TRIM__\" stroke=\"#18203b\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path fill=\"#354567\" d=\"M29 49h10v12H29zm32 0h10v12H61z\"/><path fill=\"#262f4e\" d=\"M50 15 61 35 56 45H44l-5-10Z\"/><path fill=\"__GLASS__\" d=\"m50 20 7 15-3 5h-8l-3-5Z\"/><path fill=\"#e9fffb\" d=\"m50 22 2 6-4 5-2-1Z\"/></svg>","halo":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"body\" x2=\"0.9\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".42\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"__TRIM__\"/></linearGradient></defs><path d=\"M50 3 66 15 79 19 96 33 98 50 83 62 63 65 50 58 37 65 17 62 2 50 4 33 21 19 34 15Z M50 18 40 28 25 30 18 39 19 46 31 51 43 45 50 43 57 45 69 51 81 46 82 39 75 30 60 28Z\" fill=\"url(#body)\" fill-rule=\"evenodd\" stroke=\"#101529\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M8 36 20 29 17 38 19 48 33 55 31 59 17 57 8 49Zm84 0-12-7 3 9-2 10-14 7 2 4 14-2 9-8Z\" fill=\"__TRIM__\" stroke=\"#18203b\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path fill=\"#1d314d\" stroke=\"#10182b\" stroke-width=\"2.5\" d=\"m50 15 9 13 2 21-11 9-11-9 2-21Z\"/><path fill=\"#5d6e8e\" d=\"M27 48h10v10H27zm36 0h10v10H63z\"/><path fill=\"#262f4e\" d=\"M50 15 61 35 56 45H44l-5-10Z\"/><path fill=\"__GLASS__\" d=\"m50 20 7 15-3 5h-8l-3-5Z\"/><path fill=\"#e9fffb\" d=\"m50 22 2 6-4 5-2-1Z\"/></svg>","cathedral":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"body\" x2=\"0.9\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".42\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"__TRIM__\"/></linearGradient></defs><path d=\"M50 1 61 13 67 35 72 41 87 13 97 22 91 46 98 54 91 66 76 61 63 65 57 58 50 68 43 58 37 65 24 61 9 66 2 54 9 46 3 22 13 13 28 41 33 35 39 13Z\" fill=\"url(#body)\" fill-rule=\"evenodd\" stroke=\"#101529\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M10 25 24 51 31 46 37 48 21 58 11 61 7 54 15 48Zm80 0L76 51l-7-5-6 2 16 10 10 3 4-7-8-6Z\" fill=\"__TRIM__\" stroke=\"#18203b\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path fill=\"#354567\" d=\"M29 49h10v12H29zm32 0h10v12H61z\"/><path fill=\"#262f4e\" d=\"M50 15 61 35 56 45H44l-5-10Z\"/><path fill=\"__GLASS__\" d=\"m50 20 7 15-3 5h-8l-3-5Z\"/><path fill=\"#e9fffb\" d=\"m50 22 2 6-4 5-2-1Z\"/></svg>","blockdrift":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"h\" x1=\".12\" y1=\"0\" x2=\".92\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".22\" stop-color=\"__BODY__\"/><stop offset=\".7\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"#26304c\"/></linearGradient></defs><path d=\"M45 3H55V11H65V20H74V15H88V21H95V30H98V53H88V61H74V56H65V64H35V56H26V61H12V53H2V30H5V21H12V15H26V20H35V11H45Z\" fill=\"url(#h)\" fill-rule=\"evenodd\" stroke=\"#0d1426\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><path d=\"M15 22h8v8h-8zm62 0h8v8h-8zM6 36h19v9H6zm69 0h19v9H75zM31 48h9v9h-9zm29 0h9v9h-9z\" fill=\"__TRIM__\" stroke=\"#394057\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path fill=\"#22332d\" d=\"M34 24h12v11H34zm20 0h12v11H54zm-8 11h8v5h9v13h-8v-6H45v6h-8V40h9z\"/><path stroke=\"#d5a35d\" stroke-width=\"2\" d=\"M13 42h15m44 0h15\"/><path fill=\"#acd079\" d=\"M40 14h8v5h-8zm13 5h11v4H53zM13 48h8v7h-8zm69 0h7v7h-7z\"/></svg>","zipcritter":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"h\" x1=\".12\" y1=\"0\" x2=\".92\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".22\" stop-color=\"__BODY__\"/><stop offset=\".7\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"#26304c\"/></linearGradient></defs><path d=\"M40 8 45 15H55L60 8Q65 3 70 4L78 23 76 32 91 27 85 39 99 48 85 52 90 60 72 56 64 50 58 65H42L36 50 28 56 10 60 15 52 1 48 15 39 9 27 24 32 22 23 30 4Q35 3 40 8Z\" fill=\"url(#h)\" fill-rule=\"evenodd\" stroke=\"#0d1426\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><path d=\"M30 4 34 5 38 11 28 14 26 10ZM70 4 66 5 62 11 72 14 74 10ZM11 47 24 38 30 40 23 46 31 48 13 53 16 49ZM89 47 76 38 70 40 77 46 69 48 87 53 84 49Z\" fill=\"__TRIM__\" stroke=\"#394057\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path fill=\"#23314b\" d=\"M32 4l6 7-10 3-2-4zm36 0-6 7 10 3 2-4z\"/><ellipse cx=\"50\" cy=\"31\" rx=\"13\" ry=\"10\" fill=\"#2c4257\" stroke=\"#f8e291\"/><ellipse cx=\"50\" cy=\"29\" rx=\"7\" ry=\"5\" fill=\"__GLASS__\"/><circle cx=\"29\" cy=\"38\" r=\"6\" fill=\"__GLASS__\"/><circle cx=\"71\" cy=\"38\" r=\"6\" fill=\"__GLASS__\"/><path d=\"M41 50h18m-14 5h10\" stroke=\"#fff2a2\"/></svg>","gyrobreak":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"h\" x1=\".12\" y1=\"0\" x2=\".92\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".22\" stop-color=\"__BODY__\"/><stop offset=\".7\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"#26304c\"/></linearGradient></defs><path d=\"M50 1 64 6 71 3 86 13 90 23 98 28 96 44 89 52 88 60 73 65 62 63 51 69 38 65 27 67 13 60 11 51 3 44 2 29 10 23 15 13 27 8 37 7Z\" fill=\"url(#h)\" fill-rule=\"evenodd\" stroke=\"#0d1426\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><path d=\"M50 6 62 9 71 7 83 16 84 26 93 30 92 41 84 49 82 57 72 60 61 58 50 64 39 60 26 62 18 55 16 48 8 42 7 31 15 26 19 16 31 13 41 12Z\" fill=\"__TRIM__\" stroke=\"#394057\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M12 31 25 19 39 16l-9 8-6 13zm61-14 11 11 5 12-10-5-13-13zm5 39-17 2-10 5-10-3 10-7 17-5z\" fill=\"#cddce8\"/><circle cx=\"50\" cy=\"35\" r=\"19\" fill=\"#283954\" stroke=\"#bfc6da\" stroke-width=\"2\"/><path d=\"M35 26q16-14 28 1l-7 3q-9-3-14 2zm-1 15 9-5q13 11 22 1-1 11-15 13-11 0-16-9Z\" fill=\"#e76c6c\"/><path stroke=\"__GLASS__\" stroke-width=\"3\" d=\"M41 44l18-18m-18 0 18 18\"/></svg>"};
+const factoryHulls=new Set(['x-wing','millennium-falcon','tie-fighter','tie-interceptor','enterprise','bird-prey','blackbird-cartoon','gunstar','thunderbird-3']);
+const visualCategories=new Set(['paint','pilot','trails']);
+const equippedKey={weapons:'weapon',ships:'craft',pilot:'gear',trails:'trail',paint:'palette'};
+let hangarTab='weapons',hangarFilter='all',shipPage='kids';
 const cues = ['Your top left','Your top right','Your bottom right','Your bottom left'];
 const surfaces = ['Outside surfaces','Inside surfaces','Chewing surfaces'];
 const brushHints = ['Brush the outside to charge your shield.','Brush the inside to hold the shield.','Brush the chewing surfaces to power the counterattack.'];
@@ -140,10 +144,11 @@ const safeInt = (n) => Number.isSafeInteger(n) && n >= 0 ? n : 0;
 // Credit owners once. The catalogue filter removes the retired entry before saving.
 const retiredStationRefund=Array.isArray(raw.inventory?.pixel)&&raw.inventory.pixel.includes('thunderbird-5')?630:0;
 const migratedCraft=Array.isArray(raw.inventory?.pixel)?raw.inventory.pixel.filter(id=>ships.some(p=>p.id===id&&p.crossover)):[];
-let save = {gems:Math.min(Number.MAX_SAFE_INTEGER,safeInt(raw.gems)+retiredStationRefund),total:Math.max(safeInt(raw.total),safeInt(raw.streak)),
+const retiredPixelRefund=Array.isArray(raw.inventory?.pixel)?[...new Set(raw.inventory.pixel)].reduce((n,id)=>n+(retiredSkinCosts.get(id)||0),0):0;
+let save = {gems:Math.min(Number.MAX_SAFE_INTEGER,safeInt(raw.gems)+retiredStationRefund+retiredPixelRefund),total:Math.max(safeInt(raw.total),safeInt(raw.streak)),
  owned:['comet',...(Array.isArray(raw.owned)?raw.owned.filter(id=>id!=='comet'&&ships.some(p=>p.id===id)):[]),...migratedCraft],
- craft:raw.craft===FREE_SHIP&&migratedCraft.includes(raw.skin)?raw.skin:raw.craft,weapon:raw.weapon,gear:raw.gear,trail:raw.trail,skin:raw.skin,palette:raw.palette,customPaint:initialMix.map((c,i)=>safeHex(raw.customPaint?.[i],c)),
- inventory:{weapons:[],pilot:[],trails:[],pixel:[],paint:[]}, sound:raw.audioSet===true?raw.sound!==false:true, music:raw.audioSet===true?raw.music!==false:true, audioSet:true, muted:raw.muted===true, motion:raw.motion===true,
+ craft:raw.craft===FREE_SHIP&&migratedCraft.includes(raw.skin)?raw.skin:raw.craft,weapon:raw.weapon,gear:raw.gear,trail:raw.trail,palette:raw.palette,customPaint:initialMix.map((c,i)=>safeHex(raw.customPaint?.[i],c)),shipPaints:Object.create(null),shipMixes:Object.create(null),
+ inventory:{weapons:[],pilot:[],trails:[],paint:[]}, sound:raw.audioSet===true?raw.sound!==false:true, music:raw.audioSet===true?raw.music!==false:true, audioSet:true, muted:raw.muted===true, motion:raw.motion===true,
  brushChain:Number.isSafeInteger(raw.brushChain?.index)&&safeInt(raw.brushChain?.count)>0?{index:raw.brushChain.index,count:raw.brushChain.count}:null,
  cargo:raw.cargo&&safeInt(raw.cargo.amount)>0?{amount:safeInt(raw.cargo.amount),bonus:raw.cargo.bonus===true,chain:safeInt(raw.cargo.chain)}:null};
 for(const [cat,items] of Object.entries(hangarCatalog)){
@@ -152,8 +157,54 @@ for(const [cat,items] of Object.entries(hangarCatalog)){
  if(cat==='ships')save.owned=owned;else save.inventory[cat]=owned;
  if(!owned.includes(save[equippedKey[cat]]))save[equippedKey[cat]]=owned[0];
 }
+for(const p of ships){
+ if(p.id===FREE_SHIP||factoryHulls.has(p.id))continue;
+ const palette=raw.shipPaints?.[p.id];
+ if(save.inventory.paint.includes(palette)&&palette!=='paint-stock')save.shipPaints[p.id]=palette;
+ const mix=raw.shipMixes?.[p.id];
+ if(Array.isArray(mix))save.shipMixes[p.id]=initialMix.map((c,i)=>safeHex(mix[i],c));
+}
+const factoryLocked=craft=>factoryHulls.has(craft.id);
+const currentCraft=()=>ships.find(p=>p.id===save.craft);
+const paintKey=craft=>factoryLocked(craft)?'paint-stock':craft.id===FREE_SHIP?save.palette:save.shipPaints[craft.id]??'paint-stock';
+const gearKey=craft=>factoryLocked(craft)?gear[0].id:save.gear;
+const trailKey=craft=>factoryLocked(craft)?trails[0].id:save.trail;
+const mixFor=craft=>craft.id===FREE_SHIP?save.customPaint:save.shipMixes[craft.id]??initialMix;
+const pickedPalette=craft=>paintKits.find(p=>p.id===paintKey(craft))||paintKits[0];
+const equippedFor=(cat,craft=currentCraft())=>cat==='paint'?paintKey(craft):cat==='pilot'?gearKey(craft):cat==='trails'?trailKey(craft):save[equippedKey[cat]];
+function fitPaint(craft,id){
+ if(factoryLocked(craft)||!save.inventory.paint.includes(id))return;
+ if(craft.id===FREE_SHIP)save.palette=id;
+ else if(id==='paint-stock')delete save.shipPaints[craft.id];
+ else save.shipPaints[craft.id]=id;
+}
+const tintShift=(hex,amount)=>'#'+[1,3,5].map(i=>{const n=parseInt(hex.slice(i,i+2),16);return Math.round(amount>0?n+(255-n)*amount:n*(1+amount)).toString(16).padStart(2,'0');}).join('');
+const fleetPaintCache=new Map();
+function renderShipPaint(el,craft,palette=pickedPalette(craft),custom=mixFor(craft),skin=currentSkin()){
+ el.dataset.repaint='false';
+ if(craft.id===FREE_SHIP){setPixelSprite(el,skin,palette,custom);return;}
+ if(factoryLocked(craft)||palette.stock)return;
+ const [body,trim,glass]=palette.lab?custom:[palette.paint,palette.trim,palette.glass];
+ const frame=craft.frame||'stock', tpl=paintSvgTemplates[frame];
+ if(!tpl){
+   el.dataset.repaint='masked';
+   el.style.setProperty('--fleet-fill','linear-gradient(108deg,'+tintShift(body,-.48)+' 8%,'+body+' 30%,'+trim+' 41%,'+tintShift(body,.36)+' 49%,'+trim+' 62%,'+body+' 72%,'+tintShift(body,-.45)+' 96%)');
+   el.style.setProperty('--fleet-glass',glass);
+   return;
+ }
+ const key=[frame,body,trim,glass].join(':');
+ let image=fleetPaintCache.get(key);
+ if(!image){
+  const markup=tpl.replaceAll('__BODY__',body).replaceAll('__TRIM__',trim).replaceAll('__GLASS__',glass).replaceAll('__LIGHT__',tintShift(body,.48)).replaceAll('__SHADE__',tintShift(body,-.36));
+  image='url("data:image/svg+xml,'+encodeURIComponent(markup)+'")';
+  if(fleetPaintCache.size>160)fleetPaintCache.clear();
+  fleetPaintCache.set(key,image);
+ }
+ el.style.setProperty('--fleet-sprite',image);
+ el.dataset.repaint='svg';
+}
 const persist = () => {try { localStorage.setItem(KEY,JSON.stringify(save)); } catch { $('notice').textContent='Progress can only be kept while this page is open.'; }};
-if(retiredStationRefund||migratedCraft.length)persist();
+if(Array.isArray(raw.inventory?.pixel))persist();
 const BASE_CRYSTALS=8;
 function updateBrushDeck(){
  const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0,done=!!(mask&slot.bit),locked=done&&!save.cargo,button=$('launch'),label=$('brush-slots');
@@ -165,8 +216,7 @@ function updateBrushDeck(){
  const message='Morning: '+(mask&1?'done':'open')+' · PM: '+(mask&2?'done':'open')+(next?' · '+next:save.cargo?'':' · Next: '+(BASE_CRYSTALS+chain)+' ◆');
  if(label.textContent!==message)label.textContent=message;
 }
-const pixelCategory=cat=>cat==='pixel'||cat==='paint';
-const currentSkin=()=>pixelSkins.find(p=>p.id===save.skin)||pixelSkins[0];
+const currentSkin=()=>classicPixelFrame;
 const currentPalette=()=>paintKits.find(p=>p.id===save.palette)||paintKits[0];
 const pixelCache=new Map();
 function pixelSprite(skin,palette,custom=save.customPaint){
@@ -201,18 +251,18 @@ const deck = () => {
  app.style.setProperty('--paint',defined.paint);
  app.dataset.craft=defined.id;
  app.dataset.hull=defined.frame||'stock';
- if(defined.id===FREE_SHIP)setPixelSprite(app);
+ renderShipPaint(app,defined);
  app.dataset.wing=String(defined.wing??'');
  app.dataset.muzzle=String(defined.muzzle??'');
- app.dataset.engine=save.trail;
- app.dataset.gear=save.gear;
- const kit=gear.find(p=>p.id===save.gear),wake=trails.find(p=>p.id===save.trail);
+ app.dataset.engine=trailKey(defined);
+ app.dataset.gear=gearKey(defined);
+ const kit=gear.find(p=>p.id===app.dataset.gear),wake=trails.find(p=>p.id===app.dataset.engine);
  app.style.setProperty('--pilot-colour',kit.paint);
  app.style.setProperty('--engine-colour',wake.paint);
  $('pilot-insignia').textContent=kit.icon;
  $('pilot-insignia').title=kit.name;
  $('active-loadout').textContent=defined.name+' · '+armoury.find(p=>p.id===save.weapon).name;
- $('active-cosmetics').textContent=kit.name+' · '+wake.name+(defined.id===FREE_SHIP?' · '+currentSkin().name+' / '+currentPalette().name:'');
+ $('active-cosmetics').textContent=factoryLocked(defined)?'Factory look locked · classic spacecraft':kit.name+' · '+wake.name+(defined.id===FREE_SHIP?' · '+currentPalette().name:' · '+pickedPalette(defined).name);
 };
 let openingStarted=false, openingPaused=false;
 const runOpening=()=>{
@@ -520,27 +570,29 @@ const fitting=$('kit-preview');
 let previewKit=null, labDraft=null, demoFrame=0, demoUntil=0, demoNext=0, demoShots=[], demoFlash=0;
 const stopDemo=()=>{if(demoFrame)cancelAnimationFrame(demoFrame);demoFrame=0;demoUntil=0;demoNext=0;demoShots=[];demoFlash=0;};
 const ownedFor=cat=>cat==='ships'?save.owned:save.inventory[cat];
-const actionText=(cat,p)=>save[equippedKey[cat]]===p.id?'Equipped':ownedFor(cat).includes(p.id)?'Equip':p.redeem?'Redeem free':'Buy · '+p.cost+' ◆';
+const actionText=(cat,p)=>equippedFor(cat)===p.id?'Equipped':ownedFor(cat).includes(p.id)?'Equip':p.redeem?'Redeem free':'Buy · '+p.cost+' ◆';
 function openPreview(cat,p,from){
- const owned=ownedFor(cat).includes(p.id),equipped=save[equippedKey[cat]]===p.id;
- previewKit={cat,p,from};
+ const craft=cat==='ships'?p:currentCraft();
+ const locked=factoryLocked(craft)&&visualCategories.has(cat);
+ const owned=ownedFor(cat).includes(p.id),equipped=equippedFor(cat,craft)===p.id;
+ previewKit={cat,p,from,craft:craft.id};
  $('preview-name').textContent=p.name;
  $('preview-detail').textContent=p.label;
  $('preview-balance').textContent=save.gems+' crystals available';
  const buy=$('preview-buy');
- buy.textContent=actionText(cat,p);
- buy.disabled=equipped||(!owned&&!p.redeem&&save.gems<p.cost);
+ buy.textContent=locked?'Factory locked':actionText(cat,p);
+ buy.disabled=locked||equipped||(!owned&&!p.redeem&&save.gems<p.cost);
  $('preview-note').textContent=equipped?'Already in your loadout.':p.redeem?(owned?'Equip it any time for free.':'Ready to redeem. No brushing mission or crystals needed.'):!owned&&save.gems<p.cost?'Earn '+(p.cost-save.gems)+' more crystals to unlock.':'Previewing won’t spend crystals.';
  const bay=$('preview-bay');bay.dataset.category=cat;bay.dataset.ordnance=String(cat==='weapons'&&p.count%2===1);
- const craft=cat==='ships'?p:ships.find(x=>x.id===(pixelCategory(cat)?FREE_SHIP:save.craft));
- const pilot=cat==='pilot'?p:gear.find(x=>x.id===save.gear);
- const engine=cat==='trails'?p:trails.find(x=>x.id===save.trail);
+ const pilot=cat==='pilot'&&!locked?p:gear.find(x=>x.id===gearKey(craft));
+ const engine=cat==='trails'&&!locked?p:trails.find(x=>x.id===trailKey(craft));
  bay.dataset.craft=craft.id;bay.dataset.hull=craft.frame||'stock';
- if(craft.id===FREE_SHIP)setPixelSprite(bay,cat==='pixel'?p:currentSkin(),cat==='paint'?p:currentPalette());
- const canMix=cat==='paint'&&p.lab&&owned;
- $('paint-lab').hidden=!canMix;labDraft=canMix?[...save.customPaint]:null;
- if(canMix){['lab-body','lab-trim','lab-glass'].forEach((id,i)=>{$(id).value=labDraft[i];});$('preview-note').textContent='Mix your own colours. Apply saves them and fits them to 8 Bit Starship.';}
- else if(pixelCategory(cat))$('preview-note').textContent+=(save.craft===FREE_SHIP?'':' Fits 8 Bit Starship.');
+ renderShipPaint(bay,craft,cat==='paint'&&!locked?p:pickedPalette(craft),mixFor(craft));
+ const canMix=cat==='paint'&&p.lab&&owned&&!locked;
+ $('paint-lab').hidden=!canMix;labDraft=canMix?[...mixFor(craft)]:null;
+ if(locked)$('preview-note').textContent=craft.name+' keeps its factory look. Select a different ship to customise it.';
+ else if(canMix){['lab-body','lab-trim','lab-glass'].forEach((id,i)=>{$(id).value=labDraft[i];});$('preview-note').textContent='Mix your own colours. Apply saves them on '+craft.name+'.';}
+ else if(cat==='paint')$('preview-note').textContent+=' Paint for '+craft.name+'.';
  bay.dataset.gear=pilot.id;bay.dataset.engine=engine.id;
  for(const [prop,val] of [['--paint',craft.paint],['--pilot-colour',pilot.paint],['--engine-colour',engine.paint]])bay.style.setProperty(prop,val);
  $('preview-badge').textContent=pilot.icon;$('test-fire').hidden=cat!=='weapons';
@@ -601,44 +653,57 @@ fitting.addEventListener('close',()=>{
 ['lab-body','lab-trim','lab-glass'].forEach((id,i)=>$(id).oninput=ev=>{
  if(!labDraft||previewKit?.cat!=='paint'||!previewKit.p.lab||!ownedFor('paint').includes(previewKit.p.id))return;
  labDraft[i]=safeHex(ev.currentTarget.value,labDraft[i]);
- setPixelSprite($('preview-bay'),currentSkin(),previewKit.p,labDraft);
+ const craft=ships.find(p=>p.id===previewKit.craft);
+ if(!craft||factoryLocked(craft))return;
+ renderShipPaint($('preview-bay'),craft,previewKit.p,labDraft);
 });
 $('apply-lab').onclick=()=>{
  if(!labDraft||previewKit?.cat!=='paint'||!previewKit.p.lab||!ownedFor('paint').includes(previewKit.p.id))return;
- const from=previewKit.from;
- save.customPaint=[...labDraft];save.palette=previewKit.p.id;persist();deck();$('notice').textContent='Custom colours applied to 8 Bit Starship.';
+ const from=previewKit.from,craft=ships.find(p=>p.id===previewKit.craft);
+ if(!craft||factoryLocked(craft))return;
+ if(craft.id===FREE_SHIP)save.customPaint=[...labDraft];else save.shipMixes[craft.id]=[...labDraft];
+ fitPaint(craft,previewKit.p.id);persist();deck();$('notice').textContent='Custom colours applied to '+craft.name+'.';
  fitting.close();hangar(from);
 };
 $('preview-buy').onclick=()=>{
  if(!previewKit)return;
- const {cat,p,from}=previewKit, key=equippedKey[cat], list=ownedFor(cat), owned=list.includes(p.id);
- if(save[key]===p.id||(!owned&&!p.redeem&&save.gems<p.cost))return;
+ const {cat,p,from}=previewKit, key=equippedKey[cat], list=ownedFor(cat), owned=list.includes(p.id),craft=currentCraft();
+ if((factoryLocked(craft)&&visualCategories.has(cat))||equippedFor(cat,craft)===p.id||(!owned&&!p.redeem&&save.gems<p.cost))return;
  if(!owned){if(!p.redeem)save.gems-=p.cost;list.push(p.id);}
- save[key]=p.id;persist();deck();unlock();playFx('cargo');
+ if(cat==='paint')fitPaint(craft,p.id);else save[key]=p.id;
+ persist();deck();unlock();playFx('cargo');
  $('notice').textContent=p.name+(p.redeem&&!owned?' redeemed and equipped':' equipped');
  fitting.close();hangar(from);
 };
 function hangar(keepFocus) {
  $('hangar-gems').textContent=save.gems;
- const fleet=$('fleet'),cat=hangarTab,items=hangarCatalog[cat],key=equippedKey[cat];
+ const fleet=$('fleet'),cat=hangarTab,craft=currentCraft();
+ const onShips=cat==='ships';
+ const items=onShips?ships.filter(p=>factoryLocked(p)===(shipPage==='dad')):hangarCatalog[cat];
+ $('ship-pages').hidden=!onShips;
+ $('ship-page-detail').textContent=shipPage==='dad'?'Page 2 of 2 · Factory finishes':'Page 1 of 2 · Customisable ships';
+ for(const tab of document.querySelectorAll('[data-ship-page]'))tab.setAttribute('aria-pressed',String(tab.dataset.shipPage===shipPage));
+ const locked=factoryLocked(craft)&&visualCategories.has(cat);
+ $('hangar-ship-note').hidden=!locked&&cat!=='paint';
+ $('hangar-ship-note').textContent=locked?craft.name+' keeps its factory look. Choose another ship to customise it.':'Paint for '+craft.name+' · Each ship remembers its own colours.';
  const ownedList=ownedFor(cat);
- const shown=items.filter(p=>hangarFilter==='all'||(hangarFilter==='owned'?ownedList.includes(p.id):!ownedList.includes(p.id)&&(p.redeem||p.cost<=save.gems))).sort((a,b)=>a.cost-b.cost);
+ const shown=(locked?[]:items).filter(p=>hangarFilter==='all'||(hangarFilter==='owned'?ownedList.includes(p.id):!ownedList.includes(p.id)&&(p.redeem||p.cost<=save.gems))).sort((a,b)=>a.cost-b.cost);
  fleet.replaceChildren();
- $('hangar-count').textContent=shown.length+' of '+items.length+' items';
- $('hangar-empty').hidden=shown.length!==0;
+ $('hangar-count').textContent=locked?'':shown.length+' of '+items.length+' items';
+ $('hangar-empty').hidden=locked||shown.length!==0;
  $('hangar-empty').textContent=hangarFilter==='owned'?'Nothing owned in this category yet.':'Nothing else is affordable in this category yet.';
  for(const tab of document.querySelectorAll('[data-hangar]'))tab.setAttribute('aria-pressed',String(tab.dataset.hangar===hangarTab));
  for(const tab of document.querySelectorAll('[data-hangar-filter]'))tab.setAttribute('aria-pressed',String(tab.dataset.hangarFilter===hangarFilter));
  for(const p of shown) {
-   const owned=ownedList.includes(p.id),equipped=save[key]===p.id;
+   const owned=ownedList.includes(p.id),equipped=equippedFor(cat,craft)===p.id;
    const row=document.createElement('div');row.className='kit-card';row.dataset.equipped=String(equipped);
    row.dataset.rarity=p.cost>=140?'elite':p.cost>=75?'rare':'standard';
    row.style.setProperty('--kit',p.paint);
    const icon=document.createElement('span');icon.className='kit-icon';icon.setAttribute('aria-hidden','true');
    icon.textContent=p.icon||'';
-   if(hangarTab==='ships'){icon.classList.add('ship-mini');icon.dataset.hull=p.frame||'stock';}
-   if(hangarTab==='pilot')icon.classList.add('visor-mini');
-   if(pixelCategory(cat)||p.id===FREE_SHIP){icon.classList.add('ship-mini');icon.dataset.hull='8bit';setPixelSprite(icon,cat==='pixel'?p:currentSkin(),cat==='paint'?p:currentPalette());}
+   if(cat==='ships'){icon.classList.add('ship-mini');icon.dataset.hull=p.frame||'stock';renderShipPaint(icon,p);}
+   if(cat==='pilot')icon.classList.add('visor-mini');
+   if(cat==='paint'){icon.classList.add('ship-mini');icon.dataset.hull=craft.frame||'stock';renderShipPaint(icon,craft,p);}
    const data=document.createElement('div'),name=document.createElement('strong'),label=document.createElement('small');
    name.textContent=p.name;label.textContent=p.redeem&&!owned?'Pixel-built arcade fighter · Ready to redeem':p.label;data.append(name,label);
    const button=document.createElement('button');button.id='kit-'+p.id;button.className='kit-hit';
@@ -652,7 +717,8 @@ function hangar(keepFocus) {
  }
  go('hangar',keepFocus&&$(keepFocus)?keepFocus:'hangar-'+hangarTab);
 }
-for(const tab of document.querySelectorAll('[data-hangar]'))tab.onclick=()=>{hangarTab=tab.dataset.hangar;hangar(tab.id);};
+for(const tab of document.querySelectorAll('[data-hangar]'))tab.onclick=()=>{if(tab.dataset.hangar==='ships'&&hangarTab!=='ships')shipPage='kids';hangarTab=tab.dataset.hangar;hangar(tab.id);};
+for(const tab of document.querySelectorAll('[data-ship-page]'))tab.onclick=()=>{shipPage=tab.dataset.shipPage;hangar(tab.id);};
 for(const tab of document.querySelectorAll('[data-hangar-filter]'))tab.onclick=()=>{hangarFilter=tab.dataset.hangarFilter;hangar(tab.id);};
 $('launch').onclick=launch;
 $('pause').onclick=()=>pause(false);
@@ -664,7 +730,7 @@ $('confirm').addEventListener('close',()=>{if($('confirm').returnValue==='end'){
 $('claim').onclick=claim;
 $('chest-art').onclick=claim;
 $('debrief-home').onclick=()=>{updateBrushDeck();go('home','launch');};
-$('hangar-open').onclick=()=>{score?.pause();hangar();};
+$('hangar-open').onclick=()=>{score?.pause();shipPage='kids';hangar();};
 for(const el of document.querySelectorAll('[data-home]'))el.onclick=()=>{deck();go('home','launch');};
 $('settings-open').onclick=()=>{score?.pause();go('settings','music');};
 syncAudio();

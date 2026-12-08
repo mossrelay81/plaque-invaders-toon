@@ -894,3 +894,18 @@ body:has(#cabinet[data-view=launch-film]){overflow:hidden}
 .preview-bay[data-hull="gyrobreak"] .preview-chassis{--preview-gun-left:19%;--preview-gun-right:81%;--preview-engine-left:35%;--preview-engine-right:65%;--preview-engine-y:80%}
 #cabinet[data-hull="gyrobreak"] .player .gun-pod,.preview-bay[data-hull="gyrobreak"] .preview-gun{top:48%}
 #cabinet[data-hull="gyrobreak"] .player .cockpit-glow,.preview-bay[data-hull="gyrobreak"] .preview-glow{display:none}
+
+/* Paint goes on the selected modern hull. Untinted cel art and all classic hulls are unchanged. */
+.ship-mini[data-repaint="svg"],#cabinet[data-repaint="svg"] .player .hull-overlay,.preview-bay[data-repaint="svg"] .preview-fighter .hull-overlay{clip-path:none;background:var(--fleet-sprite) center/100% 100% no-repeat}
+#cabinet[data-repaint="svg"] .player .hull-overlay,.preview-bay[data-repaint="svg"] .preview-fighter .hull-overlay{display:block}
+#cabinet[data-repaint="svg"] .player :is(.fallback-hull,.cel-player),.preview-bay[data-repaint="svg"] .preview-sprite{visibility:hidden}
+#cabinet[data-repaint="svg"] .player .cockpit-glow,.preview-bay[data-repaint="svg"] .preview-glow{display:none}
+.ship-mini[data-repaint="masked"],#cabinet[data-repaint="masked"] .player .hull-overlay,.preview-bay[data-repaint="masked"] .preview-fighter .hull-overlay{background:var(--fleet-fill)}
+#cabinet[data-repaint="masked"] .player .cockpit-glow,.preview-bay[data-repaint="masked"] .preview-glow{background:linear-gradient(150deg,#fff,var(--fleet-glass) 50%,#18243c)}
+#hangar-ship-note{margin:0 0 9px;color:#c8f7ec;font-size:.93rem;font-weight:750}
+
+/* Two fleets in one hangar. */
+.ship-pages[hidden]{display:none}.ship-pages{background:#151c36d9;border:1px solid #837f9e;border-radius:11px;padding:6px;margin:0 0 8px}
+.ship-page-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ship-page-buttons button{min-height:44px;border:1px solid #7d849c;border-radius:8px;color:#ffe9ce;background:#252944;font-weight:850;padding:4px;font-size:.92rem}
+.ship-page-buttons button[aria-pressed=true]{background:#b6f6e0;color:#0f2039;border-color:#e4fff5}
+#ship-page-detail{display:block;color:#d8d5e7;font-size:.88rem;margin:5px 0 1px}
