@@ -4,6 +4,10 @@
 // Dates are calendar dates (YYYY-MM-DD), not timestamps.
 window.PlaqueUpdateHistory = [
  {
+   id:'plaque-school-break-hours',title:'More time on weekends and school breaks',date:'2026-12-09',
+   changes:[['Weekend and holiday brushing','Morning missions can launch from 7 am until noon; evening missions from 5 pm until bedtime at 11 pm UK time. You still get one mission per window, and you need time for the full brush.'],['Regular school days unchanged','The 8 am and 7:30 pm cutoffs still apply on school days. The early countdowns are hidden on relaxed days.']]
+ },
+ {
    id:'plaque-flight-dock',title:'Flight deck controls and vibration',date:'2026-12-09',
    changes:[['Easier to reach','Settings and What’s New sit beneath the main play buttons, well clear of phone status bars.'],['Mission vibration','Supported devices give a short pulse for key brushing cues and the finale. Turn it off in Settings.']]
  },
