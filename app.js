@@ -110,7 +110,7 @@ const slotMemories={cadet:Object.create(null),ben:Object.create(null)};
 const slotMemory=()=>slotMemories[activePilot];
 const pilotName=()=>activePilot==='ben'?'Ben':$('pilot-cadet-name').textContent;
 const UK_CLOCK=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
-const HOUR=3600000,MORNING_START=7*HOUR,MORNING_END=8*HOUR,EVENING_START=17*HOUR,EVENING_END=19.5*HOUR;
+const HOUR=3600000,MORNING_START=7*HOUR,MORNING_END=8*HOUR,EVENING_START=17*HOUR,EVENING_END=20*HOUR;
 const FREE_MORNING_END=12*HOUR,FREE_EVENING_END=23*HOUR;
 const HOLIDAY_RANGES=window.PlaqueBrushHolidays||[];
 function isRelaxedBrushDay(day){
@@ -133,7 +133,7 @@ function visibleStreak(slot,mask,ledger){
 }
 function cutoffText(slot){
  const seconds=Math.ceil(slot.remaining/1000);
- return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' until '+(slot.bit===1?(slot.relaxed?'noon':'8:00 am'):(slot.relaxed?'11:00 pm':'7:30 pm'))+' UK';
+ return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' until '+(slot.bit===1?(slot.relaxed?'noon':'8:00 am'):(slot.relaxed?'11:00 pm':'8:00 pm'))+' UK';
 }
 function validRunSlot(slot){
  const current=brushSlot();

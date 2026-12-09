@@ -4,6 +4,10 @@
 // Dates are calendar dates (YYYY-MM-DD), not timestamps.
 window.PlaqueUpdateHistory = [
  {
+   id:'plaque-evening-cutoff-8',title:'Evening cutoff moves to 8 pm',date:'2026-12-09',
+   changes:[['School-day evenings','The evening window now runs from 5 pm to 8 pm UK time. Start with enough time for the full brush. Morning, weekend, and school-holiday hours are unchanged.']]
+ },
+ {
    id:'plaque-legendary-edition',title:'Legendary Edition',date:'2026-12-09',
    changes:[['Ben’s flight deck','Choose Ben to show the Legendary Edition title and a new hangar scene with his starfighter, co-pilot and robot dog. The original pilot keeps their usual title screen.']]
  },
