@@ -4,6 +4,10 @@
 // Dates are calendar dates (YYYY-MM-DD), not timestamps.
 window.PlaqueUpdateHistory = [
  {
+   id:'plaque-flight-dock',title:'Flight deck controls and vibration',date:'2026-12-09',
+   changes:[['Easier to reach','Settings and What’s New sit beneath the main play buttons, well clear of phone status bars.'],['Mission vibration','Supported devices give a short pulse for key brushing cues and the finale. Turn it off in Settings.']]
+ },
+ {
    id:'plaque-christmas-carol',title:'Carol of the Bells in 8-bit',date:'2026-12-09',
    changes:[['December homepage','An original 8-bit arrangement of the traditional Carol of the Bells tune plays on the title screen all December.']]
  },

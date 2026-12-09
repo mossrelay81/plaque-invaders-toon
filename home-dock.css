@@ -1,0 +1,32 @@
+/* Secondary flight-deck controls belong below the play buttons, not under the iOS status bar. */
+#home .home-control-dock {
+ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px;
+ width:100%; margin:9px auto 0; position:relative; z-index:5;
+}
+#home .home-control-dock > button {
+ position:relative; inset:auto; z-index:auto; flex:0 1 auto; display:inline-flex;
+ align-items:center; justify-content:center; gap:5px; border:1px solid #ffe8bd85;
+ border-radius:11px; width:auto; max-width:none; min-width:44px; min-height:44px;
+ padding:4px 10px; font:800 .79rem/1.12 system-ui,sans-serif;
+ color:#fff3df; background:#1b1931f4; opacity:1; box-shadow:0 2px 0 #0c0a1d;
+ white-space:nowrap; animation:none;
+}
+#home .home-control-dock > button:focus-visible {outline:2px solid #ffefcb;outline-offset:2px}
+#home .home-control-dock .settings-chip > i {font:inherit;font-size:1rem;line-height:1;}
+#home .home-control-dock > .game-updates-bell > span {position:static;clip-path:none;height:auto;width:auto;overflow:visible}
+#home .home-control-dock .game-updates-bell svg {width:16px;height:16px}
+#home .home-control-dock .game-updates-dot {top:3px;right:3px}
+#cabinet[data-pla-season="christmas"] #home .home-control-dock > button{
+ color:#571227;background:#fff6ee;border-color:#bc3650;box-shadow:0 2px 0 #9d2440;
+}
+@media(max-width:480px){
+ #home .home-bottom{padding-top:clamp(72px,16svh,145px)}
+}
+@media(max-height:570px) and (orientation:landscape){
+ #home .home-bottom{padding-top:clamp(30px,8svh,68px)}
+}
+#settings .vibration-note {margin:0 0 .9em;font-size:.88rem;line-height:1.35}
+@media(max-height:650px) and (orientation:portrait){
+ #home .home-bottom{padding-top:clamp(30px,7svh,58px)}
+ #home .mast{margin-top:clamp(20px,4svh,26px)}
+}

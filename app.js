@@ -317,7 +317,7 @@ const score=window.PlaqueScore?.(status=>{
  app.dataset.audio=status;
  setOpeningState();
 });
-const playFx=(kind)=>{if(asleep())return;if(kind==='explosion')score?.climax();score?.fx(kind);};
+const playFx=(kind)=>{if(asleep())return;window.PlaqueHaptics?.cue(kind);if(kind==='explosion')score?.climax();score?.fx(kind);};
 const syncAudio=()=>{
  if($('music'))$('music').checked=save.music;
  if($('sound'))$('sound').checked=save.sound;
@@ -365,7 +365,7 @@ const firstTap=e=>{
   if(!e.target?.closest?.('#episode-audio,#episode-skip')&&!openingPlaying())startOpening();
   return;
  }
- if(!pendingOpeningGesture||app.dataset.view!=='home'||e.target?.closest?.('#title-play,#settings-open,#sound-toggle'))return;
+ if(!pendingOpeningGesture||app.dataset.view!=='home'||e.target?.closest?.('#title-play,#settings-open,#sound-toggle,.home-control-dock'))return;
  pendingOpeningGesture=false;
  if(!openingPlaying())startOpening(true);
 };
@@ -589,7 +589,7 @@ function pause(force) {
   $('film-pause').setAttribute('aria-pressed',String(run.paused));
   if(run.paused){endCels();paintFilm(run.remain);}else startCels();
  }
- if(run.paused)score?.pause();else if(run.mode==='brush'||run.mode==='count'&&openingStarted)score?.resume();
+ if(run.paused){window.PlaqueHaptics?.stop();score?.pause();}else if(run.mode==='brush'||run.mode==='count'&&openingStarted)score?.resume();
  if(!run.paused)tick();
 }
 // Save when the timer finishes, not when the animation or reward is opened.
@@ -842,6 +842,7 @@ $('sound-toggle').onclick=()=>{
 $('motion').checked=save.motion;
 $('motion').onchange=e=>{save.motion=e.currentTarget.checked;persist();app.classList.toggle('reduced',save.motion);};
 app.classList.toggle('reduced',save.motion);
+window.PlaqueHaptics?.install();
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){if(run)pause(true);else score?.pause();setOpeningState();}
  else if(!run&&['intro','home'].includes(app.dataset.view)){updateBrushDeck();startOpening();}
@@ -879,6 +880,7 @@ window.NightShift?.install({
  text:'The squadron are fast asleep. Park your toothbrush and go to bed too!',
  image:'sleep-plaque.webp',
  onLock(){
+  window.PlaqueHaptics?.stop();
   waitingForMorningTap=true;openingStarted=false;pendingOpeningGesture=true;
   score?.pause();syncAudio();setOpeningState();suspendEpisode();
   const running=run;

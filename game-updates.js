@@ -13,7 +13,7 @@
   const path=document.createElementNS('http://www.w3.org/2000/svg','path');
   path.setAttribute('d','M5 17c2-2 2.5-4 2.5-6.1 0-3 1.75-5.35 4.5-5.35s4.5 2.35 4.5 5.35c0 2.1.5 4.1 2.5 6.1M5 17h14M10.3 20.1c.7 1.2 2.7 1.2 3.4 0M12 3.5v1');
   svg.append(path);const dot=el('i');dot.className='game-updates-dot';dot.setAttribute('aria-hidden','true');
-  button.append(svg,el('span','What’s New'),dot);home.append(button);
+  button.append(svg,el('span','What’s New'),dot);(home.querySelector('.home-control-dock')||home).append(button);
   dialog=el('dialog');dialog.id='game-updates-dialog';dialog.className='game-updates-dialog';dialog.dataset.game=game;
   dialog.setAttribute('aria-labelledby','game-updates-title');
   const form=el('form');form.method='dialog';
