@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1026"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Plaque Invaders"><meta name="description" content="A two-minute toothbrushing space adventure."><title>Plaque Invaders</title><link rel="preload" as="image" href="./pilot-cover.webp?v=helmet-poster1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-512.png"><link rel="icon" href="./icon-512.png"><link rel="stylesheet" href="./style.css?v=night-shift1"><link rel="stylesheet" href="./festive.css?v=1"><link rel="stylesheet" href="./brush-light.css?v=1"><link rel="stylesheet" href="./festive-year.css?v=1"><link rel="stylesheet" href="./festive-max.css?v=2"><script defer src="./festive.js?v=1"></script><script defer src="./score.js?v=carol-of-bells1"></script><script defer src="./flight.js?v=crossover-ships1"></script><script defer src="./bedtime.js?v=1"></script><script defer src="./haptics.js?v=1"></script><script defer src="./brush-holidays.js?v=2"></script><script defer src="./app.js?v=school-breaks1"></script><script defer id="cel-art-source" src="./art.js?v=flightaudit2"></script><link rel="stylesheet" href="./bedtime.css?v=1"><link rel="stylesheet" href="./game-updates.css?v=1"><link rel="stylesheet" href="./home-dock.css?v=1"></head>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1026"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Plaque Invaders"><meta name="description" content="A two-minute toothbrushing space adventure."><title>Plaque Invaders</title><link rel="preload" as="image" href="./pilot-cover.webp?v=helmet-poster1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-512.png"><link rel="icon" href="./icon-512.png"><link rel="stylesheet" href="./style.css?v=night-shift1"><link rel="stylesheet" href="./festive.css?v=1"><link rel="stylesheet" href="./brush-light.css?v=1"><link rel="stylesheet" href="./festive-year.css?v=1"><link rel="stylesheet" href="./festive-max.css?v=2"><script defer src="./festive.js?v=1"></script><script defer src="./score.js?v=carol-of-bells1"></script><script defer src="./flight.js?v=crossover-ships1"></script><script defer src="./bedtime.js?v=1"></script><script defer src="./haptics.js?v=1"></script><script defer src="./brush-holidays.js?v=2"></script><link rel="stylesheet" href="./parents-public.css?v=1"><script defer src="./parents-public.js?v=1"></script><script defer src="./app.js?v=parent-dashboard1"></script><script defer id="cel-art-source" src="./art.js?v=flightaudit2"></script><link rel="stylesheet" href="./bedtime.css?v=1"><link rel="stylesheet" href="./game-updates.css?v=1"><link rel="stylesheet" href="./home-dock.css?v=1"></head>
 <body>
 <svg class="symbols" aria-hidden="true"><defs>
 <symbol id="fighter" viewBox="0 0 240 160"><path fill="#0b1125" stroke="#05091a" stroke-width="6" stroke-linejoin="round" d="M120 7 139 60 221 110 235 142 156 125 134 144 106 144 84 125 5 142 19 110 101 60Z"/><path fill="#fff1d9" d="m120 12 15 54 81 48 13 22-80-18-29 20-29-20-80 18 13-22 81-48Z"/><path fill="#9ea1bc" d="m12 136 81-18 11 10 16 10 16-10 13-10 80 18-13-22-66-18-30 22-30-22-66 18Z"/><path fill="var(--paint,#eb574d)" d="m120 12 12 43-12-6-12 6Zm-95 103 55-28 12 9-68 27Zm190 0-55-28-12 9 68 27ZM110 122h20v16h-20Z"/><path fill="#1e3855" stroke="#0b1125" stroke-width="4" d="m120 53 17 32-17 19-17-19Z"/><path fill="#8cf6e7" d="m120 58 11 23-11 9-11-9Z"/><path stroke="#65354e" stroke-width="2" d="m64 108-19 9m131-9 19 9"/></symbol>
@@ -59,7 +59,7 @@
  <div class="cover" aria-hidden="true"><i class="brush-light"></i><div class="title-stars"></div><div class="poster-flares"></div><div class="poster-trails"></div><div class="poster-embers"></div><div class="poster-rim"></div><div class="poster-projected"><i class="poster-ion left"></i><i class="poster-ion right"></i><i class="poster-visor"></i><i class="poster-beacon"></i><i class="poster-robot-led"></i></div><div class="fallback-planet"></div><svg><use href="#fighter"/></svg></div>
  <div class="opening-reel" aria-hidden="true"><i class="reel-sweep"></i><i class="reel-fighter"></i><i class="reel-robot"></i><i class="reel-glint"></i><i class="reel-streaks"></i><i class="reel-orb"></i></div>
  <div class="mast"><h1><span>Plaque</span><br><em>Invaders</em></h1></div>
- <div class="home-bottom"><div class="stats"><div><i class="stat-gem" aria-hidden="true">◆</i><span>CRYSTALS</span><b id="gems">0</b></div><div><i class="stat-star" aria-hidden="true">★</i><span>BRUSH STREAK</span><b id="streak">0</b></div></div><p class="sr">Brush for two minutes. We’ll fly the ship.</p><p id="brush-slots" aria-live="polite"></p><p class="brush-cutoff" id="brush-window-countdown" role="timer" hidden></p><div class="actions"><button id="launch" class="primary">Launch mission</button><div class="side-actions"><button id="title-play" class="secondary" aria-pressed="false">♪ Tap for sound</button><button id="hangar-open" class="secondary">Hangar</button></div></div><nav class="home-control-dock" aria-label="Flight deck controls"><button class="chip settings-chip" id="settings-open" type="button"><i aria-hidden="true">⚙</i>Settings</button></nav></div>
+ <div class="home-bottom"><div class="stats"><div><i class="stat-gem" aria-hidden="true">◆</i><span>CRYSTALS</span><b id="gems">0</b></div><div><i class="stat-star" aria-hidden="true">★</i><span>BRUSH STREAK</span><b id="streak">0</b></div></div><p class="sr">Brush for two minutes. We’ll fly the ship.</p><p id="brush-slots" aria-live="polite"></p><p class="brush-cutoff" id="brush-window-countdown" role="timer" hidden></p><div class="actions"><button id="launch" class="primary">Launch mission</button><div class="side-actions"><button id="title-play" class="secondary" aria-pressed="false">♪ Tap for sound</button><button id="hangar-open" class="secondary">Hangar</button></div></div><nav class="home-control-dock" aria-label="Flight deck controls"><button class="chip settings-chip" id="settings-open" type="button"><i aria-hidden="true">⚙</i>Settings</button><button id="parents-home-open" type="button" aria-haspopup="dialog" aria-controls="parents">Parent Dashboard</button></nav></div>
 </section>
 <section class="screen launch-film" id="launch-film" hidden aria-label="Animated launch sequence">
  <div class="film-scenes" aria-hidden="true">
@@ -110,6 +110,46 @@
  <p id="purchase-balance"></p>
  <div class="purchase-actions"><button type="button" class="secondary" id="purchase-cancel" autofocus>Cancel</button><button type="button" class="primary" id="purchase-buy" disabled>Confirm purchase</button></div>
 </dialog>
+<dialog id="parents" class="parents" aria-labelledby="parents-title">
+ <div class="parents-heading"><div><span class="overline">FLIGHT DECK SETTINGS</span><h2 id="parents-title">Parent Dashboard</h2></div><button type="button" class="secondary" id="parents-close">Close</button></div>
+ <form id="parents-gate">
+  <p class="parents-device">This passcode and dashboard apply only to this browser. It is a local child lock, not an account login or strong security. Clearing site data removes it and your local progress.</p>
+  <label for="parents-pin" id="parents-pin-caption">6-digit passcode</label>
+  <input id="parents-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" pattern="[0-9]{6}" required>
+  <div id="parents-confirm-row" hidden><label for="parents-confirm-pin">Confirm passcode</label><input id="parents-confirm-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" pattern="[0-9]{6}"></div>
+  <button class="primary" id="parents-unlock" type="submit">Unlock</button>
+  <p id="parents-auth-status" role="status"></p>
+ </form>
+ <div id="parents-panel" hidden>
+  <p class="parents-device">Changes apply to this device’s saved game.</p>
+  <dl class="parents-summary">
+   <div><dt>Crystals</dt><dd id="parents-balance">0</dd></div>
+   <div><dt>Brush streak</dt><dd id="parents-streak">0</dd></div>
+   <div><dt>Missions</dt><dd id="parents-total">0</dd></div>
+  </dl>
+  <p id="parents-slots" class="parents-device"></p>
+  <section class="parents-section" aria-labelledby="parents-balance-title">
+   <h3 id="parents-balance-title">Manage crystals</h3>
+   <form id="parents-balance-form">
+    <label for="parents-amount">New crystal total</label>
+    <div class="parents-row"><input id="parents-amount" type="text" inputmode="numeric" pattern="[0-9]{1,16}" maxlength="16" required><button class="secondary" type="submit">Review change</button></div>
+   </form>
+  </section>
+  <section class="parents-section" aria-labelledby="parents-return-title">
+   <h3 id="parents-return-title">Undo a Hangar purchase</h3>
+   <p>Return a paid item and put its listed price back in the balance.</p>
+   <form id="parents-return-form">
+    <label for="parents-item">Item to return</label>
+    <div class="parents-row"><select id="parents-item"></select><button id="parents-review-return" class="secondary" type="submit">Review refund</button></div>
+   </form>
+  </section>
+  <section id="parents-review" class="parents-review" tabindex="-1" aria-labelledby="parents-review-title" hidden>
+   <h3 id="parents-review-title">Confirm change</h3><p id="parents-review-copy"></p>
+   <div class="parents-row parents-review-actions"><button type="button" class="secondary" id="parents-cancel-change">Cancel</button><button type="button" class="primary" id="parents-save">Apply</button></div>
+  </section>
+  <p id="parents-result" role="status"></p>
+ </div>
+</dialog>
 <dialog id="confirm"><form method="dialog"><h2>End mission?</h2><p>This run won’t count, but you’ll keep everything you already earned.</p><button class="secondary" value="cancel" autofocus>Keep brushing</button><button class="primary" value="end">End this run</button></form></dialog>
 <div class="sr" id="notice" role="status"></div>
-</main><script src="./game-updates.js?v=dock1"></script><script src="./plaque-updates.js?v=school-breaks1"></script><script>window.addEventListener("DOMContentLoaded",()=>window.GameUpdates?.install({id:"plaque-invaders",game:"plaque",selector:"#home",entries:window.PlaqueUpdateHistory}));</script></body></html>
+</main><script src="./game-updates.js?v=dock1"></script><script src="./plaque-updates.js?v=parent-dashboard1"></script><script>window.addEventListener("DOMContentLoaded",()=>window.GameUpdates?.install({id:"plaque-invaders",game:"plaque",selector:"#home",entries:window.PlaqueUpdateHistory}));</script></body></html>

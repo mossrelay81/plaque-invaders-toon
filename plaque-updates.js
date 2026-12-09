@@ -4,6 +4,10 @@
 // Dates are calendar dates (YYYY-MM-DD), not timestamps.
 window.PlaqueUpdateHistory = [
  {
+   id:'plaque-public-parent-dashboard',title:'Parent Dashboard',date:'2026-12-09',
+   changes:[['Manage your local game','Open Parent Dashboard on the flight deck to check progress, review crystal balance changes or refund paid Hangar gear. Create a six-digit passcode the first time you use it on each browser.']]
+ },
+ {
    id:'plaque-school-break-hours',title:'More time on weekends and school breaks',date:'2026-12-09',
    changes:[['Weekend and holiday brushing','Morning missions can launch from 7 am until noon; evening missions from 5 pm until bedtime at 11 pm UK time. You still get one mission per window, and you need time for the full brush.'],['Regular school days unchanged','The 8 am and 7:30 pm cutoffs still apply on school days. The early countdowns are hidden on relaxed days.']]
  },

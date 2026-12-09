@@ -1,0 +1,28 @@
+.parents{--parent-ink:#171b34;width:min(calc(100% - 24px),480px);max-height:calc(100dvh - 24px);padding:clamp(14px,4vw,22px);overflow:auto;overscroll-behavior:contain;box-shadow:0 18px 68px #080918e6}
+.parents-heading{display:flex;align-items:start;justify-content:space-between;gap:8px;margin:0 0 13px}
+.parents-heading h2{font-size:clamp(1.63rem,6.4vw,2.3rem);line-height:1.05;margin:4px 0}
+.parents-heading button{width:auto;white-space:nowrap}
+.parents label{display:block;color:var(--cream);font-weight:750;margin-bottom:5px}
+.parents input,.parents select{font:inherit;font-size:1rem;color:var(--cream);background:#10132a;border:1px solid #8986af;border-radius:9px;min-width:0;width:100%;min-height:48px;padding:8px 10px}
+.parents input:focus-visible,.parents select:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+#parents-pin{letter-spacing:.24em;max-width:100%;margin-bottom:10px}
+.parents p{margin:7px 0;font-size:.93rem}
+.parents .parents-device{color:#c7c5e2;font-size:.86rem}
+.parents-summary{display:grid;grid-template-columns:1.15fr 1fr 1fr;margin:12px 0 7px;padding:0;border:1px solid #7785ad8d;background:#10142d;border-radius:12px}
+.parents-summary>div{padding:8px 6px;text-align:center;min-width:0}
+.parents-summary>div+div{border-left:1px solid #6e7196}
+.parents-summary dt{font-size:.72rem;font-weight:750}
+.parents-summary dd{margin:2px 0 0;color:var(--mint);font-size:clamp(.87rem,3.3vw,1.24rem);font-weight:850;overflow-wrap:anywhere}
+.parents-section{border-top:1px solid #71789a;margin-top:13px;padding-top:12px}
+.parents h3{margin:0 0 8px;font-size:1.08rem;color:#ffb699}
+.parents-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.parents-row button{width:auto;margin:0;font-size:.88rem}
+.parents button:disabled{opacity:.52;cursor:default}
+.parents-review{margin-top:15px;padding:12px;background:#1f2546;border:1px solid #a2fae9a6;border-radius:10px}
+.parents-review-actions{grid-template-columns:1fr 1.25fr}
+#parents-auth-status,#parents-result{color:var(--mint)}
+#parents-auth-status:empty,#parents-result:empty{display:none}
+@media(max-width:360px){.parents-row button{max-width:125px;line-height:1.18}.parents-review-actions button{max-width:none}}
+
+#parents-confirm-row{display:grid;gap:.32rem}
+#parents-confirm-row[hidden]{display:none}

@@ -881,6 +881,52 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventList
 
 
 
+if(window.PlaqueParentControls){
+ const paidOwned=()=>{
+  const result=[];
+  for(const [cat,items] of Object.entries(hangarCatalog))for(const p of items){
+   if(p.cost>0&&!p.redeem&&ownedFor(cat).includes(p.id))result.push({cat,id:p.id,name:p.name,cost:p.cost});
+  }
+  return result.sort((a,b)=>a.name.localeCompare(b.name,'en-GB'));
+ };
+ const snapshot=()=>{
+  const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0;
+  return {balance:save.gems,total:save.total,dayMask:mask,slot,
+   streak:visibleStreak(slot,mask,ledger),items:paidOwned()};
+ };
+ function parentApply(change){
+  if(asleep()||document.hidden)return {error:'The dashboard is locked.'};
+  const next=JSON.parse(JSON.stringify(save));
+  let message;
+  if(change.kind==='balance'){
+   if(!Number.isSafeInteger(change.amount)||change.amount<0||save.gems!==change.before)return {error:'The balance changed. Review it again.'};
+   next.gems=change.amount;message='Crystal balance updated.';
+  }else if(change.kind==='return'){
+   const item=paidOwned().find(x=>x.cat===change.item.cat&&x.id===change.item.id);
+   if(!item||item.cost!==change.item.cost||save.gems!==change.before)return {error:'The item or balance changed. Review it again.'};
+   if(!Number.isSafeInteger(save.gems+item.cost))return {error:'Reduce the balance before issuing this refund.'};
+   const list=item.cat==='ships'?next.owned:next.inventory[item.cat],key=equippedKey[item.cat];
+   list.splice(list.indexOf(item.id),1);
+   next.gems+=item.cost;
+   if(next[key]===item.id)next[key]=hangarCatalog[item.cat][0].id;
+   if(item.cat==='paint')for(const [id,paint] of Object.entries(next.shipPaints)){
+    if(paint===item.id)delete next.shipPaints[id];
+   }
+   message=item.name+' returned. '+item.cost+' crystals refunded.';
+  }else return {error:'Unknown change.'};
+  try{
+   if(localStorage.getItem(KEY)!==localSaveRevision)return {error:'Your save changed in another tab. Reload the game before editing.'};
+   const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;
+  }catch{return {error:'The device could not save that change. Nothing was changed.'};}
+  next.shipPaints=Object.assign(Object.create(null),next.shipPaints);
+  next.shipMixes=Object.assign(Object.create(null),next.shipMixes);
+  save=next;deck();$('hangar-gems').textContent=save.gems;
+  return {message};
+ }
+ window.PlaqueParentControls.mount({snapshot,apply:parentApply,saveKey:KEY});
+ delete window.PlaqueParentControls;
+}
+
 window.NightShift?.install({
  theme:'plaque',
  title:'Squadron lights out',
