@@ -3,6 +3,10 @@
 // Keep released entries and IDs stable. Prepend each new release, newest first.
 // Dates are calendar dates (YYYY-MM-DD), not timestamps.
 window.PlaqueUpdateHistory = [
+ {
+   id:'plaque-christmas-carol',title:'Carol of the Bells in 8-bit',date:'2026-12-09',
+   changes:[['December homepage','An original 8-bit arrangement of the traditional Carol of the Bells tune plays on the title screen all December.']]
+ },
   {
     id: '2026-12-09-flight-hours',
     title: 'New launch windows',

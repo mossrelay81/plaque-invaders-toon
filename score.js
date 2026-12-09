@@ -9,6 +9,9 @@ window.PlaqueScore = function (announce) {
   const motif=[0,74,77,81,0,84,81,79,77,0,74,77,72,0,73,0];
   const hz=(n)=>440*2**((n-69)/12);
   const christmas=()=>document.getElementById('cabinet')?.dataset.plaSeason==='christmas';
+  const ukTitleMonth=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',month:'2-digit'});
+  const christmasTitleNow=()=>ukTitleMonth.format(new Date())==='12';
+  let titleSeason=null;
   function reportState(){
     if(!ac)return;
     announce(ac.state);
@@ -154,7 +157,7 @@ window.PlaqueScore = function (announce) {
       play(t+.108,hz(n)*1.002,0,Math.min(.16,d),.021,'square',musicBus,true);
     }
   }
-  // Same Crystal Bay themes and phrase grid, voiced as a winter overture.
+  // The original mission music still uses these short sleigh jingles in December.
   function sleigh(t,v,accent=false){
     // Short, inharmonic metal partials over a brush of high-band jingle.
     const shake=(when,level)=>{
@@ -166,34 +169,36 @@ window.PlaqueScore = function (announce) {
     shake(t,v);
     if(accent)shake(t+.037,v*.65);
   }
-  function celesta(t,n,d,v){
-    const f=hz(n);
-    play(t,f,0,d,v,'triangle',musicBus,true);
-    play(t+.004,f*2,0,Math.min(d,.18),v*.34,'sine',musicBus,true);
-    play(t+.009,f*3.006,0,Math.min(d,.088),v*.17,'sine',musicBus,true);
-  }
+  // Shchedryk (Mykola Leontovych): public-domain four-note melodic cell,
+  // voiced in a new E-minor three-quarter arrangement with arcade synthesis.
+  const bellMotif=[[0,79,.29],[4,78,.14],[6,79,.15],[8,76,.30]];
+  const bellBass=[40,40,36,47,40,43,36,47,40,38,36,47,40,43,47,40];
+  const bellHarmony=[[64,67,71],[64,67,71],[60,64,67],[63,66,69],[64,67,71],[62,67,71],[64,67,72],[63,66,71],[64,67,71],[62,66,69],[60,64,67],[59,63,66],[64,67,71],[62,67,71],[63,66,69],[64,67,71]];
   function christmasTitle(t,i){
-    const p=i%16,b=Math.floor(i/16)%16,bridge=b>=8&&b<=10,fill=b%4===3;
-    const chord=titleChords[b],root=chord[0]-(chord[0]>52?24:12);
-    if(p%2===0||fill&&p>11)sleigh(t,p===0||p===8?.059:.039,p===0||p===8);
-    if(p===0||p===8)play(t,116,47,.16,bridge?.10:.16,'sine',musicBus,true);
-    if([0,4,7,8,12,15].includes(p)){
-      const n=root+(p===7||p===15?7:p===12?12:0);
-      play(t,hz(n),0,.17,p%4===0?.142:.075,'triangle',musicBus,true);
+    const p=i%12,b=Math.floor(i/12)%16,root=bellBass[b],chord=bellHarmony[b],lift=b>=8&&b<12;
+    // Square-wave lead carries the unmistakable G–F#–G–E rhythm, with an octave answer.
+    const melody=bellMotif.find(note=>note[0]===p);
+    if(melody){
+      const [,n,len]=melody,f=hz(n);
+      play(t,f,0,len,p===0?.147:.126,'square',musicBus,true);
+      play(t+.008,f*2,0,Math.min(len,.13),.056,'triangle',musicBus,true);
+      if(b>=4)play(t+.016,f*.5,0,len*.85,lift?.077:.043,'square',musicBus,true);
     }
-    if([0,8].includes(p)){
-      for(const n of chord.slice(1)){
-        play(t,hz(n),0,bridge?.68:.43,bridge?.047:.060,'sine',musicBus,true);
-        play(t+.014,hz(n+12)*1.002,0,.29,.020,'triangle',musicBus,true);
-      }
+    if(p===0||p===8){
+      play(t,hz(root+(p===8?12:0)),0,p===0?.35:.24,p===0?.23:.124,'triangle',musicBus,true);
+      if(p===0&&!lift)play(t,104,51,.112,.139,'sine',musicBus,true);
     }
-    const hit=titlePhrases[b].find(event=>event[0]===p);
-    if(hit){
-      const [,n,d]=hit;
-      celesta(t,n,d,bridge?.105:p===0?.157:.126);
-      if(p===0||b>=12&&p===7)play(t+.013,hz(n-12),0,d*.9,.044,'triangle',musicBus,true);
-    }else if([3,7,11,15].includes(p)){
-      celesta(t+.011,chord[1+(p>>2)%3]+24,.12,bridge?.028:.039);
+    if(p===0||p===4||p===8){
+      sleigh(t,p===0?.057:.040,p===0);
+      if(p===4)grit(t,.07,.049,'bandpass',1700,musicBus,true);
+    }
+    if((b>=2&&p%2===1)||(lift&&p%2===0)){
+      const n=chord[(p>>1)%3]+(lift?12:0);
+      play(t,hz(n),0,.112,lift?.072:.041,'triangle',musicBus,true);
+      if(lift&&p===11)play(t+.013,hz(n+12),0,.092,.033,'square',musicBus,true);
+    }
+    if(p===0&&b%4===3){
+      for(const n of chord)play(t+.016,hz(n),0,.49,.048,'triangle',musicBus,true);
     }
   }
   // Separate boss composition: a low minor ostinato, dissonant stabs,
@@ -232,9 +237,16 @@ window.PlaqueScore = function (announce) {
   function pump(){
     if(!active||!musicOn||!ac||ac.state!=='running')return;
     if(next<ac.currentTime)next=ac.currentTime+(mode==='title'?.012:.025);
-    const festive=christmas();
+    const festive=christmas(), bells=mode==='title'&&christmasTitleNow();
+    if(mode==='title'){
+      if(titleSeason!==null&&titleSeason!==bells){
+        for(const v of scheduled){try{v.stop();}catch{}}
+        scheduled.clear();next=ac.currentTime+.012;note=0;
+      }
+      titleSeason=bells;
+    }
     while(next<ac.currentTime+.135){
-      if(mode==='title')(festive?christmasTitle:titleArrange)(next,note);
+      if(mode==='title')(bells?christmasTitle:titleArrange)(next,note);
       else if(mode==='boss'){bossArrange(next,note);if(festive&&note%16===4)sleigh(next,.023);}
       else{arrange(next,note);if(festive&&note%4===2)sleigh(next,.033,note%16===10);}
       note++;
@@ -254,7 +266,7 @@ window.PlaqueScore = function (announce) {
   function begin(){freeze();mode='mission';note=0;phase=0;resume();}
   function title(){
     if(mode==='title'&&active&&timer){if(ac?.state!=='running')unlock();return;}
-    if(mode!=='title'){freeze();mode='title';note=0;phase=0;}
+    if(mode!=='title'){freeze();mode='title';note=0;phase=0;titleSeason=null;}
     resume();
   }
   function pause(){active=false;freeze();}
