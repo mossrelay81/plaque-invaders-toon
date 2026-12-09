@@ -1,9 +1,36 @@
-/* Profile artwork is scoped to Ben; even seasonal art stays untouched for the original pilot. */
+/* Ben has a framed crew scene, not an oversized and cropped cover portrait. */
 #cabinet[data-pilot-profile="ben"] #home .cover::before {
- background:
-  linear-gradient(180deg,#130b28aa 0%,#13112f0a 28%,transparent 46%,#0b0c22e8 100%),
-  url("./pilot-ben.webp?v=1") center clamp(34px,8svh,78px) / cover no-repeat;
- background-color:#191830;
+ background:radial-gradient(ellipse at 51% 32%,#31375b 0%,#191b38 36%,#101227 72%);
+ filter:none;transform:none;animation:none;
+}
+#cabinet[data-pilot-profile="ben"][data-pla-season="christmas"] #home .cover::before {
+ background:radial-gradient(ellipse at 51% 31%,#4b2438 0%,#23172f 51%,#111328 92%);
+}
+#cabinet[data-pilot-profile="ben"] #home .poster-projected {display:none}
+#cabinet[data-pilot-profile="ben"] #home .mast {margin:clamp(14px,3.25svh,34px) auto 0}
+#cabinet[data-pilot-profile="ben"] #home .mast h1 {font-size:clamp(2.45rem,10.5vw,4rem)}
+#cabinet #home .mast .legendary-edition:not([hidden]){
+ display:block;position:relative;width:max-content;max-width:100%;
+ margin:clamp(11px,2svh,19px) auto 0;padding:.39em .9em .43em;
+ border:1px solid #ffc58d;border-radius:4px;color:#ffe8b7;
+ background:linear-gradient(140deg,#593232,#211936 80%);
+ text-shadow:0 1px #4f231a;box-shadow:0 2px 4px #080719a6, inset 0 0 12px #f8a76836;
+ font:900 clamp(.78rem,3.5vw,1.07rem)/1.04 system-ui,sans-serif;
+ letter-spacing:.18em;text-transform:uppercase;
+}
+.legendary-edition[hidden],.legendary-scene[hidden]{display:none!important}
+#cabinet[data-pilot-profile="ben"] #home .legendary-scene:not([hidden]) {
+ position:relative;z-index:1;
+ width:min(100%,clamp(240px,51svh,485px));margin:clamp(8px,1.55svh,16px) auto 0;
+ border:1px solid #dca776;border-radius:13px;background:#15152f;
+ box-shadow:0 7px 24px #090819b8,0 0 14px #8ed7ff23;overflow:hidden;
+}
+.legendary-scene img {display:block;width:100%;height:auto}
+#cabinet[data-pilot-profile="ben"] #home .home-bottom {padding-top:clamp(9px,1.75svh,17px)}
+@media (max-height:560px) and (orientation:landscape){
+ #cabinet[data-pilot-profile="ben"] #home .mast h1{font-size:clamp(1.9rem,8.2svh,3rem)}
+ #cabinet[data-pilot-profile="ben"] #home .mast {margin-top:9px}
+ #cabinet #home .mast .legendary-edition:not([hidden]){margin-top:8px}
 }
 #cabinet[data-pilot-profile="ben"] #home .pilot-helmet {display:none}
 #pilot-profile-open strong {color:#a5fff2}
@@ -34,10 +61,3 @@
 .pilot-cadet-mark {color:#adf6ef;font-size:2.4rem}
 .pilot-profile-card[aria-pressed="true"] {border-color:#a6f8e7;box-shadow:inset 0 0 0 1px #a6f8e7}
 .pilot-profile-card:focus-visible,.pilot-profile-head button:focus-visible {outline:2px solid #ffdaac;outline-offset:2px}
-@media(orientation:landscape) {
- #cabinet[data-pilot-profile="ben"] #home .cover::before {
-  background:
-   linear-gradient(90deg,#100f25de 0%,#12132b26 58%,#0b102552 100%),
-   url("./pilot-ben.webp?v=1") 76% clamp(37px,8svh,78px) / min(80vw,710px) auto no-repeat;
- }
-}

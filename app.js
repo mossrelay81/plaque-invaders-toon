@@ -888,6 +888,10 @@ const profileDialog=$('pilot-profiles'),profileOpen=$('pilot-profile-open');
 function renderPilotProfile(){
  const name=pilotName();
  app.dataset.pilotProfile=activePilot;
+ const legendary=activePilot==='ben';
+ $('legendary-edition').hidden=!legendary;
+ $('legendary-scene').hidden=!legendary;
+ document.title=legendary?'Plaque Invaders: Legendary Edition':'Plaque Invaders';
  $('pilot-active').textContent=name;
  $('hangar-pilot').textContent=name;
  $('parents-active-pilot').textContent='Managing '+name+'’s save on this browser.';

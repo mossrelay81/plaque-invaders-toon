@@ -4,6 +4,10 @@
 // Dates are calendar dates (YYYY-MM-DD), not timestamps.
 window.PlaqueUpdateHistory = [
  {
+   id:'plaque-legendary-edition',title:'Legendary Edition',date:'2026-12-09',
+   changes:[['Ben’s flight deck','Choose Ben to show the Legendary Edition title and a new hangar scene with his starfighter, co-pilot and robot dog. The original pilot keeps their usual title screen.']]
+ },
+ {
    id:'plaque-pilot-profiles',title:'Two pilots, two saves',date:'2026-12-09',
    changes:[['Switch pilots','Tap Pilot on the title screen. The original save stays intact, and Ben has his own crystals, missions, streak and Hangar.'],['Rogue of the Stars','Ben takes over the title artwork when his profile is active.'],['Parent Dashboard','Check the pilot name before changing a balance. Undoing a purchase returns the crystals to that pilot.']]
  },
