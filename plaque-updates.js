@@ -4,6 +4,10 @@
 // Dates are calendar dates (YYYY-MM-DD), not timestamps.
 window.PlaqueUpdateHistory = [
  {
+   id:'plaque-pilot-profiles',title:'Two pilots, two saves',date:'2026-12-09',
+   changes:[['Switch pilots','Tap Pilot on the title screen. The original save stays intact, and Ben has his own crystals, missions, streak and Hangar.'],['Rogue of the Stars','Ben takes over the title artwork when his profile is active.'],['Parent Dashboard','Check the pilot name before changing a balance. Undoing a purchase returns the crystals to that pilot.']]
+ },
+ {
    id:'plaque-crystal-counter-sync',title:'Crystal counter stays up to date',date:'2026-12-09',
    changes:[['Parent Dashboard','Saving a crystal balance updates the title screen and Hangar. An already-open tab on the same site also picks up the saved balance.']]
  },

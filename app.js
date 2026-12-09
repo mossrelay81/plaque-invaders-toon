@@ -96,8 +96,19 @@ const surfaces = ['Outside surfaces','Inside surfaces','Chewing surfaces'];
 const brushHints = ['Brush the outside to charge your shield.','Brush the inside to hold the shield.','Brush the chewing surfaces to power the counterattack.'];
 const LAUNCH_MS=5000, MISSION_MS=120000, SECTION_MS=24000, BOSS_PHASE=4, CARD_MS=3800;
 const frontHints=['Gently brush across the top front teeth, then behind them.','Gently brush across the bottom front teeth, then behind them.'];
-const KEY = 'plaque-toon-v1',SLOT_KEY='plaque-brush-slots-v1';
-const slotMemory=Object.create(null);
+// Keep the original keys for the original pilot. Switching never copies or
+// clears that pilot's balance, cargo, purchases or brushing record.
+const LAST_PROFILE_KEY='plaque-active-pilot-v1';
+const pilotKeys={
+ cadet:{save:'plaque-toon-v1',slots:'plaque-brush-slots-v1'},
+ ben:{save:'plaque-toon-v1-ben',slots:'plaque-brush-slots-v1-ben'}
+};
+let activePilot='cadet';
+try{if(localStorage.getItem(LAST_PROFILE_KEY)==='ben')activePilot='ben';}catch{}
+let {save:KEY,slots:SLOT_KEY}=pilotKeys[activePilot];
+const slotMemories={cadet:Object.create(null),ben:Object.create(null)};
+const slotMemory=()=>slotMemories[activePilot];
+const pilotName=()=>activePilot==='ben'?'Ben':$('pilot-cadet-name').textContent;
 const UK_CLOCK=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const HOUR=3600000,MORNING_START=7*HOUR,MORNING_END=8*HOUR,EVENING_START=17*HOUR,EVENING_END=19.5*HOUR;
 const FREE_MORNING_END=12*HOUR,FREE_EVENING_END=23*HOUR;
@@ -131,7 +142,7 @@ function validRunSlot(slot){
 function slotLedger(){
  let disk={};try{const parsed=JSON.parse(localStorage.getItem(SLOT_KEY)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))disk=parsed;}catch{}
  const result=Object.create(null);
- for(const source of [disk,slotMemory])for(const [day,mask] of Object.entries(source)){
+ for(const source of [disk,slotMemory()])for(const [day,mask] of Object.entries(source)){
   if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isInteger(mask)&&mask>0&&mask<=3)result[day]=(result[day]||0)|mask;
  }
  return result;
@@ -156,15 +167,21 @@ function finishSlot(slot){
  const ledger=slotLedger();
  if((ledger[slot.day]||0)&slot.bit)return false;
  ledger[slot.day]=(ledger[slot.day]||0)|slot.bit;
- slotMemory[slot.day]=ledger[slot.day];
+ slotMemory()[slot.day]=ledger[slot.day];
  const recent=Object.keys(ledger).sort().slice(-16);
  if(!recent.includes(slot.day))recent.push(slot.day);
  try{localStorage.setItem(SLOT_KEY,JSON.stringify(Object.fromEntries(recent.map(day=>[day,ledger[day]]))));}
  catch{$('notice').textContent='Brushing slots can only be remembered while this page stays open.';}
  return true;
 }
-let raw = {}, localSaveRevision;
-try { localSaveRevision=localStorage.getItem(KEY);raw = JSON.parse(localSaveRevision || '{}') || {}; } catch {}
+let localSaveRevision=null;
+function readPilotSave(){
+ let parsed;
+ localSaveRevision=null;
+ try{localSaveRevision=localStorage.getItem(KEY);parsed=JSON.parse(localSaveRevision||'{}');}catch{}
+ return parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed:{};
+}
+const raw=readPilotSave();
 const safeHex=(value,fallback)=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?value:fallback;
 const initialMix=['#70e6dd','#f777ba','#fdcc73'];
 const safeInt = (n) => Number.isSafeInteger(n) && n >= 0 ? n : 0;
@@ -177,7 +194,7 @@ function normaliseSave(raw){
  const save = {gems:Math.min(Number.MAX_SAFE_INTEGER,safeInt(raw.gems)+retiredStationRefund+retiredPixelRefund),total:Math.max(safeInt(raw.total),safeInt(raw.streak)),
   owned:['comet',...(Array.isArray(raw.owned)?raw.owned.filter(id=>id!=='comet'&&ships.some(p=>p.id===id)):[]),...migratedCraft],
   craft:raw.craft===FREE_SHIP&&migratedCraft.includes(raw.skin)?raw.skin:raw.craft,weapon:raw.weapon,gear:raw.gear,trail:raw.trail,palette:raw.palette,customPaint:initialMix.map((c,i)=>safeHex(raw.customPaint?.[i],c)),shipPaints:Object.create(null),shipMixes:Object.create(null),
-  inventory:{weapons:[],pilot:[],trails:[],paint:[]}, sound:raw.audioSet===true?raw.sound!==false:true, music:raw.audioSet===true?raw.music!==false:true, audioSet:true, muted:raw.muted===true, motion:raw.motion===true,
+  inventory:{weapons:[],pilot:[],trails:[],paint:[]}, paidPrices:{}, sound:raw.audioSet===true?raw.sound!==false:true, music:raw.audioSet===true?raw.music!==false:true, audioSet:true, muted:raw.muted===true, motion:raw.motion===true,
   brushChain:Number.isSafeInteger(raw.brushChain?.index)&&safeInt(raw.brushChain?.count)>0?{index:raw.brushChain.index,count:raw.brushChain.count}:null,
   cargo:raw.cargo&&safeInt(raw.cargo.amount)>0?{amount:safeInt(raw.cargo.amount),bonus:raw.cargo.bonus===true,chain:safeInt(raw.cargo.chain)}:null};
  for(const [cat,items] of Object.entries(hangarCatalog)){
@@ -185,6 +202,10 @@ function normaliseSave(raw){
   const owned=[...new Set([items[0].id,...(Array.isArray(prior)?prior:[]).filter(id=>items.some(p=>p.id===id))])];
   if(cat==='ships')save.owned=owned;else save.inventory[cat]=owned;
   if(!owned.includes(save[equippedKey[cat]]))save[equippedKey[cat]]=owned[0];
+  for(const id of owned){
+   const key=cat+':'+id,price=raw.paidPrices?.[key];
+   if(Number.isSafeInteger(price)&&price>0)save.paidPrices[key]=price;
+  }
  }
  for(const p of ships){
   if(p.id===FREE_SHIP||factoryHulls.has(p.id))continue;
@@ -791,6 +812,7 @@ purchaseButton.onclick=()=>{
  dismissPurchase();
  if(!offer||offer.owned||!cost||offer.cost!==cost)return;
  save.gems-=cost;
+ save.paidPrices[kit.cat+':'+kit.p.id]=cost;
  equipPreview(kit,offer);
 };
 function hangar(keepFocus) {
@@ -862,6 +884,46 @@ $('sound-toggle').onclick=()=>{
 $('motion').checked=save.motion;
 $('motion').onchange=e=>{save.motion=e.currentTarget.checked;persist();app.classList.toggle('reduced',save.motion);};
 app.classList.toggle('reduced',save.motion);
+const profileDialog=$('pilot-profiles'),profileOpen=$('pilot-profile-open');
+function renderPilotProfile(){
+ const name=pilotName();
+ app.dataset.pilotProfile=activePilot;
+ $('pilot-active').textContent=name;
+ $('hangar-pilot').textContent=name;
+ $('parents-active-pilot').textContent='Managing '+name+'’s save on this browser.';
+ for(const choice of profileDialog.querySelectorAll('[data-profile-choice]')){
+  choice.setAttribute('aria-pressed',String(choice.dataset.profileChoice===activePilot));
+ }
+}
+function selectPilot(id){
+ if(!profileDialog.open||run||asleep()||app.dataset.view!=='home'||!Object.hasOwn(pilotKeys,id))return;
+ if(id!==activePilot){
+  activePilot=id;
+  ({save:KEY,slots:SLOT_KEY}=pilotKeys[id]);
+  save=normaliseSave(readPilotSave());
+  try{localStorage.setItem(LAST_PROFILE_KEY,id);}catch{}
+  hangarTab='weapons';hangarFilter='all';shipPage='kids';
+  renderPilotProfile();
+  deck();syncAudio();
+  $('motion').checked=save.motion;
+  app.classList.toggle('reduced',save.motion);
+  startOpening();setOpeningState();
+  $('notice').textContent=pilotName()+' is now the active pilot.';
+ }
+ profileDialog.close();
+}
+profileOpen.onclick=()=>{
+ if(!asleep()&&!run&&app.dataset.view==='home'&&!profileDialog.open){
+  profileDialog.showModal();
+  profileDialog.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+ }
+};
+$('pilot-profile-close').onclick=()=>profileDialog.close();
+profileDialog.addEventListener('close',()=>{
+ if(!asleep()&&app.dataset.view==='home')profileOpen.focus({preventScroll:true});
+});
+for(const choice of profileDialog.querySelectorAll('[data-profile-choice]'))choice.onclick=()=>selectPilot(choice.dataset.profileChoice);
+renderPilotProfile();
 window.PlaqueHaptics?.install();
 function refreshSavedDeck(){
  // Read the current revision, not a queued StorageEvent's potentially older value.
@@ -927,7 +989,7 @@ if(window.PlaqueParentControls){
  const paidOwned=()=>{
   const result=[];
   for(const [cat,items] of Object.entries(hangarCatalog))for(const p of items){
-   if(p.cost>0&&!p.redeem&&ownedFor(cat).includes(p.id))result.push({cat,id:p.id,name:p.name,cost:p.cost});
+   if(p.cost>0&&!p.redeem&&ownedFor(cat).includes(p.id))result.push({cat,id:p.id,name:p.name,cost:save.paidPrices[cat+':'+p.id]??p.cost});
   }
   return result.sort((a,b)=>a.name.localeCompare(b.name,'en-GB'));
  };
@@ -938,7 +1000,7 @@ if(window.PlaqueParentControls){
    streak:visibleStreak(slot,mask,ledger),items:paidOwned()};
  };
  function parentApply(change){
-  if(asleep()||document.hidden)return {error:'The dashboard is locked.'};
+  if(asleep()||run||document.hidden)return {error:'The dashboard is locked.'};
   const next=JSON.parse(JSON.stringify(save));
   let message;
   if(change.kind==='balance'){
@@ -951,6 +1013,7 @@ if(window.PlaqueParentControls){
    const list=item.cat==='ships'?next.owned:next.inventory[item.cat],key=equippedKey[item.cat];
    list.splice(list.indexOf(item.id),1);
    next.gems+=item.cost;
+   delete next.paidPrices[item.cat+':'+item.id];
    if(next[key]===item.id)next[key]=hangarCatalog[item.cat][0].id;
    if(item.cat==='paint')for(const [id,paint] of Object.entries(next.shipPaints)){
     if(paint===item.id)delete next.shipPaints[id];
@@ -966,7 +1029,7 @@ if(window.PlaqueParentControls){
   save=next;deck();
   return {message};
  }
- window.PlaqueParentControls.mount({snapshot,apply:parentApply,saveKey:KEY});
+ window.PlaqueParentControls.mount({snapshot,apply:parentApply,saveKey:()=>KEY});
  delete window.PlaqueParentControls;
 }
 

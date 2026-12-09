@@ -67,7 +67,7 @@
    clearTimeout(lockDisplay);
    if(dialog.open&&!authorized&&left>0)lockDisplay=setTimeout(renderLimit,1000);
   }
-  function readDisk(){try{return localStorage.getItem(saveKey);}catch{return undefined;}}
+  function readDisk(){try{return localStorage.getItem(saveKey());}catch{return undefined;}}
   function resetReview(){changes=null;review.hidden=true;}
   function reset(){
    authorized=false;verifying=false;generation++;clearTimeout(idle);clearTimeout(lockDisplay);
