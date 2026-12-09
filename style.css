@@ -1059,3 +1059,6 @@ body:has(#cabinet[data-view=launch-film]){overflow:hidden}
 .purchase-actions{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px;margin-top:17px}
 .purchase-actions button{margin:0;min-height:48px;padding:8px 9px}
 .purchase-actions button:disabled{opacity:.62;cursor:default}
+
+.brush-cutoff{margin:.16rem 0 .24rem;color:#bff1e7;text-align:center;font:700 clamp(.64rem,2.4vw,.78rem)/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #091126}
+#mission-cutoff{margin:.16rem 0 .23rem}

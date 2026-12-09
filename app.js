@@ -98,15 +98,28 @@ const LAUNCH_MS=5000, MISSION_MS=120000, SECTION_MS=24000, BOSS_PHASE=4, CARD_MS
 const frontHints=['Gently brush across the top front teeth, then behind them.','Gently brush across the bottom front teeth, then behind them.'];
 const KEY = 'plaque-toon-v1',SLOT_KEY='plaque-brush-slots-v1';
 const slotMemory=Object.create(null);
-const EVENING_START=17;
+const UK_CLOCK=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const HOUR=3600000,MORNING_START=7*HOUR,MORNING_END=8*HOUR,EVENING_START=17*HOUR,EVENING_END=19.5*HOUR;
+// Budget the interval hand-off as well as the uninterrupted five-second reel and two-minute brush.
+const MIN_LAUNCH_REMAIN=LAUNCH_MS+MISSION_MS+250;
 function brushSlot(now=new Date()){
- const day=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
- const hour=now.getHours(),evening=hour>=EVENING_START;
- return {day,bit:evening?2:1,available:hour<12||evening,light:evening?'night':'day'};
+ const p=Object.fromEntries(UK_CLOCK.formatToParts(now).map(({type,value})=>[type,value]));
+ const day=p.year+'-'+p.month+'-'+p.day;
+ const time=((+p.hour*60+ +p.minute)*60+ +p.second)*1000+now.getUTCMilliseconds();
+ const evening=time>=EVENING_START,end=evening?EVENING_END:MORNING_END;
+ return {day,bit:evening?2:1,available:time>=(evening?EVENING_START:MORNING_START)&&time<end,time,end,remaining:Math.max(0,end-time),light:evening?'night':'day'};
 }
 function visibleStreak(slot,mask,ledger){
  const index=slotIndex(slot);
- return streakThrough(slot.available?index-(mask&slot.bit?0:1):index,ledger);
+ return streakThrough((slot.available||slot.time<MORNING_START)?index-(mask&slot.bit?0:1):index,ledger);
+}
+function cutoffText(slot){
+ const seconds=Math.ceil(slot.remaining/1000);
+ return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' until '+(slot.bit===1?'8:00 am':'7:30 pm')+' UK';
+}
+function validRunSlot(slot){
+ const current=brushSlot();
+ return current.available&&current.day===slot.day&&current.bit===slot.bit;
 }
 function slotLedger(){
  let disk={};try{const parsed=JSON.parse(localStorage.getItem(SLOT_KEY)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))disk=parsed;}catch{}
@@ -222,19 +235,22 @@ function renderShipPaint(el,craft,palette=pickedPalette(craft),custom=mixFor(cra
 const persist = () => {try { localStorage.setItem(KEY,JSON.stringify(save)); } catch { $('notice').textContent='Progress can only be kept while this page is open.'; }};
 if(Array.isArray(raw.inventory?.pixel))persist();
 const BASE_CRYSTALS=8;
+let expiredNoticeUntil=0;
 function updateBrushDeck(){
  const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0,done=!!(mask&slot.bit);
- const button=$('launch'),label=$('brush-slots'),chain=visibleStreak(slot,mask,ledger);
- const locked=!save.cargo&&(done||!slot.available);
+ const button=$('launch'),label=$('brush-slots'),timer=$('brush-window-countdown'),chain=visibleStreak(slot,mask,ledger);
+ const ready=slot.available&&slot.remaining>=MIN_LAUNCH_REMAIN&&!done;
+ const locked=!save.cargo&&!ready;
+ const next=slot.time<MORNING_START?'today at 7:00 am':slot.time<EVENING_START&&!(mask&2)?'today at 5:00 pm':'tomorrow at 7:00 am';
  app.dataset.brushLight=slot.light;
  $('streak').textContent=chain;
- button.textContent=save.cargo?'Open mission cargo':!slot.available?(mask&2?'Evening slot complete':'Evening launch at 5pm'):done?'Brushing slot complete':slot.bit===1?'Launch morning mission':'Launch evening mission';
+ button.textContent=save.cargo?'Open mission cargo':ready?(slot.bit===1?'Launch morning mission':'Launch evening mission'):slot.available&&done?'Brushing slot complete':'Brush launch closed';
  button.setAttribute('aria-disabled',String(locked));
- const next=(mask&2)&&(done||!slot.available)?'Next launch tomorrow morning.':done||!slot.available?'Next launch at 5pm.':'';
- const morning=mask&1?'done':slot.bit===1&&slot.available?'open':'closed';
- const evening=mask&2?'done':slot.bit===2?'open':'from 5pm';
- const message='Morning: '+morning+' · Evening: '+evening+(next?' · '+next:save.cargo?'':' · Next: '+(BASE_CRYSTALS+chain)+' ◆');
- if(label.textContent!==message)label.textContent=message;
+ const message=ready?'Next brush reward: '+(BASE_CRYSTALS+chain)+' ◆':save.cargo?'Your earned cargo is ready.':(slot.available&&!done?'Not enough time for a full brush. ':'')+'Next brush window: '+next+' UK.';
+ const status=(performance.now()<expiredNoticeUntil?'Brush window ended. ':'')+message;
+ if(label.textContent!==status)label.textContent=status;
+ timer.hidden=!slot.available;
+ if(slot.available)timer.textContent=cutoffText(slot);
 }
 const currentSkin=()=>classicPixelFrame;
 const currentPalette=()=>paintKits.find(p=>p.id===save.palette)||paintKits[0];
@@ -284,7 +300,8 @@ const deck = () => {
  $('active-loadout').textContent=defined.name+' · '+armoury.find(p=>p.id===save.weapon).name;
  $('active-cosmetics').textContent=factoryLocked(defined)?'Factory look locked · classic spacecraft':kit.name+' · '+wake.name+(defined.id===FREE_SHIP?' · '+currentPalette().name:' · '+pickedPalette(defined).name);
 };
-let openingStarted=false, openingPaused=false;
+let openingStarted=false, openingPaused=false, waitingForMorningTap=false;
+const asleep=()=>window.NightShift?.closed()===true;
 const runOpening=()=>{
  const home=$('home');home.classList.remove?.('feature-reel');void home.offsetWidth;home.classList.add('feature-reel');
 };
@@ -300,7 +317,7 @@ const score=window.PlaqueScore?.(status=>{
  app.dataset.audio=status;
  setOpeningState();
 });
-const playFx=(kind)=>{if(kind==='explosion')score?.climax();score?.fx(kind);};
+const playFx=(kind)=>{if(asleep())return;if(kind==='explosion')score?.climax();score?.fx(kind);};
 const syncAudio=()=>{
  if($('music'))$('music').checked=save.music;
  if($('sound'))$('sound').checked=save.sound;
@@ -309,9 +326,9 @@ const syncAudio=()=>{
   $('sound-toggle').setAttribute('aria-label',audible?'Mute game audio':'Unmute game audio');
   $('sound-toggle').setAttribute('aria-pressed',String(!audible));
  }
- score?.configure(save.music&&!save.muted,save.sound&&!save.muted);
+ score?.configure(!asleep()&&save.music&&!save.muted,!asleep()&&save.sound&&!save.muted);
 };
-const unlock=()=>{if(!save.muted&&(save.sound||save.music))score?.unlock();};
+const unlock=()=>{if(!asleep()&&!save.muted&&(save.sound||save.music))score?.unlock();};
 const intro=$('title-play'), episodeAudio=$('episode-audio');
 const musicAllowed=()=>save.music&&!save.muted;
 const openingPlaying=()=>musicAllowed()&&openingStarted&&app.dataset.audio==='running'&&!document.hidden;
@@ -323,13 +340,15 @@ function setOpeningState(){
  episodeAudio.dataset.playing=String(playing);
 }
 function startOpening(reanimate=false){
- if(openingPaused||!musicAllowed()||document.hidden){setOpeningState();return;}
+ if(asleep()||waitingForMorningTap||openingPaused||!musicAllowed()||document.hidden){setOpeningState();return;}
  openingStarted=true;
  score?.title(); // Idempotent while the title is playing; recovers a gesture-blocked start.
  setOpeningState();
  if(reanimate&&app.dataset.view==='home')runOpening();
 }
 function toggleOpening(){
+ if(asleep())return;
+ waitingForMorningTap=false;
  if(openingPlaying()){
   openingPaused=true;openingStarted=false;score?.pause();setOpeningState();return;
  }
@@ -340,6 +359,8 @@ intro.onclick=toggleOpening;
 episodeAudio.onclick=toggleOpening;
 let pendingOpeningGesture=true;
 const firstTap=e=>{
+ if(asleep())return;
+ waitingForMorningTap=false;
  if(app.dataset.view==='intro'){
   if(!e.target?.closest?.('#episode-audio,#episode-skip')&&!openingPlaying())startOpening();
   return;
@@ -360,7 +381,7 @@ function staticEpisode(focusText=false){
  if(focusText)$('episode-title').focus({preventScroll:true});
 }
 function finishEpisode(fromGesture=false){
- if(app.dataset.view!=='intro')return;
+ if(asleep()||app.dataset.view!=='intro')return;
  const focus=fromGesture||episode.contains(document.activeElement);
  updateBrushDeck();go('home',focus?'launch':null);
  if(fromGesture){
@@ -381,7 +402,7 @@ const episodeMotionChange=e=>{if(e.matches&&app.dataset.view==='intro')staticEpi
 if(episodeMotion?.addEventListener)episodeMotion.addEventListener('change',episodeMotionChange);
 else episodeMotion?.addListener?.(episodeMotionChange);
 function suspendEpisode(){
- episode.toggleAttribute('data-suspended',document.hidden);
+ episode.toggleAttribute('data-suspended',document.hidden||asleep());
 }
 suspendEpisode();
 document.addEventListener('visibilitychange',suspendEpisode);
@@ -455,10 +476,10 @@ function startCels(){
  filmFrame=requestAnimationFrame(animate);
 }
 function launch() {
- if(run)return;
+ if(asleep()||run)return;
  if(save.cargo){score?.pause();debrief(false);return;}
  const slot=brushSlot();
- if(!slot.available||slotIsDone(slot)){updateBrushDeck();return;}
+ if(!slot.available||slot.remaining<MIN_LAUNCH_REMAIN||slotIsDone(slot)){updateBrushDeck();return;}
  mission.dataset.brushLight=film.dataset.brushLight=slot.light;
  unlock();if(!openingStarted)score?.pause();
  run={slot,mode:'count',until:performance.now()+LAUNCH_MS,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false};
@@ -477,7 +498,12 @@ function launch() {
  resetClock();tickId=setInterval(tick,90);tick();
 }
 function tick() {
- if(!run||run.paused||run.mode==='finale')return;
+ if(asleep())return;
+ if(!run||run.mode==='finale')return;
+ if(!validRunSlot(run.slot)){endExpiredBrush();return;}
+ const wall=brushSlot();
+ $('mission-cutoff').textContent=cutoffText(wall);
+ if(run.paused)return;
  const now=performance.now();
  let left=run.until-now;
  if(run.mode==='count'){
@@ -490,22 +516,25 @@ function tick() {
    flight?.start(armoury.find(p=>p.id===save.weapon));score?.begin();playFx('launch');
  }
  if(left<=0){
-   resetClock();run.mode='finale';$('phase-card').hidden=true;recordBrush();mission.dataset.held='false';delete mission.dataset.front;
+   if(!validRunSlot(run.slot)){endExpiredBrush();return;}
+   resetClock();run.mode='finale';$('phase-card').hidden=true;recordBrush();
+   $('mission-cutoff').textContent='Brush window met';mission.dataset.held='false';delete mission.dataset.front;
    $('timer').textContent='0:00';$('cue').textContent='Brushing complete!';$('cue-detail').textContent='Watch the Mega Ultra Phaser fire.';$('call-sign').textContent='ALL FIVE PHASES COMPLETE';setMouth(5);
    for(const item of $('quarters').children)item.className='done';
    $('pause').disabled=true;$('abort').disabled=true;score?.pressure(1);
-   let concluded=false,backstop;
-   const done=()=>{if(concluded)return;concluded=true;clearTimeout(backstop);complete();};
+   let concluded=false;
+   const finishingRun=run;
+   const done=()=>{if(concluded||run!==finishingRun||asleep())return;concluded=true;clearTimeout(finishingRun.backstop);complete();};
    const legacyFallback=()=>{
-     if(concluded)return;
+     if(concluded||run!==finishingRun||asleep())return;
      if(mission.dataset.finale==='detonated'){done();return;}
      flight?.stop();
      mission.style?.setProperty('--blast-x','50%');mission.style?.setProperty('--blast-y','39%');
      mission.dataset.finale='detonated';
      $('scene-caption').textContent='MOTHERSHIP DESTROYED';
-     playFx('explosion');backstop=setTimeout(done,1450);
+     playFx('explosion');finishingRun.backstop=setTimeout(done,1450);
    };
-   if(flight){backstop=setTimeout(legacyFallback,4000);flight.finish(done);}
+   if(flight){finishingRun.backstop=setTimeout(legacyFallback,4000);flight.finish(done);}
    else if(typeof setTimeout==='function')legacyFallback();
    else complete();
    return;
@@ -539,8 +568,16 @@ function tick() {
  flight?.setProgress(ms);
 
 }
+function endExpiredBrush(){
+ resetClock();endCels();run=null;flight?.stop();score?.pause();
+ mission.dataset.held='true';$('phase-card').hidden=true;
+ deck();go('home','launch');
+ expiredNoticeUntil=performance.now()+10000;updateBrushDeck();
+}
 function pause(force) {
- if(!run || run.mode==='finale' || (force && run.paused))return;
+ if(asleep()||!run || run.mode==='finale')return;
+ if(!validRunSlot(run.slot)){endExpiredBrush();return;}
+ if(force&&run.paused)return;
  if(!run.paused) {const now=performance.now();if(run.mode==='brush'&&now>=run.until){tick();return;}run.remain=Math.max(0,run.until-now);run.paused=true;}
  else {unlock();run.until=performance.now()+run.remain;run.paused=false;}
  $('pause').textContent=run.paused?'Resume':'Pause';
@@ -580,7 +617,7 @@ function debrief(opened) {
  go('debrief',opened?'debrief-home':'claim');
 }
 function claim() {
- if(!save.cargo)return;
+ if(asleep()||!save.cargo)return;
  const {amount,bonus,chain}=save.cargo;
  save.gems+=amount;save.cargo=null;persist();deck();
  $('reward-text').textContent='+'+amount+' crystals';
@@ -813,8 +850,8 @@ window.addEventListener('pagehide',()=>{if(run)pause(true);});
 window.addEventListener('focus',updateBrushDeck);
 window.addEventListener('pageshow',updateBrushDeck);
 window.addEventListener('storage',e=>{if(e.key===SLOT_KEY)updateBrushDeck();});
-setInterval(()=>{if(!document.hidden&&app.dataset.view==='home')updateBrushDeck();},15000);
-deck();startOpening();
+setInterval(()=>{if(!document.hidden&&app.dataset.view==='home')updateBrushDeck();},250);
+deck();
 const celAssetUrls={};
 function loadCelAssets(){
  const celArt=window.PLAQUE_ART || {};
@@ -831,3 +868,34 @@ function loadCelAssets(){
 loadCelAssets();
 $('cel-art-source')?.addEventListener('load',loadCelAssets,{once:true});
 if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+
+
+
+
+window.NightShift?.install({
+ theme:'plaque',
+ title:'Squadron lights out',
+ text:'The squadron are fast asleep. Park your toothbrush and go to bed too!',
+ image:'sleep-plaque.webp',
+ onLock(){
+  waitingForMorningTap=true;openingStarted=false;pendingOpeningGesture=true;
+  score?.pause();syncAudio();setOpeningState();suspendEpisode();
+  const running=run;
+  resumeAfterDialog=false;
+  for(const modal of document.querySelectorAll('dialog[open]'))modal.close('bedtime');
+  if(running){
+   if(running.backstop)clearTimeout(running.backstop);
+   resetClock();endCels();run=null;flight?.stop();
+   mission.dataset.held='true';delete mission.dataset.finale;
+   // Only a brush already recorded before closing has cargo; the callback
+   // never marks an interrupted brush complete or touches the slot ledger.
+   if(save.cargo)debrief(false);else{deck();go('home');}
+  }
+  stopDemo();
+ },
+ onUnlock(){
+  syncAudio();updateBrushDeck();suspendEpisode();
+ }
+});
+startOpening();

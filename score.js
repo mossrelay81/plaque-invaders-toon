@@ -22,7 +22,7 @@ window.PlaqueScore = function (announce) {
         const limiter=ac.createDynamicsCompressor();
         limiter.threshold.value=-13;limiter.ratio.value=7;limiter.connect(ac.destination);
         musicBus=ac.createGain();fxBus=ac.createGain();
-        musicBus.gain.value=.56;fxBus.gain.value=.76;musicBus.connect(limiter);fxBus.connect(limiter);
+        musicBus.gain.value=musicOn?.56:0;fxBus.gain.value=fxOn?.76:0;musicBus.connect(limiter);fxBus.connect(limiter);
         noise=ac.createBuffer(1,Math.round(ac.sampleRate*.27),ac.sampleRate);
         const samples=noise.getChannelData(0);for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
         ac.onstatechange=reportState;
@@ -260,6 +260,8 @@ window.PlaqueScore = function (announce) {
   function pause(){active=false;freeze();}
   function configure(m,s){
     musicOn=m;fxOn=s;
+    if(musicBus)musicBus.gain.value=m?.56:0;
+    if(fxBus)fxBus.gain.value=s?.76:0;
     if(!m)freeze();else if(active)resume();
   }
   const setPhase=n=>{

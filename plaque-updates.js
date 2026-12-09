@@ -1,0 +1,65 @@
+'use strict';
+
+// Keep released entries and IDs stable. Prepend each new release, newest first.
+// Dates are calendar dates (YYYY-MM-DD), not timestamps.
+window.PlaqueUpdateHistory = [
+  {
+    id: '2026-12-09-flight-hours',
+    title: 'New launch windows',
+    date: '2026-12-09',
+    changes: [
+      ['Morning and evening launches', 'Brush missions open 7–8 am and 5–7:30 pm UK time. The flight deck shows the countdown to each cutoff and only launches if there’s time for the full two-minute brush.'],
+      ['Bedtime screen', 'From 11 pm to 7 am UK time, Plaque Invaders switches to a quiet bedtime screen. Normal play returns when the morning window opens.'],
+      ['What’s New', 'Check the title screen for new flight-deck, Hangar and seasonal updates.']
+    ]
+  },
+  {
+    id: '2026-12-08-holiday-flight-deck',
+    title: 'The festive flight deck',
+    date: '2026-12-08',
+    changes: [
+      ['Christmas all December', 'A snowy title screen, Christmas lettering, candy canes, presents and a sleigh-bell version of the music switch on automatically in December.'],
+      ['A year of holidays', 'October is Halloween from start to finish. New Year and Easter get their own short seasonal makeovers.'],
+      ['Day and night', 'Morning missions fly in daylight. Evening missions fly at night.']
+    ]
+  },
+  {
+    id: '2026-12-08-hangar-expansion',
+    title: 'Make it your ship',
+    date: '2026-12-08',
+    changes: [
+      ['Free 8 Bit Starship', 'Claim the 8 Bit Starship in the Hangar without spending crystals.'],
+      ['Two ship collections', 'Browse the Kids’ page and Dad’s page separately. The classic screen ships keep their original colours.'],
+      ['Colour Lab', 'Unlock paints and change the hull, trim and cockpit glass on compatible ships.'],
+      ['Confirm before spending', 'The Hangar shows the price and asks you to confirm before it spends any crystals.']
+    ]
+  },
+  {
+    id: '2026-12-07-ultimate-phaser',
+    title: 'Mega Ultra Phaser',
+    date: '2026-12-07',
+    changes: [
+      ['A bigger finale', 'The Mega Ultra Phaser charges up while the regular guns are still firing, then unleashes one huge blast on the mothership.'],
+      ['Bigger brush rewards', 'Consecutive completed brush slots earn 8 crystals, then 9, then 10 and so on. A missed slot resets the bonus, not the crystals already earned.']
+    ]
+  },
+  {
+    id: '2026-12-06-liftoff',
+    title: 'Five seconds to liftoff',
+    date: '2026-12-06',
+    changes: [
+      ['Cinematic launch', 'A short launch reel takes you into the battle before the two-minute brushing timer starts.'],
+      ['Two chances to fly', 'Morning and evening became separate brush missions, with one completed run per slot.']
+    ]
+  },
+  {
+    id: '2026-12-05-first-flight',
+    title: 'First flight',
+    date: '2026-12-05',
+    changes: [
+      ['Hands-free brush mission', 'Fly automatically while you brush. The cockpit lights up each of the four brushing zones and tells you where to brush next.'],
+      ['Mothership at the end', 'Finish the brush run to face the mothership and earn crystals to use in the Hangar.'],
+      ['Make it comfortable', 'Music and sound effects can be turned off separately, and reduced motion is available.']
+    ]
+  }
+];
