@@ -163,34 +163,39 @@ function finishSlot(slot){
  catch{$('notice').textContent='Brushing slots can only be remembered while this page stays open.';}
  return true;
 }
-let raw = {};
-try { raw = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
+let raw = {}, localSaveRevision;
+try { localSaveRevision=localStorage.getItem(KEY);raw = JSON.parse(localSaveRevision || '{}') || {}; } catch {}
 const safeHex=(value,fallback)=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?value:fallback;
 const initialMix=['#70e6dd','#f777ba','#fdcc73'];
 const safeInt = (n) => Number.isSafeInteger(n) && n >= 0 ? n : 0;
-// Credit owners once. The catalogue filter removes the retired entry before saving.
-const retiredStationRefund=Array.isArray(raw.inventory?.pixel)&&raw.inventory.pixel.includes('thunderbird-5')?630:0;
-const migratedCraft=Array.isArray(raw.inventory?.pixel)?raw.inventory.pixel.filter(id=>ships.some(p=>p.id===id&&p.crossover)):[];
-const retiredPixelRefund=Array.isArray(raw.inventory?.pixel)?[...new Set(raw.inventory.pixel)].reduce((n,id)=>n+(retiredSkinCosts.get(id)||0),0):0;
-let save = {gems:Math.min(Number.MAX_SAFE_INTEGER,safeInt(raw.gems)+retiredStationRefund+retiredPixelRefund),total:Math.max(safeInt(raw.total),safeInt(raw.streak)),
- owned:['comet',...(Array.isArray(raw.owned)?raw.owned.filter(id=>id!=='comet'&&ships.some(p=>p.id===id)):[]),...migratedCraft],
- craft:raw.craft===FREE_SHIP&&migratedCraft.includes(raw.skin)?raw.skin:raw.craft,weapon:raw.weapon,gear:raw.gear,trail:raw.trail,palette:raw.palette,customPaint:initialMix.map((c,i)=>safeHex(raw.customPaint?.[i],c)),shipPaints:Object.create(null),shipMixes:Object.create(null),
- inventory:{weapons:[],pilot:[],trails:[],paint:[]}, sound:raw.audioSet===true?raw.sound!==false:true, music:raw.audioSet===true?raw.music!==false:true, audioSet:true, muted:raw.muted===true, motion:raw.motion===true,
- brushChain:Number.isSafeInteger(raw.brushChain?.index)&&safeInt(raw.brushChain?.count)>0?{index:raw.brushChain.index,count:raw.brushChain.count}:null,
- cargo:raw.cargo&&safeInt(raw.cargo.amount)>0?{amount:safeInt(raw.cargo.amount),bonus:raw.cargo.bonus===true,chain:safeInt(raw.cargo.chain)}:null};
-for(const [cat,items] of Object.entries(hangarCatalog)){
- const prior=cat==='ships'?save.owned:raw.inventory?.[cat];
- const owned=[...new Set([items[0].id,...(Array.isArray(prior)?prior:[]).filter(id=>items.some(p=>p.id===id))])];
- if(cat==='ships')save.owned=owned;else save.inventory[cat]=owned;
- if(!owned.includes(save[equippedKey[cat]]))save[equippedKey[cat]]=owned[0];
+// Use the same validation and migration rules at startup and when resuming an open tab.
+function normaliseSave(raw){
+ // Credit owners once. The catalogue filter removes the retired entry before saving.
+ const retiredStationRefund=Array.isArray(raw.inventory?.pixel)&&raw.inventory.pixel.includes('thunderbird-5')?630:0;
+ const migratedCraft=Array.isArray(raw.inventory?.pixel)?raw.inventory.pixel.filter(id=>ships.some(p=>p.id===id&&p.crossover)):[];
+ const retiredPixelRefund=Array.isArray(raw.inventory?.pixel)?[...new Set(raw.inventory.pixel)].reduce((n,id)=>n+(retiredSkinCosts.get(id)||0),0):0;
+ const save = {gems:Math.min(Number.MAX_SAFE_INTEGER,safeInt(raw.gems)+retiredStationRefund+retiredPixelRefund),total:Math.max(safeInt(raw.total),safeInt(raw.streak)),
+  owned:['comet',...(Array.isArray(raw.owned)?raw.owned.filter(id=>id!=='comet'&&ships.some(p=>p.id===id)):[]),...migratedCraft],
+  craft:raw.craft===FREE_SHIP&&migratedCraft.includes(raw.skin)?raw.skin:raw.craft,weapon:raw.weapon,gear:raw.gear,trail:raw.trail,palette:raw.palette,customPaint:initialMix.map((c,i)=>safeHex(raw.customPaint?.[i],c)),shipPaints:Object.create(null),shipMixes:Object.create(null),
+  inventory:{weapons:[],pilot:[],trails:[],paint:[]}, sound:raw.audioSet===true?raw.sound!==false:true, music:raw.audioSet===true?raw.music!==false:true, audioSet:true, muted:raw.muted===true, motion:raw.motion===true,
+  brushChain:Number.isSafeInteger(raw.brushChain?.index)&&safeInt(raw.brushChain?.count)>0?{index:raw.brushChain.index,count:raw.brushChain.count}:null,
+  cargo:raw.cargo&&safeInt(raw.cargo.amount)>0?{amount:safeInt(raw.cargo.amount),bonus:raw.cargo.bonus===true,chain:safeInt(raw.cargo.chain)}:null};
+ for(const [cat,items] of Object.entries(hangarCatalog)){
+  const prior=cat==='ships'?save.owned:raw.inventory?.[cat];
+  const owned=[...new Set([items[0].id,...(Array.isArray(prior)?prior:[]).filter(id=>items.some(p=>p.id===id))])];
+  if(cat==='ships')save.owned=owned;else save.inventory[cat]=owned;
+  if(!owned.includes(save[equippedKey[cat]]))save[equippedKey[cat]]=owned[0];
+ }
+ for(const p of ships){
+  if(p.id===FREE_SHIP||factoryHulls.has(p.id))continue;
+  const palette=raw.shipPaints?.[p.id];
+  if(save.inventory.paint.includes(palette)&&palette!=='paint-stock')save.shipPaints[p.id]=palette;
+  const mix=raw.shipMixes?.[p.id];
+  if(Array.isArray(mix))save.shipMixes[p.id]=initialMix.map((c,i)=>safeHex(mix[i],c));
+ }
+ return save;
 }
-for(const p of ships){
- if(p.id===FREE_SHIP||factoryHulls.has(p.id))continue;
- const palette=raw.shipPaints?.[p.id];
- if(save.inventory.paint.includes(palette)&&palette!=='paint-stock')save.shipPaints[p.id]=palette;
- const mix=raw.shipMixes?.[p.id];
- if(Array.isArray(mix))save.shipMixes[p.id]=initialMix.map((c,i)=>safeHex(mix[i],c));
-}
+let save=normaliseSave(raw);
 const factoryLocked=craft=>factoryHulls.has(craft.id);
 const currentCraft=()=>ships.find(p=>p.id===save.craft);
 const paintKey=craft=>factoryLocked(craft)?'paint-stock':craft.id===FREE_SHIP?save.palette:save.shipPaints[craft.id]??'paint-stock';
@@ -239,7 +244,7 @@ function renderShipPaint(el,craft,palette=pickedPalette(craft),custom=mixFor(cra
  el.style.setProperty('--fleet-sprite',image);
  el.dataset.repaint='svg';
 }
-const persist = () => {try { localStorage.setItem(KEY,JSON.stringify(save)); } catch { $('notice').textContent='Progress can only be kept while this page is open.'; }};
+const persist = () => {try { const stored=JSON.stringify(save);localStorage.setItem(KEY,stored);localSaveRevision=stored; } catch { $('notice').textContent='Progress can only be kept while this page is open.'; }};
 if(Array.isArray(raw.inventory?.pixel))persist();
 const BASE_CRYSTALS=8;
 let expiredNoticeUntil=0;
@@ -286,8 +291,15 @@ function setPixelSprite(el,skin=currentSkin(),palette=currentPalette(),custom=sa
  const art=pixelSprite(skin,palette,custom);
  if(art)el.style.setProperty('--pixel-art',art);else el.style.removeProperty?.('--pixel-art');
 }
+function renderCrystalBalance(){
+ const balance=String(save.gems);
+ for(const id of ['gems','hangar-gems']){
+  const counter=$(id);
+  if(counter&&counter.textContent!==balance)counter.textContent=balance;
+ }
+}
 const deck = () => {
- $('gems').textContent=save.gems;
+ renderCrystalBalance();
  $('total').textContent=save.total;
  updateBrushDeck();
  const defined=ships.find(p=>p.id===save.craft);
@@ -316,7 +328,7 @@ const go = (view, focus) => {
  const previous=app.dataset.view;
  for (const section of document.querySelectorAll('.screen')) section.hidden=section.id!==view;
  app.dataset.view=view;
- if(view==='home'){runOpening();if(previous!=='intro')startOpening();setOpeningState();}
+ if(view==='home'){refreshSavedDeck();runOpening();if(previous!=='intro')startOpening();setOpeningState();}
  if(focus) $(focus).focus({preventScroll:true});
 };
 const mission=$('mission');
@@ -782,7 +794,8 @@ purchaseButton.onclick=()=>{
  equipPreview(kit,offer);
 };
 function hangar(keepFocus) {
- $('hangar-gems').textContent=save.gems;
+ refreshSavedDeck();
+ renderCrystalBalance();
  const fleet=$('fleet'),cat=hangarTab,craft=currentCraft();
  const onShips=cat==='ships';
  const items=onShips?ships.filter(p=>factoryLocked(p)===(shipPage==='dad')):hangarCatalog[cat];
@@ -850,14 +863,43 @@ $('motion').checked=save.motion;
 $('motion').onchange=e=>{save.motion=e.currentTarget.checked;persist();app.classList.toggle('reduced',save.motion);};
 app.classList.toggle('reduced',save.motion);
 window.PlaqueHaptics?.install();
+function refreshSavedDeck(){
+ // Read the current revision, not a queued StorageEvent's potentially older value.
+ // Rehydrating is read-only: nothing here rewrites the save or slot ledger.
+ let stored, parsed;
+ try{
+  stored=localStorage.getItem(KEY);
+  if(stored===null||stored===localSaveRevision)return false;
+  parsed=JSON.parse(stored);
+ }catch{return false;}
+ if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||
+    !Number.isSafeInteger(parsed.gems)||parsed.gems<0)return false;
+ save=normaliseSave(parsed);
+ localSaveRevision=stored;
+ deck();
+ syncAudio();
+ $('motion').checked=save.motion;
+ app.classList.toggle('reduced',save.motion);
+ if(purchaseDialog.open)dismissPurchase();
+ return true;
+}
+function refreshFlightDeck(){
+ if(!refreshSavedDeck())updateBrushDeck();
+}
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){if(run)pause(true);else score?.pause();setOpeningState();}
- else if(!run&&['intro','home'].includes(app.dataset.view)){updateBrushDeck();startOpening();}
+ else {
+  refreshFlightDeck();
+  if(!run&&['intro','home'].includes(app.dataset.view))startOpening();
+ }
 });
 window.addEventListener('pagehide',()=>{if(run)pause(true);});
-window.addEventListener('focus',updateBrushDeck);
-window.addEventListener('pageshow',updateBrushDeck);
-window.addEventListener('storage',e=>{if(e.key===SLOT_KEY)updateBrushDeck();});
+window.addEventListener('focus',refreshFlightDeck);
+window.addEventListener('pageshow',refreshFlightDeck);
+window.addEventListener('storage',e=>{
+ if(e.key===KEY)refreshSavedDeck();
+ else if(e.key===SLOT_KEY)updateBrushDeck();
+});
 setInterval(()=>{if(!document.hidden&&app.dataset.view==='home')updateBrushDeck();},250);
 deck();
 const celAssetUrls={};
@@ -890,6 +932,7 @@ if(window.PlaqueParentControls){
   return result.sort((a,b)=>a.name.localeCompare(b.name,'en-GB'));
  };
  const snapshot=()=>{
+  refreshSavedDeck();
   const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0;
   return {balance:save.gems,total:save.total,dayMask:mask,slot,
    streak:visibleStreak(slot,mask,ledger),items:paidOwned()};
@@ -920,7 +963,7 @@ if(window.PlaqueParentControls){
   }catch{return {error:'The device could not save that change. Nothing was changed.'};}
   next.shipPaints=Object.assign(Object.create(null),next.shipPaints);
   next.shipMixes=Object.assign(Object.create(null),next.shipMixes);
-  save=next;deck();$('hangar-gems').textContent=save.gems;
+  save=next;deck();
   return {message};
  }
  window.PlaqueParentControls.mount({snapshot,apply:parentApply,saveKey:KEY});

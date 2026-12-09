@@ -4,6 +4,10 @@
 // Dates are calendar dates (YYYY-MM-DD), not timestamps.
 window.PlaqueUpdateHistory = [
  {
+   id:'plaque-crystal-counter-sync',title:'Crystal counter stays up to date',date:'2026-12-09',
+   changes:[['Parent Dashboard','Saving a crystal balance updates the title screen and Hangar. An already-open tab on the same site also picks up the saved balance.']]
+ },
+ {
    id:'plaque-public-parent-dashboard',title:'Parent Dashboard',date:'2026-12-09',
    changes:[['Manage your local game','Open Parent Dashboard on the flight deck to check progress, review crystal balance changes or refund paid Hangar gear. Create a six-digit passcode the first time you use it on each browser.']]
  },
