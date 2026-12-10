@@ -4,6 +4,11 @@
 // Dates are calendar dates (YYYY-MM-DD), not timestamps.
 window.PlaqueUpdateHistory = [
  {
+   id:'plaque-five-minute-mission',title:'Five-minute mission window',date:'2026-12-10',
+   changes:[['Enemies incoming','A visible five-minute game clock starts when you open Plaque Invaders. Your full two-minute brush must fit inside it.'],
+   ['Timed hangar lock','Time running out closes the game until you reopen it. Existing brushing cutoffs still win when they come sooner. Already-earned progress stays saved.']]
+ },
+ {
    id:'plaque-evening-cutoff-8',title:'Evening cutoff moves to 8 pm',date:'2026-12-09',
    changes:[['School-day evenings','The evening window now runs from 5 pm to 8 pm UK time. Start with enough time for the full brush. Morning, weekend, and school-holiday hours are unchanged.']]
  },

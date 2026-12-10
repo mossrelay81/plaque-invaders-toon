@@ -1,0 +1,20 @@
+/* Reserve a separate flight strip so neither countdown covers controls. */
+#cabinet[data-sortie=active]{--sortie-height:calc(43px + env(safe-area-inset-top,0px))}
+.sortie-clock{box-sizing:border-box;position:sticky;top:0;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:10px;height:var(--sortie-height);padding:calc(4px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 5px max(16px,env(safe-area-inset-left,0px));background:#151a32;color:#fff4dd;border-bottom:2px solid #805a50;font:850 .8rem/1 system-ui,sans-serif;isolation:isolate}
+.sortie-clock::after{content:"";position:absolute;bottom:-2px;left:0;height:3px;width:var(--sortie-fill,100%);background:#f6d399;pointer-events:none}
+.sortie-clock-copy{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;letter-spacing:.06em}
+.sortie-clock small{font-size:.73rem;color:#f8e3cd;font-weight:650;letter-spacing:0}
+.sortie-clock strong{font:900 1.65rem/.9 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sortie-clock[data-urgent=true]{background:#6a2531;border-color:#ec8b8b}
+.sortie-clock[data-urgent=true]::after{background:#ffc1b3}
+#cabinet[data-sortie=active]>.screen{min-height:calc(100svh - var(--sortie-height))}
+#cabinet[data-sortie=active]>:is(.episode-intro,.launch-film){height:calc(100dvh - var(--sortie-height));min-height:0}
+#cabinet[data-sortie=active]>.screen:not(.sortie-lock){padding-top:14px}
+#cabinet .sortie-lock:not([hidden]){display:grid;align-content:center;justify-items:center;background:radial-gradient(ellipse at 50% 15%,#533347,#14182f 56%,#0b0e20);text-align:center;color:#fff0d6}
+.sortie-lock-panel{width:min(100%,31rem);border:1px solid #d598867d;border-top:4px solid #f1b68e;border-radius:18px;background:#14192fee;padding:clamp(14px,5vw,30px);box-shadow:0 18px 50px #05050c99}
+.sortie-lock-kicker{color:#f6bf93;font:bold .76rem system-ui,sans-serif;letter-spacing:.13em}
+.sortie-lock h1{margin:.45em 0;color:#ffebbf;font:900 clamp(2rem,8vw,3.2rem)/.96 system-ui,sans-serif;outline:none}
+.sortie-lock p:not(.sortie-lock-kicker){margin:.85em 0;font:650 1rem/1.4 system-ui,sans-serif}
+.sortie-lock small{color:#edd6b7;font:650 .83rem/1.35 system-ui,sans-serif}
+.sortie-dialog-clock{color:#fff0d6;background:#44273f;padding:5px 9px;border-radius:7px;font:800 .82rem/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:center;margin:2px 0 9px}
+@media(max-width:360px){.sortie-clock-copy{flex-direction:column;align-items:flex-start}}

@@ -127,7 +127,16 @@ function brushSlot(now=new Date()){
  const end=evening?(relaxed?FREE_EVENING_END:EVENING_END):(relaxed?FREE_MORNING_END:MORNING_END);
  return {day,relaxed,bit:evening?2:1,available:time>=(evening?EVENING_START:MORNING_START)&&time<end,time,end,remaining:Math.max(0,end-time),light:evening?'night':'day'};
 }
-function visibleStreak(slot,mask,ledger){
+// One wall-clock deadline per opening, not per page, profile, or launch.
+ const GAME_WINDOW_MS=5*60*1000;
+ const openedAt=Number.isFinite(window.PlaqueOpenedAt)?window.PlaqueOpenedAt:Date.now();
+ const openingSlot=brushSlot(new Date(openedAt));
+ const cutoffAt=openingSlot.available?openedAt+openingSlot.remaining:Infinity;
+ const gameWindowEnds=Math.min(openedAt+GAME_WINDOW_MS,cutoffAt);
+ const gameEndsAtCutoff=cutoffAt===gameWindowEnds;
+ let gameWindowLocked=false;
+ const gameWindowRemaining=()=>Math.max(0,gameWindowEnds-Date.now());
+ function visibleStreak(slot,mask,ledger){
  const index=slotIndex(slot);
  return streakThrough((slot.available||slot.time<MORNING_START)?index-(mask&slot.bit?0:1):index,ledger);
 }
@@ -272,14 +281,16 @@ let expiredNoticeUntil=0;
 function updateBrushDeck(){
  const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0,done=!!(mask&slot.bit);
  const button=$('launch'),label=$('brush-slots'),timer=$('brush-window-countdown'),chain=visibleStreak(slot,mask,ledger);
- const ready=slot.available&&slot.remaining>=MIN_LAUNCH_REMAIN&&!done;
+ const canFit=gameWindowRemaining()>=MIN_LAUNCH_REMAIN;
+ const ready=slot.available&&slot.remaining>=MIN_LAUNCH_REMAIN&&canFit&&!done;
  const locked=!save.cargo&&!ready;
  const next=slot.time<MORNING_START?'today at 7:00 am':slot.time<EVENING_START&&!(mask&2)?'today at 5:00 pm':'tomorrow at 7:00 am';
  app.dataset.brushLight=slot.light;
  $('streak').textContent=chain;
  button.textContent=save.cargo?'Open mission cargo':ready?(slot.bit===1?'Launch morning mission':'Launch evening mission'):slot.available&&done?'Brushing slot complete':'Brush launch closed';
  button.setAttribute('aria-disabled',String(locked));
- const message=ready?'Next brush reward: '+(BASE_CRYSTALS+chain)+' ◆':save.cargo?'Your earned cargo is ready.':(slot.available&&!done?'Not enough time for a full brush. ':'')+'Next brush window: '+next+' UK.';
+ const tooLateHere=slot.available&&!done&&!canFit&&slot.remaining>=MIN_LAUNCH_REMAIN;
+ const message=ready?'Next brush reward: '+(BASE_CRYSTALS+chain)+' ◆':save.cargo?'Your earned cargo is ready.':tooLateHere?'Not enough time for a full brush. Reopen the game to try again.':(slot.available&&!done?'Not enough time for a full brush. ':'')+'Next brush window: '+next+' UK.';
  const status=(performance.now()<expiredNoticeUntil?'Brush window ended. ':'')+message;
  if(label.textContent!==status)label.textContent=status;
  timer.hidden=!slot.available||slot.relaxed;
@@ -346,6 +357,7 @@ const runOpening=()=>{
  const home=$('home');home.classList.remove?.('feature-reel');void home.offsetWidth;home.classList.add('feature-reel');
 };
 const go = (view, focus) => {
+ if(gameWindowLocked&&view!=='sortie-lock')return;
  const previous=app.dataset.view;
  for (const section of document.querySelectorAll('.screen')) section.hidden=section.id!==view;
  app.dataset.view=view;
@@ -380,7 +392,7 @@ function setOpeningState(){
  episodeAudio.dataset.playing=String(playing);
 }
 function startOpening(reanimate=false){
- if(asleep()||waitingForMorningTap||openingPaused||!musicAllowed()||document.hidden){setOpeningState();return;}
+ if(gameWindowLocked||asleep()||waitingForMorningTap||openingPaused||!musicAllowed()||document.hidden){setOpeningState();return;}
  openingStarted=true;
  score?.title(); // Idempotent while the title is playing; recovers a gesture-blocked start.
  setOpeningState();
@@ -516,10 +528,10 @@ function startCels(){
  filmFrame=requestAnimationFrame(animate);
 }
 function launch() {
- if(asleep()||run)return;
+ if(asleep()||checkGameWindow()||run)return;
  if(save.cargo){score?.pause();debrief(false);return;}
  const slot=brushSlot();
- if(!slot.available||slot.remaining<MIN_LAUNCH_REMAIN||slotIsDone(slot)){updateBrushDeck();return;}
+ if(!slot.available||Math.min(slot.remaining,gameWindowRemaining())<MIN_LAUNCH_REMAIN||slotIsDone(slot)){updateBrushDeck();return;}
  mission.dataset.brushLight=film.dataset.brushLight=slot.light;
  unlock();if(!openingStarted)score?.pause();
  run={slot,mode:'count',until:performance.now()+LAUNCH_MS,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false};
@@ -538,7 +550,7 @@ function launch() {
  resetClock();tickId=setInterval(tick,90);tick();
 }
 function tick() {
- if(asleep())return;
+ if(asleep()||checkGameWindow())return;
  if(!run||run.mode==='finale')return;
  if(!validRunSlot(run.slot)){endExpiredBrush();return;}
  const wall=brushSlot();
@@ -615,7 +627,7 @@ function endExpiredBrush(){
  expiredNoticeUntil=performance.now()+10000;updateBrushDeck();
 }
 function pause(force) {
- if(asleep()||!run || run.mode==='finale')return;
+ if(asleep()||checkGameWindow()||!run || run.mode==='finale')return;
  if(!validRunSlot(run.slot)){endExpiredBrush();return;}
  if(force&&run.paused)return;
  if(!run.paused) {const now=performance.now();if(run.mode==='brush'&&now>=run.until){tick();return;}run.remain=Math.max(0,run.until-now);run.paused=true;}
@@ -634,7 +646,7 @@ function pause(force) {
 }
 // Save when the timer finishes, not when the animation or reward is opened.
 function recordBrush() {
- if(!run?.slot){deck();return;}
+ if(gameWindowLocked||gameWindowRemaining()<=0||!run?.slot){deck();return;}
  const index=slotIndex(run.slot),chain=1+streakThrough(index-1,slotLedger());
  if(!finishSlot(run.slot)){deck();return;}
  save.total++;
@@ -966,7 +978,65 @@ window.addEventListener('storage',e=>{
  if(e.key===KEY)refreshSavedDeck();
  else if(e.key===SLOT_KEY)updateBrushDeck();
 });
-setInterval(()=>{if(!document.hidden&&app.dataset.view==='home')updateBrushDeck();},250);
+function closeGameWindow(){
+ if(gameWindowLocked)return;
+ gameWindowLocked=true;
+ const interrupted=run&&run.mode!=='finale';
+ if(run?.backstop)clearTimeout(run.backstop);
+ resetClock();endCels();run=null;flight?.stop();stopDemo();
+ window.PlaqueHaptics?.stop();score?.pause();
+ openingStarted=false;waitingForMorningTap=true;setOpeningState();
+ resumeAfterDialog=false;
+ for(const dialog of document.querySelectorAll('dialog[open]:not(#night-shift)'))dialog.close('mission-window-ended');
+ $('phase-card').hidden=true;
+ mission.dataset.held='true';delete mission.dataset.finale;
+ $('sortie-clock').hidden=true;app.dataset.sortie='ended';
+ $('sortie-title').textContent=gameEndsAtCutoff?'Brush window closed':interrupted?'Mission timed out':'Mission window closed';
+ $('sortie-lock-detail').textContent=gameEndsAtCutoff?'The scheduled brushing window has ended.':'Your five minutes are up. The hangar is sealed for this opening.';
+ const current=brushSlot();
+ const canRetry=current.available&&current.remaining>=MIN_LAUNCH_REMAIN&&!slotIsDone(current);
+ $('sortie-lock-next').textContent=canRetry?'Reload the page or fully close and reopen the game for another go.':'Come back in your next brushing window.';
+ go('sortie-lock',asleep()?null:'sortie-title');
+}
+function checkGameWindow(){
+ if(gameWindowLocked)return true;
+ const remaining=gameWindowRemaining();
+ if(remaining<=0){closeGameWindow();return true;}
+ const seconds=Math.ceil(remaining/1000);
+ const readout=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+ const clock=$('sortie-clock'),time=$('sortie-time');
+ if(time.textContent!==readout)time.textContent=readout;
+ clock.dataset.urgent=String(seconds<=45);
+ clock.style.setProperty('--sortie-fill',String(100*remaining/GAME_WINDOW_MS)+'%');
+ if(gameEndsAtCutoff){
+  const end=openingSlot.bit===1?(openingSlot.relaxed?'NOON':'8 AM'):(openingSlot.relaxed?'11 PM':'8 PM');
+  const caption='LOCKS AT '+end;
+  if($('sortie-caption').textContent!==caption)$('sortie-caption').textContent=caption;
+ }
+ for(const popup of document.querySelectorAll('dialog[open]:not(#night-shift)')){
+  let label=popup.querySelector('.sortie-dialog-clock');
+  if(!label){
+   label=document.createElement('p');label.className='sortie-dialog-clock';
+   label.setAttribute('role','timer');popup.prepend(label);
+  }
+  const detail='Game locks in '+readout;
+  if(label.textContent!==detail)label.textContent=detail;
+ }
+ return false;
+}
+for(const event of ['pointerdown','click','keydown','touchstart'])window.addEventListener(event,e=>{
+ if(asleep()||!checkGameWindow())return;
+ // No edit or purchase can slip through a throttled background interval.
+ if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return;
+ if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();
+},{capture:true,passive:false});
+for(const event of ['focus','pageshow'])window.addEventListener(event,checkGameWindow);
+document.addEventListener('visibilitychange',checkGameWindow);
+const gameWindowTick=setInterval(()=>{
+ if(checkGameWindow()){clearInterval(gameWindowTick);return;}
+ if(!document.hidden&&app.dataset.view==='home')updateBrushDeck();
+},200);
+checkGameWindow();
 deck();
 const celAssetUrls={};
 function loadCelAssets(){

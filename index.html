@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1026"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Plaque Invaders"><meta name="description" content="A two-minute toothbrushing space adventure."><title>Plaque Invaders</title><link rel="preload" as="image" href="./pilot-cover.webp?v=helmet-poster1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-512.png"><link rel="icon" href="./icon-512.png"><link rel="stylesheet" href="./style.css?v=night-shift1"><link rel="stylesheet" href="./festive.css?v=1"><link rel="stylesheet" href="./brush-light.css?v=1"><link rel="stylesheet" href="./festive-year.css?v=1"><link rel="stylesheet" href="./festive-max.css?v=2"><script defer src="./festive.js?v=1"></script><script defer src="./score.js?v=carol-of-bells1"></script><script defer src="./flight.js?v=crossover-ships1"></script><script defer src="./bedtime.js?v=1"></script><script defer src="./haptics.js?v=1"></script><script defer src="./brush-holidays.js?v=2"></script><link rel="stylesheet" href="./parents-public.css?v=1"><script defer src="./parents-public.js?v=2"></script><script defer src="./app.js?v=pm-cutoff-8"></script><script defer id="cel-art-source" src="./art.js?v=flightaudit2"></script><link rel="stylesheet" href="./bedtime.css?v=1"><link rel="stylesheet" href="./game-updates.css?v=1"><link rel="stylesheet" href="./home-dock.css?v=1"><link rel="stylesheet" href="./pilot-profiles.css?v=legendary1"></head>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1026"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Plaque Invaders"><meta name="description" content="A two-minute toothbrushing space adventure."><title>Plaque Invaders</title><script>window.PlaqueOpenedAt=Date.now();</script><link rel="stylesheet" href="./mission-window.css?v=1"><link rel="preload" as="image" href="./pilot-cover.webp?v=helmet-poster1"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-512.png"><link rel="icon" href="./icon-512.png"><link rel="stylesheet" href="./style.css?v=night-shift1"><link rel="stylesheet" href="./festive.css?v=1"><link rel="stylesheet" href="./brush-light.css?v=1"><link rel="stylesheet" href="./festive-year.css?v=1"><link rel="stylesheet" href="./festive-max.css?v=2"><script defer src="./festive.js?v=1"></script><script defer src="./score.js?v=carol-of-bells1"></script><script defer src="./flight.js?v=crossover-ships1"></script><script defer src="./bedtime.js?v=1"></script><script defer src="./haptics.js?v=1"></script><script defer src="./brush-holidays.js?v=2"></script><link rel="stylesheet" href="./parents-public.css?v=1"><script defer src="./parents-public.js?v=2"></script><script defer src="./app.js?v=five-minute-mission"></script><script defer id="cel-art-source" src="./art.js?v=flightaudit2"></script><link rel="stylesheet" href="./bedtime.css?v=1"><link rel="stylesheet" href="./game-updates.css?v=1"><link rel="stylesheet" href="./home-dock.css?v=1"><link rel="stylesheet" href="./pilot-profiles.css?v=legendary1"></head>
 <body>
 <svg class="symbols" aria-hidden="true"><defs>
 <symbol id="fighter" viewBox="0 0 240 160"><path fill="#0b1125" stroke="#05091a" stroke-width="6" stroke-linejoin="round" d="M120 7 139 60 221 110 235 142 156 125 134 144 106 144 84 125 5 142 19 110 101 60Z"/><path fill="#fff1d9" d="m120 12 15 54 81 48 13 22-80-18-29 20-29-20-80 18 13-22 81-48Z"/><path fill="#9ea1bc" d="m12 136 81-18 11 10 16 10 16-10 13-10 80 18-13-22-66-18-30 22-30-22-66 18Z"/><path fill="var(--paint,#eb574d)" d="m120 12 12 43-12-6-12 6Zm-95 103 55-28 12 9-68 27Zm190 0-55-28-12 9 68 27ZM110 122h20v16h-20Z"/><path fill="#1e3855" stroke="#0b1125" stroke-width="4" d="m120 53 17 32-17 19-17-19Z"/><path fill="#8cf6e7" d="m120 58 11 23-11 9-11-9Z"/><path stroke="#65354e" stroke-width="2" d="m64 108-19 9m131-9 19 9"/></symbol>
@@ -23,7 +23,20 @@
 </symbol>
 <symbol id="boss-art" viewBox="0 0 320 170"><path fill="#4d335e" stroke="#0e0b25" stroke-width="8" stroke-linejoin="round" d="m13 105 34-47 57-17 25-28h62l25 28 57 17 34 47-40 28-65 3-42 23-42-23-65-3Z"/><path fill="#a65779" d="m18 105 31-42 55-17 28-28h56l28 28 55 17 31 42-39 13-63-6-40 27-40-27-63 6Z"/><path fill="#f29a94" d="m49 63 55-17 28-28h56l28 28 55 17-71-4-40 25-40-25Z"/><path fill="#201937" stroke="#ffd4a1" stroke-width="3" d="m112 77 48-16 48 16-48 30Z"/><path fill="#ffca71" d="m128 79 32-9 32 9-32 17Z"/><path stroke="#ffc3a7" stroke-width="4" d="M56 101h35m138 0h35"/></symbol>
 </defs></svg>
-<main class="cabinet" id="cabinet" data-view="intro">
+<main class="cabinet" id="cabinet" data-view="intro" data-sortie="active">
+ <div class="sortie-clock" id="sortie-clock">
+  <div class="sortie-clock-copy"><span id="sortie-caption">ENEMIES INCOMING</span><small>Full brush: 2 min</small></div>
+  <strong id="sortie-time" role="timer" aria-label="Time before the game locks">5:00</strong>
+ </div>
+ <section class="screen sortie-lock" id="sortie-lock" aria-labelledby="sortie-title" hidden>
+  <div class="sortie-lock-panel">
+   <p class="sortie-lock-kicker">GROUND CONTROL · HANGAR SEALED</p>
+   <h1 id="sortie-title" tabindex="-1">Mission window closed</h1>
+   <p id="sortie-lock-detail"></p>
+   <p id="sortie-lock-next"></p>
+   <small>Your crystals, ships and completed brushes are safe.</small>
+  </div>
+ </section>
 <section class="screen episode-intro" id="episode-intro" aria-labelledby="episode-title">
  <div class="episode-sky" aria-hidden="true">
   <div class="episode-stars"></div><div class="episode-tracks"></div><div class="episode-flare"></div>
@@ -163,4 +176,4 @@
  </div>
 </dialog>
 <div class="sr" id="notice" role="status"></div>
-</main><script src="./game-updates.js?v=dock1"></script><script src="./plaque-updates.js?v=pm-cutoff-8"></script><script>window.addEventListener("DOMContentLoaded",()=>window.GameUpdates?.install({id:"plaque-invaders",game:"plaque",selector:"#home",entries:window.PlaqueUpdateHistory}));</script></body></html>
+</main><script src="./game-updates.js?v=dock1"></script><script src="./plaque-updates.js?v=five-minute-mission"></script><script>window.addEventListener("DOMContentLoaded",()=>window.GameUpdates?.install({id:"plaque-invaders",game:"plaque",selector:"#home",entries:window.PlaqueUpdateHistory}));</script></body></html>
