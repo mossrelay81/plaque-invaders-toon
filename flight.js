@@ -37,7 +37,8 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   let lasers=[], sparks=[], aliens=[], nextWave=.12, nextImpact=-5, nextEnemySound=-5, nextBossShot=0, lastCut=-8, cutUntil=0, shownQ=-1, bannerUntil=0, dodges=0;
   let livePilot={x:0,y:0,angle:0,width:0};
   let pilotX=null, pilotTarget=null, targetAt=0, kind='scout', turn=0, bossHP=100, lastBossImpact=-4, finale=null;
-  const hpBar=scene.querySelector('#boss-bar'), hpStatus=scene.querySelector('#boss-status');
+  const chargeBar=scene.querySelector('#boss-bar'), chargeStatus=scene.querySelector('#boss-status');
+  const chargeMeter=chargeBar?.parentElement;
   let vanishing={x:0,y:0}, focusKey='', focusCache=null;
   let stars=[], rocks=[];
   const rand=(a,b)=>a+(b-a)*Math.random();
@@ -361,10 +362,16 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     livePilot={x,y,angle,width:shipSize};
     boss.style.opacity=finale&&finale.burst?'0':String(Math.min(1,.22+enter*4));
     if(clock-lastBossImpact>.12)boss.dataset.hit='false';
-    if(hpBar)hpBar.style.width=bossHP+'%';
-    if(hpStatus){
-      const state=bossHP===0?'CORE DESTROYED':finale?'PHASER FIRED':q===BOSS_PHASE?'PHASER CHARGE · '+Math.min(99,Math.floor(charge*100))+'%':'MOTHERSHIP ARMOUR';
-      if(hpStatus.textContent!==state)hpStatus.textContent=state;
+    const chargePercent=q===BOSS_PHASE&&bossHP>0?Math.round(charge*100):0;
+    const chargeValue=String(chargePercent);
+    const chargeWidth=chargeValue+'%';
+    if(chargeBar&&chargeBar.style.width!==chargeWidth)chargeBar.style.width=chargeWidth;
+    if(chargeMeter&&chargeMeter.getAttribute('aria-valuenow')!==chargeValue)chargeMeter.setAttribute('aria-valuenow',chargeValue);
+    const meterBand=chargePercent>=98?'full':chargePercent>=86?'hot':chargePercent>=50?'building':'idle';
+    if(hp.dataset.chargeBand!==meterBand)hp.dataset.chargeBand=meterBand;
+    if(chargeStatus){
+      const state=bossHP===0?'CORE DESTROYED':finale?'PHASER FIRED':q===BOSS_PHASE?'PHASER CHARGE · '+chargeValue+'%':'PHASER STANDING BY';
+      if(chargeStatus.textContent!==state)chargeStatus.textContent=state;
     }
     if(defence){
       const point=zonePoint(q);

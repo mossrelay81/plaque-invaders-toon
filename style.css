@@ -1062,3 +1062,23 @@ body:has(#cabinet[data-view=launch-film]){overflow:hidden}
 
 .brush-cutoff{margin:.16rem 0 .24rem;color:#bff1e7;text-align:center;font:700 clamp(.64rem,2.4vw,.78rem)/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #091126}
 #mission-cutoff{margin:.16rem 0 .23rem}
+
+/* Flight and phaser rendering */
+.mission{isolation:isolate}
+.mission .boss-vitals{flex-direction:column;align-items:stretch;gap:5px;text-align:center}
+.mission .boss-vitals b{font-size:clamp(.66rem,2.6vw,.84rem);text-shadow:0 1px 3px #0b0b24,0 1px 6px #0b0b24}
+.mission .boss-vitals .health{width:100%;height:clamp(14px,3.9vw,20px);flex:none;border:2px solid #adcef4;
+ background:repeating-linear-gradient(90deg,#17233d 0 9.25%,#314565 9.25% 10%);box-shadow:0 2px 6px #090d21;
+ transition:border-color .2s,box-shadow .2s}
+.mission #boss-bar{position:relative;width:0;height:100%;overflow:hidden;
+ background:linear-gradient(90deg,#7261f5,#39caff 72%,#d1ffff);transition:width .08s linear}
+.mission #boss-bar::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 36%,#eaffffb0 49%,transparent 63%);
+ transform:translateX(-100%);animation:phaser-meter-sweep 2.1s linear infinite}
+.mission .boss-vitals[data-charge-band="building"] .health{border-color:#97f7ff;box-shadow:0 0 11px #75def08c}
+.mission .boss-vitals[data-charge-band="hot"] .health,.mission .boss-vitals[data-charge-band="full"] .health{
+ border-color:#dcffff;box-shadow:0 0 17px #65eafa,0 0 30px #7260ee99}
+.mission .boss-vitals[data-charge-band="hot"] #boss-bar,.mission .boss-vitals[data-charge-band="full"] #boss-bar{
+ background:linear-gradient(90deg,#8573fa,#52edff 65%,#f4ffff)}
+.mission .boss-vitals[data-charge-band="hot"] #boss-bar::after{animation-duration:.9s}
+.mission .boss-vitals[data-charge-band="full"] #boss-bar::after{animation-duration:.6s}
+@keyframes phaser-meter-sweep{to{transform:translateX(100%)}}
