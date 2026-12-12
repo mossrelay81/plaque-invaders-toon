@@ -113,9 +113,9 @@ const UK_CLOCK=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'n
 const HOUR=3600000,MORNING_START=7*HOUR,MORNING_END=8*HOUR,EVENING_START=17*HOUR,EVENING_END=20*HOUR;
 const FREE_MORNING_END=12*HOUR,FREE_EVENING_END=23*HOUR;
 const HOLIDAY_RANGES=window.PlaqueBrushHolidays||[];
-function isRelaxedBrushDay(day){
+function isWeekend(day){
  const weekday=new Date(day+'T00:00:00Z').getUTCDay();
- return weekday===0||weekday===6||HOLIDAY_RANGES.some(([first,last])=>day>=first&&day<=last);
+ return weekday===0||weekday===6;
 }
 // Budget the interval hand-off as well as the uninterrupted five-second reel and two-minute brush.
 const MIN_LAUNCH_REMAIN=LAUNCH_MS+MISSION_MS+250;
@@ -123,9 +123,12 @@ function brushSlot(now=new Date()){
  const p=Object.fromEntries(UK_CLOCK.formatToParts(now).map(({type,value})=>[type,value]));
  const day=p.year+'-'+p.month+'-'+p.day;
  const time=((+p.hour*60+ +p.minute)*60+ +p.second)*1000+now.getUTCMilliseconds();
- const evening=time>=EVENING_START,relaxed=isRelaxedBrushDay(day);
- const end=evening?(relaxed?FREE_EVENING_END:EVENING_END):(relaxed?FREE_MORNING_END:MORNING_END);
- return {day,relaxed,bit:evening?2:1,available:time>=(evening?EVENING_START:MORNING_START)&&time<end,time,end,remaining:Math.max(0,end-time),light:evening?'night':'day'};
+ const evening=time>=EVENING_START,weekend=isWeekend(day);
+ const relaxed=weekend||HOLIDAY_RANGES.some(([first,last])=>day>=first&&day<=last);
+ const end=evening?(relaxed&&!weekend?FREE_EVENING_END:EVENING_END):(relaxed?FREE_MORNING_END:MORNING_END);
+ const cutoffLabel=evening?(end===EVENING_END?'8:00 pm':'11:00 pm'):(relaxed?'noon':'8:00 am');
+ const showCutoff=!relaxed||(weekend&&evening);
+ return {day,cutoffLabel,showCutoff,bit:evening?2:1,available:time>=(evening?EVENING_START:MORNING_START)&&time<end,time,end,remaining:Math.max(0,end-time),light:evening?'night':'day'};
 }
 // One wall-clock deadline per opening, not per page, profile, or launch.
  const GAME_WINDOW_MS=5*60*1000;
@@ -142,7 +145,7 @@ function brushSlot(now=new Date()){
 }
 function cutoffText(slot){
  const seconds=Math.ceil(slot.remaining/1000);
- return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' until '+(slot.bit===1?(slot.relaxed?'noon':'8:00 am'):(slot.relaxed?'11:00 pm':'8:00 pm'))+' UK';
+ return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' until '+slot.cutoffLabel+' UK';
 }
 function validRunSlot(slot){
  const current=brushSlot();
@@ -293,7 +296,7 @@ function updateBrushDeck(){
  const message=ready?'Next brush reward: '+(BASE_CRYSTALS+chain)+' ◆':save.cargo?'Your earned cargo is ready.':tooLateHere?'Not enough time for a full brush. Reopen the game to try again.':(slot.available&&!done?'Not enough time for a full brush. ':'')+'Next brush window: '+next+' UK.';
  const status=(performance.now()<expiredNoticeUntil?'Brush window ended. ':'')+message;
  if(label.textContent!==status)label.textContent=status;
- timer.hidden=!slot.available||slot.relaxed;
+ timer.hidden=!slot.available||!slot.showCutoff;
  timer.textContent=timer.hidden?'':cutoffText(slot);
 }
 const currentSkin=()=>classicPixelFrame;
@@ -554,7 +557,7 @@ function tick() {
  if(!run||run.mode==='finale')return;
  if(!validRunSlot(run.slot)){endExpiredBrush();return;}
  const wall=brushSlot();
- const cutoff=$('mission-cutoff');cutoff.hidden=wall.relaxed;cutoff.textContent=wall.relaxed?'':cutoffText(wall);
+ const cutoff=$('mission-cutoff');cutoff.hidden=!wall.showCutoff;cutoff.textContent=wall.showCutoff?cutoffText(wall):'';
  if(run.paused)return;
  const now=performance.now();
  let left=run.until-now;
@@ -570,7 +573,7 @@ function tick() {
  if(left<=0){
    if(!validRunSlot(run.slot)){endExpiredBrush();return;}
    resetClock();run.mode='finale';$('phase-card').hidden=true;recordBrush();
-   cutoff.textContent=wall.relaxed?'':'Brush window met';mission.dataset.held='false';delete mission.dataset.front;
+   cutoff.textContent=wall.showCutoff?'Brush window met':'';mission.dataset.held='false';delete mission.dataset.front;
    $('timer').textContent='0:00';$('cue').textContent='Brushing complete!';$('cue-detail').textContent='Watch the Mega Ultra Phaser fire.';$('call-sign').textContent='ALL FIVE PHASES COMPLETE';setMouth(5);
    for(const item of $('quarters').children)item.className='done';
    $('pause').disabled=true;$('abort').disabled=true;score?.pressure(1);
@@ -1009,7 +1012,7 @@ function checkGameWindow(){
  clock.dataset.urgent=String(seconds<=45);
  clock.style.setProperty('--sortie-fill',String(100*remaining/GAME_WINDOW_MS)+'%');
  if(gameEndsAtCutoff){
-  const end=openingSlot.bit===1?(openingSlot.relaxed?'NOON':'8 AM'):(openingSlot.relaxed?'11 PM':'8 PM');
+  const end=openingSlot.cutoffLabel.replace(':00','').toUpperCase();
   const caption='LOCKS AT '+end;
   if($('sortie-caption').textContent!==caption)$('sortie-caption').textContent=caption;
  }
