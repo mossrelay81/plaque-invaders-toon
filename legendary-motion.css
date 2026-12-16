@@ -1,0 +1,40 @@
+.legendary-has-motion>img{display:none}
+.legendary-live-stage{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:3/2;background:#1b1535 url("./legendary-stage.webp?v=1") center/cover no-repeat}
+.legendary-actor,.robo-jennifer{position:absolute;display:block;background-position:left bottom;background-repeat:no-repeat}
+.legendary-actor{bottom:5%;width:26%;height:79%;background-size:200% 100%;transform-origin:center bottom;filter:drop-shadow(0 2px 2px #120e27a0)}
+.legendary-ben{left:43%;background-image:url("./legendary-ben.webp?v=1");animation:legendary-acting 7s steps(1,end) infinite,legendary-breathe 4.5s ease-in-out infinite}
+.legendary-hollie{left:63%;background-image:url("./legendary-hollie.webp?v=1");animation:legendary-acting 6.4s -2s steps(1,end) infinite,legendary-breathe 5s -1s ease-in-out infinite}
+@keyframes legendary-acting{0%,68%,100%{background-position:0 bottom}35%,58%{background-position:100% bottom}}
+@keyframes legendary-breathe{0%,100%{transform:none}50%{transform:translateY(-1.3%) rotate(.7deg)}}
+#legendary-scene .robo-jennifer{z-index:2;width:20%;height:33%;min-width:44px;min-height:44px;left:30%;bottom:2%;padding:0;border:0;box-shadow:none;background:transparent;touch-action:manipulation;cursor:pointer}
+.robo-jennifer span{position:absolute;inset:0;display:block;background:url("./robo-jennifer.webp?v=1") 0 bottom/300% 100% no-repeat;filter:drop-shadow(0 2px 2px #100b24)}
+.robo-jennifer[data-action=purr] span{background-position:50% bottom;animation:jennifer-purr .22s ease-in-out 4}
+.robo-jennifer[data-action=pounce] span{background-position:100% bottom;animation:jennifer-hop .64s ease-in-out}
+@keyframes jennifer-purr{50%{transform:translateY(-2px) rotate(-2deg)}}
+@keyframes jennifer-hop{42%{transform:translate(10%,-20%) scale(1.09) rotate(-5deg)}70%{transform:translate(15%,8%) scale(1.16)}100%{transform:none}}
+#legendary-scene .robo-jennifer:focus-visible{outline:2px dashed #a8ffdf;outline-offset:-2px}
+.legendary-cat-status{position:absolute;left:4%;bottom:4%;color:#d8fff2;font:700 clamp(.65rem,3vw,.93rem) system-ui;text-shadow:0 1px 4px #100c29;pointer-events:none}
+#legendary-scene[hidden] *{animation-play-state:paused}
+#cabinet.reduced .legendary-live-stage *{animation:none!important}
+@media(prefers-reduced-motion:reduce){.legendary-live-stage *{animation:none!important}}
+/* Weekly cosmetic unlocks: separate illustrated flight outfits. */
+#cabinet[data-legendary-look="1"] .legendary-hollie {background-image:url("./legendary-hollie-1.webp?v=1")}
+#cabinet[data-legendary-look="2"] .legendary-hollie {background-image:url("./legendary-hollie-2.webp?v=1")}
+#cabinet[data-legendary-look="3"] .legendary-hollie {background-image:url("./legendary-hollie-3.webp?v=1")}
+#cabinet[data-legendary-look="4"] .legendary-hollie {background-image:url("./legendary-hollie-4.webp?v=1")}
+.legendary-live-stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 60% 75%,#a380f628,transparent 55%);animation:legendary-dock-light 6.2s ease-in-out infinite alternate}
+@keyframes legendary-dock-light{to{opacity:.26}}
+#cabinet.reduced .legendary-live-stage::after{animation:none}
+@media(prefers-reduced-motion:reduce){.legendary-live-stage::after{animation:none}}
+
+#cabinet[data-legendary-accent] .legendary-hollie {filter:drop-shadow(0 2px 2px #120e27a0) drop-shadow(0 0 5px hsl(var(--legendary-accent-hue,275) 85% 70% / .68))}
+#cabinet[data-legendary-accent] .legendary-live-stage::after {background:radial-gradient(ellipse at 71% 68%,hsl(var(--legendary-accent-hue,275) 88% 68% / .42),transparent 52%)}
+
+/* Miniature mission viewport: this is only a demonstration, never a live sortie. */
+#preview-bay[data-fitting-demo] {background:linear-gradient(0deg,#14162e69,#16172e8a),url("./fitting-bay.webp?v=1") center 50%/cover;min-height:145px}
+#preview-bay[data-fitting-demo] .preview-fighter,#preview-bay[data-fitting-demo] .preview-badge {opacity:0}
+#preview-bay .mini-flight-render {position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:1}
+#preview-bay .mini-flight-render .fighter-painted {position:relative;display:grid;place-items:center;width:min(84%,250px);aspect-ratio:2.05;margin-top:9%}
+#preview-bay .mini-flight-render .fighter-painted>img {width:100%;height:100%;object-fit:contain;filter:hue-rotate(var(--paint-turn,0deg));position:relative}
+#preview-bay .mini-flight-render .fighter-hardware {position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
+#preview-bay[data-fitting-demo]::after {content:"FLIGHT TEST · DEMO";position:absolute;left:.55rem;top:.38rem;font:700 .62rem/1 ui-monospace,monospace;color:#a5ffdf;letter-spacing:.13em;text-shadow:0 1px #10162c;z-index:3}

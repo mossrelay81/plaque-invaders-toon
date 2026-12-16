@@ -16,7 +16,7 @@ for(const id of fleet){
 }
 const craft={id:'comet',frame:'comet',paint:'#eb574d'};
 for(const cat of ['weapons','pilot','trails','reactors','deflectors','salvage','finishers']){
- const html=render(craft,{paint:'#ab53bf'},cat,{stock:true});
+ const html=render(craft,{id:'smoke-preview',paint:'#ab53bf',count:2,rate:1,charges:2,perPhase:2,finish:{rings:['#ab53bf']}},cat,{stock:true});
  assert(html.includes('comet.webp')&&html.includes('fighter-hardware')&&html.includes('#ab53bf'),cat);
 }
 assert.match(render(craft,{paint:'#246fee'},'paint',{paint:'#246fee'}),/--paint-turn:(?!0deg)-?\d+deg/);

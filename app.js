@@ -325,8 +325,21 @@ function renderShipPaint(el,craft,palette=pickedPalette(craft),custom=mixFor(cra
 const persist = () => {try { const stored=JSON.stringify(save);localStorage.setItem(KEY,stored);localSaveRevision=stored; } catch { $('notice').textContent='Progress can only be kept while this page is open.'; }};
 if(Array.isArray(raw.inventory?.pixel))persist();
 const BASE_CRYSTALS=8;
+const flatBrushReward=()=>activePilot==='ben';
+const legendaryLook=()=>Math.min(4,Math.max(0,(save.rank?.level??1)-1));
+function renderLegendaryLook(){
+ if(flatBrushReward()){
+  app.dataset.legendaryLook=String(legendaryLook());
+  const rank=save.rank?.level??1;
+  if(rank>5){app.dataset.legendaryAccent=String(rank);app.style?.setProperty('--legendary-accent-hue',String((rank*137.508)%360));}
+  else delete app.dataset.legendaryAccent;
+ } else {delete app.dataset.legendaryLook;delete app.dataset.legendaryAccent;}
+ const schedule=$('rank-schedule');
+ if(schedule) schedule.textContent=flatBrushReward()?'A new Legendary look each Saturday at 7 am UK':'Rank-up bundles every Saturday at 7 am UK';
+}
 const activeKit=()=>kits.loadout(save,armoury.find(p=>p.id===save.weapon)||armoury[0]);
 function rankView(){
+ renderLegendaryLook();
  const rank=rankEngine.rankInfo(save.rank?.level??1),label=rank.badge+' '+rank.label;
  for(const id of ['pilot-rank','mission-rank','hangar-rank']){
   const el=$(id);
@@ -336,7 +349,7 @@ function rankView(){
  if(region){
   region.hidden=!save.rankNotice;
   if(save.rankNotice){
-   const notice=save.rankNotice,text=(notice.count>1?notice.count+' rank-up bundles':'Rank-up bundle')+': +'+notice.crystals+' ◆ · '+rank.badge+' rank insignia';
+   const notice=save.rankNotice,text=flatBrushReward()?((save.rank?.level??1)>5?'Legendary rank-up · New starlight accent '+((save.rank?.level??1)-5):'Legendary rank-up · Look '+(legendaryLook()+1)+' of 5 unlocked'):(notice.count>1?notice.count+' rank-up bundles':'Rank-up bundle')+': +'+notice.crystals+' ◆ · '+rank.badge+' rank insignia';
    if($('rank-prize-text').textContent!==text)$('rank-prize-text').textContent=text;
   }
  }
@@ -352,7 +365,7 @@ function applyWeeklyRank(now=Date.now()){
  save.rank=state;
  if(prizes.length){
   const crystals=prizes.reduce((sum,x)=>sum+x.crystals,0), old=save.rankNotice;
-  const actual=Math.max(0,Math.min(crystals,Number.MAX_SAFE_INTEGER-save.gems));
+  const actual=flatBrushReward()?0:Math.max(0,Math.min(crystals,Number.MAX_SAFE_INTEGER-save.gems));
   save.gems+=actual;
   save.rankNotice={count:Math.min(Number.MAX_SAFE_INTEGER,(old?.count||0)+prizes.length),
    crystals:Math.min(Number.MAX_SAFE_INTEGER,(old?.crystals||0)+actual)};
@@ -366,7 +379,7 @@ function renderMissionMods(calibrated,cleared=0){
  const fields=[
   ['mission-reactor',reactor.cost>0,reactor.name],
   ['mission-deflector',deflector.cost>0,deflector.name+' · '+(deflector.charges||0)+' left'],
-  ['mission-salvage',salvager.cost>0,'Salvage +'+kits.salvageAt(salvager,cleared)+' ◆']
+  ['mission-salvage',!flatBrushReward()&&salvager.cost>0,'Salvage +'+kits.salvageAt(salvager,cleared)+' ◆']
  ];
  $('mission-mods').hidden=!fields.some(x=>x[1]);
  for(const [id,on,copy] of fields){const el=$(id);el.hidden=!on;el.textContent=copy;}
@@ -380,13 +393,14 @@ function updateBrushDeck(){
  const locked=!save.cargo&&!ready;
  const next=slot.time<MORNING_START?'today at 7:00 am':slot.time<EVENING_START&&!(mask&2)?'today at 5:00 pm':'tomorrow at 7:00 am';
  app.dataset.brushLight=slot.light;
- $('streak').textContent=chain;
+ $('streak').textContent=flatBrushReward()?'':chain;
+ if($('streak').parentElement)$('streak').parentElement.hidden=flatBrushReward();
  button.disabled=isParentAccess()||button.disabled;
  button.textContent=isParentAccess()?'Brushing unavailable in parent access':save.cargo?'Open mission cargo':ready?(slot.bit===1?'Launch morning mission':'Launch evening mission'):slot.available&&done?(save.excusedSlots[slot.day]&slot.bit?'Brushing slot excused':'Brushing slot complete'):'Brush launch closed';
  button.setAttribute('aria-disabled',String(locked));
  const tooLateHere=slot.available&&!done&&!canFit&&slot.remaining>=MIN_LAUNCH_REMAIN;
  const salvageBonus=kits.salvageAt(activeKit().salvager,5);
- const message=ready?'Next brush reward: '+(BASE_CRYSTALS+chain+salvageBonus)+' ◆'+(salvageBonus?' ('+salvageBonus+' salvage)':''):save.cargo?'Your earned cargo is ready.':tooLateHere?'Not enough time for a full brush. Reopen the game to try again.':(slot.available&&!done?'Not enough time for a full brush. ':'')+'Next brush window: '+next+' UK.';
+ const message=ready?(flatBrushReward()?'Next brush reward: 100 ◆':'Next brush reward: '+(BASE_CRYSTALS+chain+salvageBonus)+' ◆'+(salvageBonus?' ('+salvageBonus+' salvage)':'')):save.cargo?'Your earned cargo is ready.':tooLateHere?'Not enough time for a full brush. Reopen the game to try again.':(slot.available&&!done?'Not enough time for a full brush. ':'')+'Next brush window: '+next+' UK.';
  const status=(performance.now()<expiredNoticeUntil?'Brush window ended. ':'')+message;
  if(label.textContent!==status)label.textContent=status;
  timer.hidden=!slot.available||!slot.showCutoff;
@@ -485,6 +499,12 @@ $('hangar')?.addEventListener('fluffy-chirp',event=>{
  if(asleep()||save.muted||!save.sound||document.hidden||$('hangar').hidden||!['alienA','alienB','alienC'].includes(kind))return;
  score?.fx(kind);
 });
+$('legendary-scene')?.addEventListener('jennifer-cue',event=>{
+ const kind=event.detail;
+ if(asleep()||save.muted||!save.sound||document.hidden||$('legendary-scene').hidden||!['roboCatPurr','roboCatPounce'].includes(kind))return;
+ score?.fx(kind);
+});
+
 
 const intro=$('title-play'), episodeAudio=$('episode-audio');
 const musicAllowed=()=>save.music&&!save.muted;
@@ -677,7 +697,7 @@ function tick() {
  if(left<=0){
    if(!validRunSlot(run.slot)){endExpiredBrush();return;}
    resetClock();run.mode='finale';$('phase-card').hidden=true;recordBrush();
-   if(run.loadout.salvager.cost>0)$('mission-salvage').textContent='Salvage +'+kits.salvageAt(run.loadout.salvager,5)+' ◆ secured';
+   if(!flatBrushReward()&&run.loadout.salvager.cost>0)$('mission-salvage').textContent='Salvage +'+kits.salvageAt(run.loadout.salvager,5)+' ◆ secured';
    cutoff.textContent=wall.showCutoff?'Brush window met':'';mission.dataset.held='false';delete mission.dataset.front;
    $('timer').textContent='0:00';$('cue').textContent='Brushing complete!';$('cue-detail').textContent='Watch the Mega Ultra Phaser fire.';$('call-sign').textContent='ALL FIVE PHASES COMPLETE';setMouth(5);
    for(const item of $('quarters').children)item.className='done';
@@ -710,7 +730,7 @@ function tick() {
  $('brush-charge').firstElementChild?.style.setProperty('width',String(100*sectionMs/SECTION_MS)+'%');
  if(front)score?.pressure(sectionMs/SECTION_MS);
  if(q!==run.q){
-   if(run.loadout.salvager.cost>0)$('mission-salvage').textContent='Salvage +'+kits.salvageAt(run.loadout.salvager,q)+' ◆';
+   if(!flatBrushReward()&&run.loadout.salvager.cost>0)$('mission-salvage').textContent='Salvage +'+kits.salvageAt(run.loadout.salvager,q)+' ◆';
    run.q=q;run.surface=-1;mission.dataset.quarter=String(q);mission.dataset.front=String(front);score?.setPhase(q);
    [...$('quarters').children].forEach((el,i)=>{el.className=i<q?'done':i===q?'active':'';});
    $('quarters').setAttribute('aria-label',front?'Phase 5 of 5: front teeth':'Phase '+(q+1)+' of 5: '+cues[q]);
@@ -762,8 +782,8 @@ function recordBrush() {
  if(save.brushChain)rememberChain(save,save.brushChain.index,save.brushChain.count);
  save.brushChain={index,count:chain};
  rememberChain(save,index,chain);
- const salvaged=kits.salvageAt(run.loadout?.salvager,5);
- save.cargo={amount:BASE_CRYSTALS+chain-1+salvaged,chain,salvaged};
+ const salvaged=flatBrushReward()?0:kits.salvageAt(run.loadout?.salvager,5);
+ save.cargo=flatBrushReward()?{amount:100,chain:0,salvaged:0}:{amount:BASE_CRYSTALS+chain-1+salvaged,chain,salvaged};
  persist();deck();
 }
 function complete() {
@@ -785,8 +805,8 @@ function claim() {
  const {amount,bonus,chain,salvaged}=save.cargo;
  save.gems+=amount;save.cargo=null;persist();deck();
  $('reward-text').textContent='+'+amount+' crystals';
- $('reward-detail').textContent=chain>1?'Streak: '+chain+' brushes · +'+(chain-1)+' bonus crystals':chain===1?'Streak started! Keep it going to earn more next time.':bonus?'Includes your original seven-brush bonus.':'Spend crystals on weapons and custom gear in the hangar.';
- if(salvaged)$('reward-detail').textContent+=' · Salvage +'+salvaged+' ◆';
+ $('reward-detail').textContent=flatBrushReward()?'Brush complete. Spend your crystals in the hangar.':chain>1?'Streak: '+chain+' brushes · +'+(chain-1)+' bonus crystals':chain===1?'Streak started! Keep it going to earn more next time.':bonus?'Includes your original seven-brush bonus.':'Spend crystals on weapons and custom gear in the hangar.';
+ if(salvaged&&!flatBrushReward())$('reward-detail').textContent+=' · Salvage +'+salvaged+' ◆';
  unlock();playFx('cargo');debrief(true);
 }
 const fitting=$('kit-preview');
@@ -816,6 +836,13 @@ function openPreview(cat,p,from){
  const engine=cat==='trails'&&!locked?p:trails.find(x=>x.id===trailKey(craft));
  bay.dataset.craft=craft.id;bay.dataset.hull=craft.frame||'stock';
  renderShipPaint(bay,craft,cat==='paint'&&!locked?p:pickedPalette(craft),mixFor(craft));
+ const mini=$('mini-flight-render');
+ if(mini&&window.HangarFront){
+  const applicable=locked?'ships':cat;
+  mini.innerHTML=window.HangarFront(craft,p,applicable,cat==='paint'&&!locked?p:pickedPalette(craft));
+  bay.dataset.fittingDemo='true';
+ }
+
  const canMix=cat==='paint'&&p.lab&&owned&&!locked;
  $('paint-lab').hidden=!canMix;labDraft=canMix?[...mixFor(craft)]:null;
  if(locked)$('preview-note').textContent=craft.name+' keeps its factory look. Select a different ship to customise it.';
@@ -876,6 +903,9 @@ $('test-fire').onclick=()=>{
 $('preview-back').onclick=()=>fitting.close();
 fitting.addEventListener('close',()=>{
  const previous=previewKit;previewKit=null;labDraft=null;stopDemo();
+ if($('mini-flight-render'))$('mini-flight-render').innerHTML='';
+ delete $('preview-bay').dataset.fittingDemo;
+
  if(previous)$(previous.from)?.focus({preventScroll:true});
 });
 ['lab-body','lab-trim','lab-glass'].forEach((id,i)=>$(id).oninput=ev=>{
@@ -884,6 +914,9 @@ fitting.addEventListener('close',()=>{
  const craft=ships.find(p=>p.id===previewKit.craft);
  if(!craft||factoryLocked(craft))return;
  renderShipPaint($('preview-bay'),craft,previewKit.p,labDraft);
+ const mini=$('mini-flight-render');
+ if(mini&&window.HangarFront)mini.innerHTML=window.HangarFront(craft,previewKit.p,'paint',{paint:labDraft[0],trim:labDraft[1],glass:labDraft[2]});
+
 });
 $('apply-lab').onclick=()=>{
  if(!labDraft||previewKit?.cat!=='paint'||!previewKit.p.lab||!ownedFor('paint').includes(previewKit.p.id))return;
@@ -1029,6 +1062,7 @@ const profileDialog=$('pilot-profiles'),profileOpen=$('pilot-profile-open');
 function renderPilotProfile(){
  const name=pilotName();
  app.dataset.pilotProfile=activePilot;
+ renderLegendaryLook();
  const legendary=activePilot==='ben';
  $('legendary-edition').hidden=!legendary;
  $('legendary-scene').hidden=!legendary;
@@ -1206,6 +1240,7 @@ function excuseDayStatus(day){
  return {day,closed:closedMask(day,now),done:ledger[day]||0,excused:save.excusedSlots[day]||0};
 }
 function previewExcuse(day,requested){
+ if(flatBrushReward())return {error:'This pilot receives crystals for completed brushes only.'};
  const current=brushSlot(),status=excuseDayStatus(day);
  if(!status||![1,2,3].includes(requested))return {error:'Choose a date in the last 16 days and a brushing window.'};
  if((status.closed&requested)!==requested)return {error:'Only brushing windows that have already ended can be excused.'};
@@ -1245,7 +1280,7 @@ if(window.PlaqueParentControls){
   const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0;
   return {balance:save.gems,total:save.total,dayMask:mask,slot,
    excusedMask:save.excusedSlots[slot.day]||0,oldestDay:oldestExcuseDay(slot.day),
-   streak:visibleStreak(slot,mask,ledger),items:paidOwned()};
+   streak:visibleStreak(slot,mask,ledger),flatBrushReward:flatBrushReward(),items:paidOwned()};
  };
  function parentApply(change){
   if(asleep()||run||document.hidden)return {error:'The dashboard is locked.'};

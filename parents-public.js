@@ -80,7 +80,9 @@
   function refresh(){
    const state=snapshot();
    $('balance').textContent=number.format(state.balance);
-   $('streak').textContent=number.format(state.streak);
+   $('streak').textContent=state.flatBrushReward?'':number.format(state.streak);
+   if($('streak').parentElement)$('streak').parentElement.hidden=state.flatBrushReward===true;
+   if($('excuse-title').parentElement)$('excuse-title').parentElement.hidden=state.flatBrushReward===true;
    $('total').textContent=number.format(state.total);
    const today=excuseDayStatus(state.slot.day);
    const slotLabel=bit=>state.excusedMask&bit?'excused':state.dayMask&bit?'done':today.closed&bit?'missed':state.slot.bit===bit&&state.slot.available?'open':'not yet open';
@@ -160,7 +162,7 @@
      auth.textContent='Incorrect passcode.';if(failures<maxAttempts)input.focus();return;
     }
     saveLimits({failures:0,until:0});authorized=true;gate.hidden=true;panel.hidden=false;
-    $('close').textContent='Lock & close';diskBaseline=readDisk();refresh();keepOpen();$('excuse-title').focus();
+    $('close').textContent='Lock & close';diskBaseline=readDisk();refresh();keepOpen();(snapshot().flatBrushReward?$('close'):$('excuse-title')).focus();
    }catch{
     if(attempt===generation)auth.textContent='This browser could not save or verify the passcode. Check that browser storage is available.';
    }finally{

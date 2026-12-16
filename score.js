@@ -284,7 +284,7 @@ window.PlaqueScore = function (announce) {
   let lastAlienCue=-Infinity;
   function fx(kind){
     if(!fxOn)return;
-    const alien=kind==='alienA'||kind==='alienB'||kind==='alienC';
+    const alien=kind==='alienA'||kind==='alienB'||kind==='alienC'||kind==='roboCatPurr'||kind==='roboCatPounce';
     if(alien&&(!ac||ac.state!=='running')){
       unlock();if(ac&&ac.state!=='running')ac.resume().then(()=>{if(ac.state==='running')fx(kind);}).catch(()=>{});
     }
@@ -328,6 +328,15 @@ window.PlaqueScore = function (announce) {
         grit(t+.09,.39,.18,'bandpass',1900,fxBus);grit(t+.36,.48,.19,'lowpass',850,fxBus);
         play(t+.29,83,23,.99,.23,'triangle',fxBus);grit(t+.81,.47,.104,'lowpass',480,fxBus);
         break;
+      case 'roboCatPurr':
+      case 'roboCatPounce': {
+       const leap=kind==='roboCatPounce',f=leap?470:265;
+       play(t,f*.65,f*1.5,.14,.042,'triangle',fxBus);
+       play(t+.065,f*1.7,f*1.03,.19,.055,'sine',fxBus);
+       for(let i=0;i<4;i++)play(t+.13+i*.037,f*.72,f*.67,.043,.023,'triangle',fxBus);
+       grit(t+.113,.20,.012,'lowpass',520,fxBus);
+       break;
+      }
       case 'alienA':
       case 'alienB':
       case 'alienC': {

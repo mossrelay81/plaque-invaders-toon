@@ -1,0 +1,2 @@
+#cabinet.reduced .fitting-action{display:none}
+@media(prefers-reduced-motion:reduce){.fitting-action{display:none}}

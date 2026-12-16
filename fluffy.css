@@ -59,3 +59,38 @@
 @media(max-width:480px) {
  #hangar.front-bay .paper > .fluffy-spot {top:78svh}
 }
+
+/* Reserve a separate patch of floor between the fighter and its controls.
+   The runway clips all bounces and has no pointer surface except the pet. */
+#hangar.front-bay #fleet {order:-8}
+#hangar.front-bay .paper > .fluffy-spot{
+ position:relative; inset:auto; transform:none; order:-7;
+ width:min(100%,570px); align-self:center;
+ height:clamp(58px,10svh,95px); overflow:hidden;
+ pointer-events:none; z-index:0;
+}
+#hangar.front-bay .fluffy-spot .fluffy-pet{
+ bottom:3px; left:9%;
+ width:clamp(48px,13vw,72px);height:clamp(44px,8svh,56px);
+ animation-name:fluffy-floor-lane;
+}
+#hangar.front-bay .fluffy-spot::before {
+ content:"";position:absolute;pointer-events:none;inset:40% 5% 0;
+ background:radial-gradient(ellipse at 47% 75%,#8beaf21d 3%,transparent 70%);
+}
+@keyframes fluffy-floor-lane {
+ 0%,11%,100% {left:7%;bottom:3px}
+ 30%,38% {left:33%;bottom:15px}
+ 53%,61% {left:72%;bottom:8px}
+ 79%,83% {left:25%;bottom:11px}
+}
+@media(max-width:480px){
+ #hangar.front-bay .paper > .fluffy-spot{min-height:72px}
+ #hangar.front-bay .fluffy-spot .fluffy-pet{width:48px;height:44px}
+}
+
+/* Match size to depth, without shrinking the touch target. */
+#hangar.front-bay .fluffy-figure {animation:fluffy-face 15s step-end infinite,fluffy-depth 15s cubic-bezier(.52,.03,.47,.98) infinite;transform-origin:50% 100%}
+#hangar.front-bay .fluffy-shadow {animation:fluffy-pad-shadow 1.06s ease-in-out infinite,fluffy-depth 15s cubic-bezier(.52,.03,.47,.98) infinite}
+#hangar.front-bay .fluffy-pet[data-mood] :is(.fluffy-figure,.fluffy-shadow),#hangar.front-bay .fluffy-pet:focus-visible :is(.fluffy-figure,.fluffy-shadow){animation-play-state:paused}
+@keyframes fluffy-depth{0%,11%,100%{scale:1.08}30%,38%{scale:.70}53%,61%{scale:.94}79%,83%{scale:.81}}
