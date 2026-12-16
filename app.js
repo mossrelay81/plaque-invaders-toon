@@ -145,6 +145,7 @@ function brushSlot(now=new Date()){
  const gameWindowEnds=Math.min(openedAt+GAME_WINDOW_MS,cutoffAt);
  const gameEndsAtCutoff=cutoffAt===gameWindowEnds;
  let gameWindowLocked=false;
+ const isParentAccess=()=>window.NightShift?.parentAccess?.()===true;
  const gameWindowRemaining=()=>Math.max(0,gameWindowEnds-Date.now());
  function visibleStreak(slot,mask,ledger){
  const index=slotIndex(slot);
@@ -341,6 +342,7 @@ function rankView(){
  }
 }
 function applyWeeklyRank(now=Date.now()){
+ if(isParentAccess())return;
  // Use the latest saved revision, and commit the rank and its crystal grant together.
  const first=!save.rank, before=save.rank, {state,prizes}=rankEngine.advance(before,now);
  if(!first&&!prizes.length){rankView();return;}
@@ -379,7 +381,8 @@ function updateBrushDeck(){
  const next=slot.time<MORNING_START?'today at 7:00 am':slot.time<EVENING_START&&!(mask&2)?'today at 5:00 pm':'tomorrow at 7:00 am';
  app.dataset.brushLight=slot.light;
  $('streak').textContent=chain;
- button.textContent=save.cargo?'Open mission cargo':ready?(slot.bit===1?'Launch morning mission':'Launch evening mission'):slot.available&&done?(save.excusedSlots[slot.day]&slot.bit?'Brushing slot excused':'Brushing slot complete'):'Brush launch closed';
+ button.disabled=isParentAccess()||button.disabled;
+ button.textContent=isParentAccess()?'Brushing unavailable in parent access':save.cargo?'Open mission cargo':ready?(slot.bit===1?'Launch morning mission':'Launch evening mission'):slot.available&&done?(save.excusedSlots[slot.day]&slot.bit?'Brushing slot excused':'Brushing slot complete'):'Brush launch closed';
  button.setAttribute('aria-disabled',String(locked));
  const tooLateHere=slot.available&&!done&&!canFit&&slot.remaining>=MIN_LAUNCH_REMAIN;
  const salvageBonus=kits.salvageAt(activeKit().salvager,5);
@@ -453,7 +456,7 @@ const runOpening=()=>{
  const home=$('home');home.classList.remove?.('feature-reel');void home.offsetWidth;home.classList.add('feature-reel');
 };
 const go = (view, focus) => {
- if(gameWindowLocked&&view!=='sortie-lock')return;
+ if(!isParentAccess()&&gameWindowLocked&&view!=='sortie-lock')return;
  const previous=app.dataset.view;
  for (const section of document.querySelectorAll('.screen')) section.hidden=section.id!==view;
  app.dataset.view=view;
@@ -624,7 +627,7 @@ function startCels(){
  filmFrame=requestAnimationFrame(animate);
 }
 function launch() {
- if(asleep()||checkGameWindow()||run)return;
+ if(isParentAccess()||asleep()||checkGameWindow()||run)return;
  refreshSavedDeck();applyWeeklyRank();
  if(save.cargo){score?.pause();debrief(false);return;}
  const slot=brushSlot();
@@ -772,7 +775,7 @@ function debrief(opened) {
  go('debrief',opened?'debrief-home':'claim');
 }
 function claim() {
- if(asleep()||!save.cargo)return;
+ if(isParentAccess()||asleep()||!save.cargo)return;
  const {amount,bonus,chain,salvaged}=save.cargo;
  save.gems+=amount;save.cargo=null;persist();deck();
  $('reward-text').textContent='+'+amount+' crystals';
@@ -1120,6 +1123,7 @@ function closeGameWindow(){
  go('sortie-lock',asleep()?null:'sortie-title');
 }
 function checkGameWindow(){
+ if(isParentAccess())return false;
  if(gameWindowLocked)return true;
  const remaining=gameWindowRemaining();
  if(remaining<=0){closeGameWindow();return true;}
@@ -1221,6 +1225,7 @@ function previewExcuse(day,requested){
  return {day,requested,mask,credit,missed,restored,priorStreak,streak,balance:save.gems,after};
 }
 
+let verifyExistingPasscode;
 if(window.PlaqueParentControls){
  const paidOwned=()=>{
   const result=[];
@@ -1279,12 +1284,18 @@ if(window.PlaqueParentControls){
   save=next;deck();
   return {message};
  }
- window.PlaqueParentControls.mount({snapshot,apply:parentApply,saveKey:()=>KEY,excuseDayStatus,previewExcuse});
+ verifyExistingPasscode=window.PlaqueParentControls.mount({snapshot,apply:parentApply,saveKey:()=>KEY,excuseDayStatus,previewExcuse});
  delete window.PlaqueParentControls;
 }
 
 window.NightShift?.install({
  theme:'plaque',
+ verifyParent:verifyExistingPasscode,
+ onParentEnter(){go('home','hangar-open');updateBrushDeck();},
+ onParentExit(){
+  if(gameWindowRemaining()<=0){if(gameWindowLocked)go('sortie-lock','sortie-title');else closeGameWindow();}
+  else updateBrushDeck();
+ },
  title:'Squadron lights out',
  text:'The squadron are fast asleep. Park your toothbrush and go to bed too!',
  image:'sleep-plaque.webp',
@@ -1310,5 +1321,10 @@ window.NightShift?.install({
   syncAudio();updateBrushDeck();suspendEpisode();
  }
 });
+if(verifyExistingPasscode){
+ const entry=document.createElement('button');entry.type='button';entry.className='secondary';entry.textContent='Parent access';
+ entry.addEventListener('click',()=>window.NightShift?.requestParent?.());
+ $('sortie-lock-next').after(entry);
+}
 if(!asleep())applyWeeklyRank();
 startOpening();

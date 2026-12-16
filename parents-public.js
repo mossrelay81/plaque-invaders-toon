@@ -206,6 +206,21 @@
    if(result.error){message.textContent=result.error;return;}
    diskBaseline=readDisk();refresh();message.textContent=result.message;(change.kind==='excuse'?message:amount).focus();
   });
+  let passcodeCheckPending=false;
+  return async function verifyExistingPasscode(code){
+   if(!/^\d{6}$/.test(code)||passcodeCheckPending||verifying)return 'Enter your existing six-digit passcode.';
+   const seconds=Math.ceil((localLimits().until-Date.now())/1000);
+   if(seconds>0)return 'Too many tries. Try again in '+seconds+' seconds.';
+   passcodeCheckPending=true;
+   try{
+    if(!exists())return 'Set a Parent Centre passcode during normal hours first.';
+    if(await matches(code)){saveLimits({failures:0,until:0});return true;}
+    const failures=localLimits().failures+1;
+    saveLimits(failures>=maxAttempts?{failures:0,until:Date.now()+lockMs}:{failures,until:0});
+    return failures>=maxAttempts?'Too many tries. Try again in 30 seconds.':'Incorrect passcode.';
+   }catch{return 'This browser could not verify your passcode.';}
+   finally{passcodeCheckPending=false;}
+  };
  }
  window.PlaqueParentControls={mount};
 })();
