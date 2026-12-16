@@ -281,8 +281,15 @@ window.PlaqueScore = function (announce) {
     if(n===4&&mode!=='boss'){freeze();mode='boss';note=0;threat=0;resume();}
   };
   const pressure=n=>{threat=Math.min(1,Math.max(0,n));};
+  let lastAlienCue=-Infinity;
   function fx(kind){
-    if(!fxOn||!ac||ac.state!=='running')return;
+    if(!fxOn)return;
+    const alien=kind==='alienA'||kind==='alienB'||kind==='alienC';
+    if(alien&&(!ac||ac.state!=='running')){
+      unlock();if(ac&&ac.state!=='running')ac.resume().then(()=>{if(ac.state==='running')fx(kind);}).catch(()=>{});
+    }
+    if(!ac||ac.state!=='running')return;
+    if(alien){if(ac.currentTime-lastAlienCue<.28)return;lastAlienCue=ac.currentTime;}
     const t=ac.currentTime+.008;
     switch(kind){
       case 'player':play(t,1320,240,.115,.15,'sawtooth',fxBus);play(t+.012,710,178,.16,.105,'triangle',fxBus);grit(t,.031,.049,'highpass',3300,fxBus);break;
@@ -321,6 +328,17 @@ window.PlaqueScore = function (announce) {
         grit(t+.09,.39,.18,'bandpass',1900,fxBus);grit(t+.36,.48,.19,'lowpass',850,fxBus);
         play(t+.29,83,23,.99,.23,'triangle',fxBus);grit(t+.81,.47,.104,'lowpass',480,fxBus);
         break;
+      case 'alienA':
+      case 'alienB':
+      case 'alienC': {
+       const seed=kind==='alienA'?410:kind==='alienB'?322:512;
+       play(t,seed*.58,seed*.94,.104,.032,'sine',fxBus);
+       play(t+.046,seed*1.18,seed*2.55,.136,.075,'triangle',fxBus);
+       play(t+.081,seed*2.04,seed*.92,.149,.027,'sine',fxBus);
+       play(t+.171,seed*1.42,seed*.64,.126,.042,'triangle',fxBus);
+       grit(t+.052,.105,.021,'bandpass',seed*3.8,fxBus);
+       break;
+      }
       case 'roll':play(t,210,560,.22,.10,'triangle',fxBus);break;
       case 'charge':play(t,252,620,.26,.14,'triangle',fxBus);play(t+.14,800,1300,.19,.08,'sine',fxBus);break;
       case 'cue':[523,659,784].forEach((n,i)=>play(t+i*.08,n,0,.24,.22,'sine',fxBus));break;

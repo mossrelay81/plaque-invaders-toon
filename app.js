@@ -480,6 +480,12 @@ const syncAudio=()=>{
  score?.configure(!asleep()&&save.music&&!save.muted,!asleep()&&save.sound&&!save.muted);
 };
 const unlock=()=>{if(!asleep()&&!save.muted&&(save.sound||save.music))score?.unlock();};
+$('hangar')?.addEventListener('fluffy-chirp',event=>{
+ const kind=event.detail;
+ if(asleep()||save.muted||!save.sound||document.hidden||$('hangar').hidden||!['alienA','alienB','alienC'].includes(kind))return;
+ score?.fx(kind);
+});
+
 const intro=$('title-play'), episodeAudio=$('episode-audio');
 const musicAllowed=()=>save.music&&!save.muted;
 const openingPlaying=()=>musicAllowed()&&openingStarted&&app.dataset.audio==='running'&&!document.hidden;
