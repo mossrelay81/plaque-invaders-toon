@@ -44,3 +44,66 @@
 #home .cover>.emily-cover-plate{display:none}
 [data-pilot-profile="driver"] #home .cover>.emily-cover-plate{display:block!important;position:absolute;inset:0;width:100%;height:100%;max-width:none;transform:none;opacity:1;animation:none;filter:none}
 #emily-garage .emily-cover{display:block;height:auto;aspect-ratio:1.32}
+/* Full-bleed driver view; no layout changes for the space pilots. */
+#cabinet[data-pilot-profile="driver"]:is([data-view="mission"],[data-view="emily-camp"]){width:100%;max-width:none}
+#cabinet[data-pilot-profile="driver"][data-view="mission"] #mission{
+ display:block;position:relative;width:100%;height:100dvh;min-height:100dvh;padding:0;overflow:hidden;background:#696e60
+}
+#cabinet[data-pilot-profile="driver"] #mission :is(.hud,.comms,#phase-card){display:none!important}
+#cabinet[data-pilot-profile="driver"] #emily-road{
+ display:block!important;position:absolute;inset:0;height:auto;min-height:0;padding:0;
+ background:#6d7768 url("./emily-art/quantocks.webp?v=1") center/cover no-repeat;
+}
+#cabinet[data-pilot-profile="driver"] #emily-canvas{width:100%;height:100%;display:block;touch-action:none}
+#cabinet[data-pilot-profile="driver"] .emily-road-copy{
+ inset:calc(env(safe-area-inset-top,0px) + 15px) max(16px,env(safe-area-inset-right,0px)) auto max(16px,env(safe-area-inset-left,0px));
+ display:grid;gap:.6rem;
+}
+#emily-region{font:800 clamp(.68rem,2.4vw,.9rem)/1.25 system-ui;letter-spacing:.095em;text-transform:uppercase;border:0;border-inline-start:3px solid #edb460;background:#202026cc;padding:.58rem .84rem;box-shadow:0 4px 20px #2222}
+#emily-line{margin-top:.1rem;padding:.54rem .74rem;max-width:min(83%,370px);font:750 clamp(.8rem,3.6vw,1.04rem)/1.25 system-ui;border-radius:.6rem .6rem .6rem 0;box-shadow:0 4px 0 #28233188;background:#f7e8c9;color:#322739}
+#cabinet[data-pilot-profile="driver"] .emily-controls{inset:auto max(16px,env(safe-area-inset-right,0px)) calc(60px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#cabinet[data-pilot-profile="driver"] .emily-controls button{
+ min-width:clamp(56px,18vw,114px);min-height:56px;background:#292735dc;border:1px solid #eee0c8;border-radius:.75rem;
+ font-size:1.31rem;box-shadow:0 4px #130e2390;touch-action:manipulation
+}
+#cabinet[data-pilot-profile="driver"] .emily-controls button:active{background:#e4c18a;color:#251b2b;transform:translateY(2px)}
+#cabinet[data-pilot-profile="driver"] #mission .mission-actions{
+ position:absolute;z-index:4;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:0;right:0;
+ display:flex;justify-content:center;gap:.55rem;margin:0;pointer-events:none
+}
+#cabinet[data-pilot-profile="driver"] #mission .mission-actions button{
+ pointer-events:auto;min-height:44px;background:#222131d9;color:#fff3de;border:1px solid #eee0c886;padding:.4rem .8rem;font-size:.78rem
+}
+#cabinet[data-pilot-profile="driver"] #emily-camp:not([hidden]){
+ position:relative;display:grid;align-items:end;isolation:isolate;min-height:100dvh;padding:0;overflow:hidden;
+ background:#363341 url("./emily-art/dorset.webp?v=1") center/cover no-repeat
+}
+#emily-camp .emily-paper{
+ display:contents;background:transparent!important
+}
+#emily-camp .emily-owner{
+ position:absolute;inset:0;border:0;border-radius:0;margin:0;background:transparent;pointer-events:none;z-index:-1
+}
+#emily-camp .emily-owner img{width:100%;height:100%;object-fit:cover;object-position:50% 47%}
+#emily-camp .emily-camp-panel{
+ padding:1.3rem max(1rem,env(safe-area-inset-left,0px)) calc(1rem + env(safe-area-inset-bottom,0px));
+ color:#fff1d7;background:linear-gradient(0deg,#201926 25%,#211926eb 74%,#21192681 100%);text-shadow:0 2px #292030;
+}
+#emily-camp .emily-camp-panel>*{max-width:37rem;margin-left:auto;margin-right:auto}
+#emily-camp .emily-camp-panel h2{margin-bottom:.35rem;font-size:clamp(1.55rem,6.8vw,2.85rem)}
+#emily-camp #emily-camp-copy{margin-top:0;font-size:clamp(.91rem,4vw,1.1rem)}
+#emily-camp .emily-camp-actions{margin:.75rem auto .5rem;gap:.5rem}
+#emily-camp .emily-camp-actions button.primary{min-height:58px;flex:1;background:#f2b266;color:#282034;border:0;text-shadow:none}
+#emily-camp .emily-camp-actions button.primary:active{transform:scale(.97)}
+#emily-food-arc{position:absolute;left:50%;bottom:16%;font-size:2.6rem;pointer-events:none;z-index:2;filter:drop-shadow(0 2px 2px #30273788)}
+#emily-food-arc.fly{animation:emily-food-flight .28s ease-out both}
+@keyframes emily-food-flight{0%{transform:translate(-50%,25px) scale(1.5) rotate(-18deg)}100%{transform:translate(-50%,-34dvh) scale(.7) rotate(370deg);opacity:0}}
+#emily-camp #emily-apron{inset:48% 27% auto;width:46%;font-size:clamp(1.25rem,5vw,3rem)}
+#emily-camp #emily-prize{font-size:clamp(1rem,4.8vw,1.5rem);color:#fff0b0;font-weight:900}
+#emily-camp .emily-camp-panel [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){#emily-food-arc.fly{animation:none;opacity:0}}
+
+#emily-route-pips{display:flex;gap:.27rem}
+#emily-route-pips i{width:16px;height:3px;border-radius:4px;background:#fff2d775}
+#emily-route-pips i.on{background:#ffce82}
+#emily-camp #emily-hit-meter{display:block;width:100%;margin-bottom:.55rem;accent-color:#ffad62;height:.65rem}

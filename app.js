@@ -409,7 +409,7 @@ function updateBrushDeck(){
  const salvageBonus=kits.salvageAt(activeKit().salvager,5);
  const message=ready?(flatBrushReward()?'Next brush reward: 100 ◆':'Next brush reward: '+(BASE_CRYSTALS+chain+salvageBonus)+' ◆'+(salvageBonus?' ('+salvageBonus+' salvage)':'')):save.cargo?'Your earned cargo is ready.':tooLateHere?'Not enough time for a full brush. Reopen the game to try again.':(slot.available&&!done?'Not enough time for a full brush. ':'')+'Next brush window: '+next+' UK.';
  const status=(performance.now()<expiredNoticeUntil?'Brush window ended. ':'')+message;
- const visibleStatus=isEmily()?(save.emilyCampReady?'The campsite owner is waiting.':ready?'Emily’s ready for a two-minute coastal drive.':done?'Drive complete for this window.':message):status;
+ const visibleStatus=isEmily()?(save.emilyCampReady?'The campsite owner is waiting.':ready?'Two-minute coastal run. Dodge the animals, then face the campsite owner.':message):status;
  if(isEmily()&&!isParentAccess()) {if(save.emilyCampReady||ready)button.setAttribute('aria-disabled','false');button.textContent=save.emilyCampReady?'Return to the campsite':ready?'Start Emily':'Drive unavailable';}
  if(label.textContent!==visibleStatus)label.textContent=visibleStatus;
  timer.hidden=isAdult()||!slot.available||!slot.showCutoff;
@@ -481,6 +481,7 @@ const runOpening=()=>{
 const go = (view, focus) => {
  if(!isAdult()&&!isParentAccess()&&gameWindowLocked&&view!=='sortie-lock')return;
  const previous=app.dataset.view;
+ if(isEmily()&&!['mission','emily-camp'].includes(view))window.EmilyChase?.stop();
  for (const section of document.querySelectorAll('.screen')) section.hidden=section.id!==view;
  app.dataset.view=view;
  if(view==='home'){refreshSavedDeck();applyWeeklyRank();runOpening();if(previous!=='intro')startOpening();setOpeningState();}
@@ -688,13 +689,25 @@ function launch() {
  resetClock();tickId=setInterval(tick,90);tick();
 }
 const emilyRoad=window.EmilyRoad;
-let emilyFood=new Set();
+let emilyHits=0,emilyFrame=0;
+const EMILY_HITS=8;
+const emilyMusic=()=>save.music&&!save.muted&&!document.hidden;
+const emilyEffects=()=>save.sound&&!save.muted&&!document.hidden;
 function startEmily(slot){
  score?.pause();unlock();
  run={slot,mode:'brush',until:performance.now()+MISSION_MS,remain:0,paused:false,lane:null,lastText:''};
  mission.dataset.held='false';$('phase-card').hidden=true;$('mission-cutoff').hidden=true;
  $('pause').disabled=false;$('abort').disabled=false;$('pause').textContent='Pause';$('pause').setAttribute('aria-pressed','false');
- go('mission','pause');resetClock();tickId=setInterval(tick,90);tick();
+ go('mission','emily-left');window.EmilyChase?.start('road',emilyMusic());resetClock();tickId=setInterval(tick,90);tick();
+ if(emilyFrame)cancelAnimationFrame(emilyFrame);
+ emilyFrame=requestAnimationFrame(drawEmily);
+}
+function drawEmily(stamp){
+ if(!isEmily()||!run||app.dataset.view!=='mission'){emilyFrame=0;return;}
+ emilyFrame=requestAnimationFrame(drawEmily);
+ if(document.hidden||run.paused||stamp-(run.lastFrame??-100)<32)return;
+ run.lastFrame=stamp;
+ paintEmily(Math.max(0,MISSION_MS-(run.until-performance.now())));
 }
 function tickEmily(){
  if(!validRunSlot(run.slot)){endExpiredBrush();return;}
@@ -704,50 +717,64 @@ function tickEmily(){
   save.total++;save.emilyCampReady=true;persist();resetClock();run=null;
   openEmilyCamp();return;
  }
- const secs=Math.ceil(left/1000);
- $('timer').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');
- const q=Math.min(4,Math.floor(ms/SECTION_MS)),phase=ms%SECTION_MS,front=q===4;
- const part=front?Math.min(1,Math.floor(phase/12000)):Math.min(2,Math.floor(phase/8000));
- const cue=front?(part===0?'Brush top front teeth':'Brush bottom front teeth'):'Brush '+cues[q].charAt(0).toLowerCase()+cues[q].slice(1);
- if($('cue').textContent!==cue){$('cue').textContent=cue;$('cue-detail').textContent=front?frontHints[part]:'Brush the '+surfaces[part].toLowerCase()+'. Emily can steer herself.';setMouth(q,front?part:-1);}
- if(run.q!==q){run.q=q;[...$('quarters').children].forEach((el,i)=>{el.className=i<q?'done':i===q?'active':'';});}
  const zone=emilyRoad?.segment(ms), hazard=emilyRoad?.hazardAt(ms);
- const status=zone?zone.place+' · '+zone.weather:'South West coastal route';
- const line=hazard?.depth>.62?'After you, '+hazard.animal+'.':zone?.line??'Come on, Emily!';
+ const stage=String(Math.min(5,1+Math.floor(ms/24000)));
+ const status=zone?stage+' / 5 · '+zone.place+' · '+zone.weather:'South West coastal route';
+ const obstacle=hazard?.depth>.58;
+ const blocking=obstacle&&hazard.lane===(run.lane??0);
+ const line=obstacle?(blocking?'Braking for the '+hazard.animal+'! Go round.':'After you, '+hazard.animal+'.'):zone?.line??'Come on, Emily!';
  if($('emily-region').textContent!==status)$('emily-region').textContent=status;
  if(run.lastText!==line){run.lastText=line;$('emily-line').textContent=line;}
- $('call-sign').textContent='EMILY • STAGE '+(q+1)+' OF 5';
- $('brush-charge').firstElementChild?.style.setProperty('width',String(phase/SECTION_MS*100)+'%');
+ if(run.q!==stage){run.q=stage;[...$('emily-route-pips').children].forEach((el,i)=>el.className=(i+1<=Number(stage)?'on':''));}
+ if(!window.EmilyCinema)paintEmily(ms);
+}
+function paintEmily(ms){
  const cvs=$('emily-canvas'),ctx=cvs.getContext?.('2d');
- if(ctx){const w=Math.max(240,Math.min(720,cvs.clientWidth||360)),h=Math.max(200,Math.min(650,cvs.clientHeight||330));
-  if(cvs.width!==w||cvs.height!==h){cvs.width=w;cvs.height=h;}
-  const desired=run.lane??0, safe=emilyRoad.steer(desired,hazard);
-  const calm=save.motion||episodeMotion?.matches;
-  run.position=calm?safe:(run.position??0)*.66+safe*.34;
-  emilyRoad.paint(ctx,w,h,ms,run.position,$('emily-registration').textContent,calm);
- }
+ if(!ctx)return;
+ const w=Math.max(240,Math.min(1280,cvs.clientWidth||360)),h=Math.max(200,Math.min(1100,cvs.clientHeight||820));
+ const dpr=Math.min(1.65,Math.max(1,window.devicePixelRatio||1));
+ const px=Math.round(w*dpr),py=Math.round(h*dpr);
+ if(cvs.width!==px||cvs.height!==py){cvs.width=px;cvs.height=py;}
+ ctx.setTransform?.(dpr,0,0,dpr,0,0);
+ const hazard=emilyRoad?.hazardAt(ms),wanted=run.lane??0;
+ const braking=hazard?.depth>.58&&hazard.lane===wanted;
+ const calm=save.motion||episodeMotion?.matches;
+ const delta=Math.max(0,Math.min(80,ms-(run.lastSceneTime??ms)));
+ run.lastSceneTime=ms;run.travelTime=(run.travelTime??0)+delta*(braking?.24:1);
+ run.position=calm?wanted:(run.position??0)*.79+wanted*.21;
+ (window.EmilyCinema??emilyRoad)?.paint(ctx,w,h,ms,run.position,$('emily-registration').textContent,calm,{braking,travelTime:run.travelTime});
 }
 function openEmilyCamp(){
- emilyFood=new Set();$('emily-owner').classList.remove('splat','runaway');$('emily-apron').textContent='';
+ emilyHits=0;const owner=$('emily-owner');owner.classList.remove('splat','runaway');$('emily-apron').textContent='';
  $('emily-camp-copy').textContent='“You lot again? That’ll be double for the pitch!”';
- $('emily-beans').disabled=false;$('emily-sausages').disabled=false;
- $('emily-prize').hidden=true;go('emily-camp','emily-beans');
+ $('emily-chuck').disabled=false;$('emily-chuck').textContent='Chuck Food!';
+ $('emily-hit-meter').value=0;$('emily-hit-meter').hidden=false;$('emily-prize').hidden=true;
+ $('emily-food-arc').classList.remove('fly');
+ go('emily-camp','emily-chuck');window.EmilyChase?.start('camp',emilyMusic());
 }
-function emilyToss(food){
- if(!isEmily()||asleep()||isParentAccess()||checkGameWindow()||app.dataset.view!=='emily-camp'||!save.emilyCampReady||emilyFood.has(food))return;
- emilyFood.add(food);$('emily-'+food).disabled=true;
- const owner=$('emily-owner');owner.classList.remove('splat');void owner.offsetWidth;owner.classList.add('splat');
- $('emily-apron').textContent=food==='beans'?'🫘 SPLAT!':'🫘 🌭 SPLAT!';
- $('emily-camp-copy').textContent=food==='beans'?'“My clean apron!”':'“Those aren’t even real sausages!”';
- if(emilyFood.size===2){
-  save.emilyPasses++;save.emilyCampReady=false;persist();
-  owner.classList.add('runaway');$('emily-apron').textContent='🫘 🌭 🫘 SPLAT!';
-  $('emily-camp-copy').textContent='Covered in supper, he bursts into tears and legs it.';
-  $('emily-prize').hidden=false;$('emily-pass-count').textContent=String(save.emilyPasses);
- }else $('emily-'+(food==='beans'?'sausages':'beans')).focus({preventScroll:true});
+function emilyToss(){
+ if(!isEmily()||asleep()||isParentAccess()||checkGameWindow()||app.dataset.view!=='emily-camp'||!save.emilyCampReady)return;
+ emilyHits++;
+ const food=['🫘','🌭','🥫'],pick=food[(emilyHits-1)%food.length];
+ const owner=$('emily-owner'),arc=$('emily-food-arc');
+ arc.textContent=pick;arc.classList.remove('fly');void arc.offsetWidth;arc.classList.add('fly');
+ owner.classList.remove('splat');void owner.offsetWidth;owner.classList.add('splat');
+ $('emily-apron').textContent=Array.from({length:Math.min(emilyHits,6)},(_,i)=>food[i%3]).join(' ');
+ $('emily-hit-meter').value=emilyHits;
+ if(emilyHits<EMILY_HITS){
+  window.EmilyChase?.splat(emilyEffects());
+  if(emilyHits===3)$('emily-camp-copy').textContent='“My clean apron!”';
+  if(emilyHits===6)$('emily-camp-copy').textContent='“Those aren’t even real sausages!”';
+  return;
+ }
+ save.emilyPasses++;save.emilyCampReady=false;persist();
+ owner.classList.add('runaway');$('emily-chuck').disabled=true;$('emily-hit-meter').hidden=true;
+ $('emily-camp-copy').textContent='Covered in supper, he bursts into tears and legs it.';
+ $('emily-prize').hidden=false;$('emily-pass-count').textContent=String(save.emilyPasses);
+ window.EmilyChase?.fanfare(emilyMusic()||emilyEffects());
+ $('emily-back').focus({preventScroll:true});
 }
-$('emily-beans').onclick=()=>emilyToss('beans');
-$('emily-sausages').onclick=()=>emilyToss('sausages');
+$('emily-chuck').onclick=emilyToss;
 function emilySteer(dir){
  if(isEmily()&&run?.mode==='brush'&&!run.paused&&!asleep()&&!checkGameWindow())run.lane=Math.max(-1,Math.min(1,(run.lane??0)+dir));
 }
@@ -853,7 +880,7 @@ function pause(force) {
   if(run.paused){endCels();paintFilm(run.remain);}else startCels();
  }
  if(run.paused){window.PlaqueHaptics?.stop();score?.pause();}else if(run.mode==='brush'||run.mode==='count'&&openingStarted)score?.resume();
- if(isEmily())score?.pause();
+ if(isEmily()){score?.pause();if(run.paused)window.EmilyChase?.stop();else window.EmilyChase?.start('road',emilyMusic());}
  if(!run.paused)tick();
 }
 // Save when the timer finishes, not when the animation or reward is opened.
@@ -1153,6 +1180,7 @@ function renderPilotProfile(){
  document.title=isEmily()?'Plaque Invaders: Emily’s Coastal Run':legendary?'Plaque Invaders: Legendary Edition':'Plaque Invaders';
  $('emily-road').hidden=!isEmily();
  $('hangar-open').textContent=isEmily()?'Emily’s garage':'Hangar';
+ $('settings-progress-info').textContent=isEmily()?'coastal runs completed. Progress stays on this device.':'missions completed. The game doesn’t detect or record brushing. Progress stays on this device.';
  $('mission-serial').textContent=isEmily()?'EMILY • COASTAL RUN':'TOOTHRUSH';
  $('main-mast').hidden=isEmily(); $('emily-mast').hidden=!isEmily();
  if(isEmily())$('emily-pass-count').textContent=String(save.emilyPasses);
@@ -1224,7 +1252,7 @@ function refreshFlightDeck(){
  if(!run&&!purchaseDialog.open&&!fitting.open&&app.dataset.view!=='sortie-lock'&&!asleep())applyWeeklyRank();
 }
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){if(run)pause(true);else score?.pause();setOpeningState();}
+ if(document.hidden){if(isEmily())window.EmilyChase?.stop();if(run)pause(true);else score?.pause();setOpeningState();}
  else {
   refreshFlightDeck();
   if(!run&&['intro','home'].includes(app.dataset.view))startOpening();
