@@ -13,7 +13,7 @@
 
  let parentUntil=0,promptOpen=false,session=0,exit=null;
  const parentAccess=()=>parentUntil>Date.now()&&!document.hidden;
- const closed=(time)=>!parentAccess()&&(promptOpen||scheduled(time));
+ const closed=(time)=>!options?.isExempt?.()&&!parentAccess()&&(promptOpen||scheduled(time));
  function endParent(){
   session++;const was=parentUntil>0;parentUntil=0;
   if(exit)exit.hidden=true;
@@ -77,6 +77,16 @@
   const heading=label('h1','night-shift-title',options.title||'Lights out');heading.id='night-shift-title';
   const detail=label('p','night-shift-detail',options.text||'Everyone is fast asleep. Go to bed too!');detail.id='night-shift-copy';
   copy.append(label('p','night-shift-kicker','☾   Lights out'),heading,detail,label('p','night-shift-hours','Back at 7am · UK time'));
+  if(Array.isArray(options.alternateProfiles)&&typeof options.onAlternateProfile==='function'){
+   const alternate=label('div','night-shift-alternate','');
+   for(const profile of options.alternateProfiles){
+    const button=label('button','secondary',profile.label);button.type='button';
+    button.dataset.adultEntry=profile.id;
+    button.addEventListener('click',()=>{promptOpen=false;options.onAlternateProfile(profile.id);});
+    alternate.append(button);
+   }
+   copy.append(alternate);
+  }
   if(typeof options.verifyParent==='function'){
    exit=label('button','night-shift-parent-exit','Lock parent access');exit.type='button';exit.hidden=true;
    exit.style.cssText='position:fixed;left:.5rem;bottom:.5rem;z-index:9999;font-size:.8rem;padding:8px 12px';
@@ -102,12 +112,12 @@
    document.addEventListener('visibilitychange',()=>{if(document.hidden)endParent()});
   }
   view.append(image,copy);view.addEventListener('cancel',e=>e.preventDefault());
-  view.addEventListener('keydown',e=>{if(locked&&(e.key==='Escape'||(e.key==='Tab'&&!options.verifyParent)))e.preventDefault();});
+  view.addEventListener('keydown',e=>{if(locked&&(e.key==='Escape'||(e.key==='Tab'&&!options.verifyParent&&!options.alternateProfiles?.length)))e.preventDefault();});
   const ready=()=>{document.body.append(view);if(exit)document.body.append(exit);if(!closed())delete document.documentElement.dataset.nightClosed;check();};
   if(document.body)ready();else document.addEventListener('DOMContentLoaded',ready,{once:true});
   for(const event of ['pageshow','focus'])window.addEventListener(event,check);
   document.addEventListener('visibilitychange',check);
  }
  if(closed())document.documentElement.dataset.nightClosed='true';
- window.NightShift=Object.freeze({closed,install,check:wake,parentAccess,requestParent});
+ window.NightShift=Object.freeze({closed,install,check:wake,parentAccess,requestParent,endParent});
 })();

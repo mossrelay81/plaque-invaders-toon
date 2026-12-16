@@ -34,11 +34,11 @@ for(const [time,bit] of [['07:10',1],['17:10',2]]){
  store.set('plaque-active-pilot-v1','cadet');
  let t=boot();
  assert.equal(t.js('brushSlot().bit'),bit);
- assert.equal(t.node('sortie-time').textContent,'8:00');
+ assert.equal(t.node('sortie-time').textContent,'5:00');
  assert.equal(t.js('MISSION_MS'),120000);
- wall+=300001;assert.equal(t.js('checkGameWindow()'),false);
- wall+=179999;assert.equal(t.js('checkGameWindow()'),true);
- assert.match(t.node('sortie-lock-detail').textContent,/8 minutes/);
+ wall+=299999;assert.equal(t.js('checkGameWindow()'),false);
+ wall+=1;assert.equal(t.js('checkGameWindow()'),true);
+ assert.match(t.node('sortie-lock-detail').textContent,/5 minutes/);
 }
 wall=Date.parse('2026-12-18T07:58:00Z');let t=boot();
 assert.equal(t.node('sortie-time').textContent,'2:00');
@@ -46,16 +46,29 @@ assert.equal(t.js('gameEndsAtCutoff()'),true);
 assert.equal(t.js('gameWindowRemaining()<MIN_LAUNCH_REMAIN'),true);
 wall+=120000;assert.equal(t.js('checkGameWindow()'),true);
 assert.match(t.node('sortie-lock-detail').textContent,/scheduled/);
-wall=Date.parse('2026-12-18T07:10:00Z');
-store.set('plaque-active-pilot-v1','ben');t=boot();
-assert.equal(t.node('sortie-time').textContent,'5:00');
-wall+=300000;assert.equal(t.js('checkGameWindow()'),true);
-assert.match(t.node('sortie-lock-detail').textContent,/5 minutes/);
+
+for(const id of ['ben','driver']){
+ wall=Date.parse('2026-12-18T23:57:00Z');
+ store.set('plaque-active-pilot-v1',id);t=boot();
+ assert.equal(t.node('sortie-clock').hidden,true);
+ wall+=360001;assert.equal(t.js('checkGameWindow()'),false);
+ assert.equal(t.js('gameWindowRemaining()'),Infinity);
+ assert.equal(t.node('brush-window-countdown').hidden,true);
+ assert.equal(t.js('validRunSlot({unrestricted:true})'),true);
+}
 wall=Date.parse('2026-12-18T07:10:00Z');
 store.set('plaque-active-pilot-v1','cadet');t=boot();
 wall+=120000;
 t.js("app.dataset.view='home';profileDialog.showModal();selectPilot('ben')");
-assert.equal(t.node('sortie-time').textContent,'3:00');
+assert.equal(t.node('sortie-clock').hidden,true);
 t.js("profileDialog.showModal();selectPilot('cadet')");
-assert.equal(t.node('sortie-time').textContent,'6:00');
-console.log('PASS: 8 minutes for cadet, 5 for Ben, no reset on profile switch, scheduled cutoff and brush duration preserved.');
+assert.equal(t.node('sortie-time').textContent,'3:00');
+wall+=180000;
+assert.equal(t.js('checkGameWindow()'),true);
+t.js("selectPilot('driver',true)");
+assert.equal(t.node('cabinet').dataset.view,'home');
+assert.equal(t.js('checkGameWindow()'),false);
+t.js("profileDialog.showModal();selectPilot('cadet')");
+assert.equal(t.node('cabinet').dataset.view,'sortie-lock');
+assert.equal(t.js('checkGameWindow()'),true);
+console.log('PASS: 5 minutes for Oscar, uncapped adult access, no clock reset from profile hopping, scheduled cutoff and brush duration preserved.');

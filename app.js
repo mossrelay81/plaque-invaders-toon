@@ -113,6 +113,7 @@ let {save:KEY,slots:SLOT_KEY}=pilotKeys[activePilot];
 const slotMemories={cadet:Object.create(null),ben:Object.create(null),driver:Object.create(null)};
 const slotMemory=()=>slotMemories[activePilot];
 const isEmily=()=>activePilot==='driver';
+const isAdult=()=>activePilot!=='cadet';
 const pilotName=()=>isEmily()?'Road Pilot':activePilot==='ben'?'Ben':$('pilot-cadet-name').textContent;
 const UK_CLOCK=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const HOUR=3600000,MORNING_START=7*HOUR,MORNING_END=8*HOUR,EVENING_START=17*HOUR,EVENING_END=20*HOUR;
@@ -139,18 +140,18 @@ function brushSlot(now=new Date()){
  const showCutoff=!relaxed||(weekend&&evening);
  return {day,cutoffLabel,showCutoff,bit:evening?2:1,available:time>=(evening?EVENING_START:MORNING_START)&&time<end,time,end,remaining:Math.max(0,end-time),light:evening?'night':'day'};
 }
-// One wall-clock deadline per opening, not per page, profile, or launch.
- const BASE_GAME_MINUTES=5, CADET_SETUP_MINUTES=3;
- const gameWindowMinutes=()=>BASE_GAME_MINUTES+(activePilot==='cadet'?CADET_SETUP_MINUTES:0);
- const gameWindowBudget=()=>gameWindowMinutes()*60*1000;
+// Oscar's timer starts on first entry to his profile, not when an adult opens the app.
+ const gameWindowMinutes=()=>5;
+ const gameWindowBudget=()=>5*60*1000;
  const openedAt=Number.isFinite(window.PlaqueOpenedAt)?window.PlaqueOpenedAt:Date.now();
- const openingSlot=brushSlot(new Date(openedAt));
- const cutoffAt=openingSlot.available?openedAt+openingSlot.remaining:Infinity;
- const gameWindowEnds=()=>Math.min(openedAt+gameWindowBudget(),cutoffAt);
- const gameEndsAtCutoff=()=>cutoffAt===gameWindowEnds();
+ let cadetOpenedAt=isAdult()?null:openedAt;
+ const openingSlot=()=>brushSlot(new Date(cadetOpenedAt??Date.now()));
+ const cutoffAt=()=>{const slot=openingSlot();return slot.available?(cadetOpenedAt??Date.now())+slot.remaining:Infinity;};
+ const gameWindowEnds=()=>Math.min((cadetOpenedAt??Date.now())+gameWindowBudget(),cutoffAt());
+ const gameEndsAtCutoff=()=>cutoffAt()===gameWindowEnds();
  let gameWindowLocked=false;
  const isParentAccess=()=>window.NightShift?.parentAccess?.()===true;
- const gameWindowRemaining=()=>Math.max(0,gameWindowEnds()-Date.now());
+ const gameWindowRemaining=()=>isAdult()?Infinity:Math.max(0,gameWindowEnds()-Date.now());
  function visibleStreak(slot,mask,ledger){
  const index=slotIndex(slot);
  return streakThrough((slot.available||slot.time<MORNING_START)?index-(mask&slot.bit?0:1):index,ledger);
@@ -160,6 +161,7 @@ function cutoffText(slot){
  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' until '+slot.cutoffLabel+' UK';
 }
 function validRunSlot(slot){
+ if(isAdult())return slot?.unrestricted===true;
  const current=brushSlot();
  return current.available&&current.day===slot.day&&current.bit===slot.bit;
 }
@@ -394,14 +396,14 @@ function updateBrushDeck(){
  const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0,done=!!(mask&slot.bit);
  const button=$('launch'),label=$('brush-slots'),timer=$('brush-window-countdown'),chain=visibleStreak(slot,mask,ledger);
  const canFit=gameWindowRemaining()>=MIN_LAUNCH_REMAIN;
- const ready=slot.available&&slot.remaining>=MIN_LAUNCH_REMAIN&&canFit&&!done;
+ const ready=isAdult()||slot.available&&slot.remaining>=MIN_LAUNCH_REMAIN&&canFit&&!done;
  const locked=!save.cargo&&!ready;
  const next=slot.time<MORNING_START?'today at 7:00 am':slot.time<EVENING_START&&!(mask&2)?'today at 5:00 pm':'tomorrow at 7:00 am';
  app.dataset.brushLight=slot.light;
  $('streak').textContent=flatBrushReward()?'':chain;
  if($('streak').parentElement)$('streak').parentElement.hidden=flatBrushReward();
- button.disabled=isParentAccess()||button.disabled;
- button.textContent=isParentAccess()?'Brushing unavailable in parent access':save.cargo?'Open mission cargo':ready?(slot.bit===1?'Launch morning mission':'Launch evening mission'):slot.available&&done?(save.excusedSlots[slot.day]&slot.bit?'Brushing slot excused':'Brushing slot complete'):'Brush launch closed';
+ button.disabled=isParentAccess();
+ button.textContent=isParentAccess()?'Brushing unavailable in parent access':save.cargo?'Open mission cargo':ready?(isAdult()?'Launch mission':slot.bit===1?'Launch morning mission':'Launch evening mission'):slot.available&&done?(save.excusedSlots[slot.day]&slot.bit?'Brushing slot excused':'Brushing slot complete'):'Brush launch closed';
  button.setAttribute('aria-disabled',String(locked));
  const tooLateHere=slot.available&&!done&&!canFit&&slot.remaining>=MIN_LAUNCH_REMAIN;
  const salvageBonus=kits.salvageAt(activeKit().salvager,5);
@@ -410,7 +412,7 @@ function updateBrushDeck(){
  const visibleStatus=isEmily()?(save.emilyCampReady?'The campsite owner is waiting.':ready?'Emily’s ready for a two-minute coastal drive.':done?'Drive complete for this window.':message):status;
  if(isEmily()&&!isParentAccess()) {if(save.emilyCampReady||ready)button.setAttribute('aria-disabled','false');button.textContent=save.emilyCampReady?'Return to the campsite':ready?'Start Emily':'Drive unavailable';}
  if(label.textContent!==visibleStatus)label.textContent=visibleStatus;
- timer.hidden=!slot.available||!slot.showCutoff;
+ timer.hidden=isAdult()||!slot.available||!slot.showCutoff;
  timer.textContent=timer.hidden?'':cutoffText(slot);
 }
 const currentSkin=()=>classicPixelFrame;
@@ -477,7 +479,7 @@ const runOpening=()=>{
  const home=$('home');home.classList.remove?.('feature-reel');void home.offsetWidth;home.classList.add('feature-reel');
 };
 const go = (view, focus) => {
- if(!isParentAccess()&&gameWindowLocked&&view!=='sortie-lock')return;
+ if(!isAdult()&&!isParentAccess()&&gameWindowLocked&&view!=='sortie-lock')return;
  const previous=app.dataset.view;
  for (const section of document.querySelectorAll('.screen')) section.hidden=section.id!==view;
  app.dataset.view=view;
@@ -524,7 +526,7 @@ function setOpeningState(){
  episodeAudio.dataset.playing=String(playing);
 }
 function startOpening(reanimate=false){
- if(gameWindowLocked||asleep()||waitingForMorningTap||openingPaused||!musicAllowed()||document.hidden){setOpeningState();return;}
+ if((!isAdult()&&gameWindowLocked)||asleep()||waitingForMorningTap||openingPaused||!musicAllowed()||document.hidden){setOpeningState();return;}
  openingStarted=true;
  score?.title(); // Idempotent while the title is playing; recovers a gesture-blocked start.
  setOpeningState();
@@ -664,8 +666,8 @@ function launch() {
  refreshSavedDeck();applyWeeklyRank();
  if(isEmily()&&save.emilyCampReady){openEmilyCamp();return;}
  if(save.cargo){score?.pause();debrief(false);return;}
- const slot=brushSlot();
- if(!slot.available||Math.min(slot.remaining,gameWindowRemaining())<MIN_LAUNCH_REMAIN||slotIsDone(slot)){updateBrushDeck();return;}
+ const slot=isAdult()?{...brushSlot(),unrestricted:true}:brushSlot();
+ if(!isAdult()&&(!slot.available||Math.min(slot.remaining,gameWindowRemaining())<MIN_LAUNCH_REMAIN||slotIsDone(slot))){updateBrushDeck();return;}
  if(isEmily()){startEmily(slot);return;}
  mission.dataset.brushLight=film.dataset.brushLight=slot.light;
  unlock();if(!openingStarted)score?.pause();
@@ -699,7 +701,6 @@ function tickEmily(){
  if(run.paused)return;
  const left=Math.max(0,run.until-performance.now()),ms=MISSION_MS-left;
  if(left<=0){
-  if(!finishSlot(run.slot)){endExpiredBrush();return;}
   save.total++;save.emilyCampReady=true;persist();resetClock();run=null;
   openEmilyCamp();return;
  }
@@ -762,7 +763,7 @@ function tick() {
  if(isEmily()){tickEmily();return;}
  if(!validRunSlot(run.slot)){endExpiredBrush();return;}
  const wall=brushSlot();
- const cutoff=$('mission-cutoff');cutoff.hidden=!wall.showCutoff;cutoff.textContent=wall.showCutoff?cutoffText(wall):'';
+ const cutoff=$('mission-cutoff');cutoff.hidden=isAdult()||!wall.showCutoff;cutoff.textContent=cutoff.hidden?'':cutoffText(wall);
  if(run.paused)return;
  const now=performance.now();
  let left=run.until-now;
@@ -779,7 +780,7 @@ function tick() {
    if(!validRunSlot(run.slot)){endExpiredBrush();return;}
    resetClock();run.mode='finale';$('phase-card').hidden=true;recordBrush();
    if(!flatBrushReward()&&run.loadout.salvager.cost>0)$('mission-salvage').textContent='Salvage +'+kits.salvageAt(run.loadout.salvager,5)+' ◆ secured';
-   cutoff.textContent=wall.showCutoff?'Brush window met':'';mission.dataset.held='false';delete mission.dataset.front;
+   cutoff.textContent=!isAdult()&&wall.showCutoff?'Brush window met':'';mission.dataset.held='false';delete mission.dataset.front;
    $('timer').textContent='0:00';$('cue').textContent='Brushing complete!';$('cue-detail').textContent='Watch the Mega Ultra Phaser fire.';$('call-sign').textContent='ALL FIVE PHASES COMPLETE';setMouth(5);
    for(const item of $('quarters').children)item.className='done';
    $('pause').disabled=true;$('abort').disabled=true;score?.pressure(1);
@@ -857,7 +858,8 @@ function pause(force) {
 }
 // Save when the timer finishes, not when the animation or reward is opened.
 function recordBrush() {
- if(gameWindowLocked||gameWindowRemaining()<=0||!run?.slot){deck();return;}
+ if(!run?.slot||(!isAdult()&&(gameWindowLocked||gameWindowRemaining()<=0))){deck();return;}
+ if(flatBrushReward()&&run.slot.unrestricted){save.total++;save.cargo={amount:100,chain:0,salvaged:0};persist();deck();return;}
  const index=slotIndex(run.slot),chain=1+streakThrough(index-1,slotLedger());
  if(!finishSlot(run.slot)){deck();return;}
  save.total++;
@@ -1161,12 +1163,14 @@ function renderPilotProfile(){
   choice.setAttribute('aria-pressed',String(choice.dataset.profileChoice===activePilot));
  }
 }
-function selectPilot(id){
- if(!profileDialog.open||run||asleep()||app.dataset.view!=='home'||!Object.hasOwn(pilotKeys,id))return;
+function selectPilot(id,fromLock=false){
+ if(run||!Object.hasOwn(pilotKeys,id)||(!fromLock&&(!profileDialog.open||asleep()||app.dataset.view!=='home'))||(fromLock&&id==='cadet'))return;
  if(id!==activePilot){
   activePilot=id;
+  if(!isAdult()&&cadetOpenedAt===null)cadetOpenedAt=Date.now();
   ({save:KEY,slots:SLOT_KEY}=pilotKeys[id]);
   save=normaliseSave(readPilotSave());
+  if(isAdult()&&isParentAccess())window.NightShift?.endParent?.();
   try{localStorage.setItem(LAST_PROFILE_KEY,id);}catch{}
   hangarTab='weapons';hangarFilter='all';shipPage='kids';
   renderPilotProfile();
@@ -1176,7 +1180,10 @@ function selectPilot(id){
   startOpening();setOpeningState();
   $('notice').textContent=pilotName()+' is now the active pilot.';
  }
- profileDialog.close();
+ if(profileDialog.open)profileDialog.close();
+ window.NightShift?.check?.();
+ if(fromLock&&isAdult()){waitingForMorningTap=false;go('home','launch');}
+ if(!isAdult()&&gameWindowLocked&&!isParentAccess())go('sortie-lock',asleep()?null:'sortie-title');
  checkGameWindow();
 }
 profileOpen.onclick=()=>{
@@ -1251,18 +1258,25 @@ function closeGameWindow(){
  go('sortie-lock',asleep()?null:'sortie-title');
 }
 function checkGameWindow(){
- if(isParentAccess())return false;
- if(gameWindowLocked)return true;
+ const clock=$('sortie-clock');
+ clock.hidden=isAdult()||gameWindowLocked||isParentAccess();
+ if(isAdult()||isParentAccess()){
+  for(const label of document.querySelectorAll('.sortie-dialog-clock'))label.remove();
+  app.dataset.sortie=isAdult()?'unlimited':'active';
+  return false;
+ }
+ if(gameWindowLocked){app.dataset.sortie='ended';return true;}
+ app.dataset.sortie='active';
  const remaining=gameWindowRemaining();
  if(remaining<=0){closeGameWindow();return true;}
  const seconds=Math.ceil(remaining/1000);
  const readout=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
- const clock=$('sortie-clock'),time=$('sortie-time');
+ const time=$('sortie-time');
  if(time.textContent!==readout)time.textContent=readout;
  clock.dataset.urgent=String(seconds<=45);
  clock.style.setProperty('--sortie-fill',String(100*remaining/gameWindowBudget())+'%');
  if(gameEndsAtCutoff()){
-  const end=openingSlot.cutoffLabel.replace(':00','').toUpperCase();
+  const end=openingSlot().cutoffLabel.replace(':00','').toUpperCase();
   const caption='LOCKS AT '+end;
   if($('sortie-caption').textContent!==caption)$('sortie-caption').textContent=caption;
  }else {
@@ -1280,7 +1294,7 @@ function checkGameWindow(){
  return false;
 }
 for(const event of ['pointerdown','click','keydown','touchstart'])window.addEventListener(event,e=>{
- if(asleep()||!checkGameWindow())return;
+ if(e.target?.closest?.('[data-adult-entry]')||asleep()||!checkGameWindow())return;
  // No edit or purchase can slip through a throttled background interval.
  if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return;
  if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();
@@ -1288,7 +1302,7 @@ for(const event of ['pointerdown','click','keydown','touchstart'])window.addEven
 for(const event of ['focus','pageshow'])window.addEventListener(event,checkGameWindow);
 document.addEventListener('visibilitychange',checkGameWindow);
 const gameWindowTick=setInterval(()=>{
- if(checkGameWindow()){clearInterval(gameWindowTick);return;}
+ if(checkGameWindow())return;
  if(!document.hidden&&app.dataset.view==='home')updateBrushDeck();
 },200);
 checkGameWindow();
@@ -1419,8 +1433,13 @@ if(window.PlaqueParentControls){
  delete window.PlaqueParentControls;
 }
 
+const adultEntries=[{id:'ben',label:'Open Ben’s profile'},{id:'driver',label:'Open '+$('emily-profile-name').textContent+'’s profile'}];
+for(const entry of $('sortie-lock').querySelectorAll('[data-adult-entry]'))entry.onclick=()=>selectPilot(entry.dataset.adultEntry,true);
 window.NightShift?.install({
  theme:'plaque',
+ isExempt:isAdult,
+ alternateProfiles:adultEntries,
+ onAlternateProfile:id=>selectPilot(id,true),
  verifyParent:verifyExistingPasscode,
  onParentEnter(){go('home','hangar-open');updateBrushDeck();},
  onParentExit(){
