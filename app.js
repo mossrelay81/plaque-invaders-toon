@@ -138,15 +138,17 @@ function brushSlot(now=new Date()){
  return {day,cutoffLabel,showCutoff,bit:evening?2:1,available:time>=(evening?EVENING_START:MORNING_START)&&time<end,time,end,remaining:Math.max(0,end-time),light:evening?'night':'day'};
 }
 // One wall-clock deadline per opening, not per page, profile, or launch.
- const GAME_WINDOW_MS=5*60*1000;
+ const BASE_GAME_MINUTES=5, CADET_SETUP_MINUTES=3;
+ const gameWindowMinutes=()=>BASE_GAME_MINUTES+(activePilot==='cadet'?CADET_SETUP_MINUTES:0);
+ const gameWindowBudget=()=>gameWindowMinutes()*60*1000;
  const openedAt=Number.isFinite(window.PlaqueOpenedAt)?window.PlaqueOpenedAt:Date.now();
  const openingSlot=brushSlot(new Date(openedAt));
  const cutoffAt=openingSlot.available?openedAt+openingSlot.remaining:Infinity;
- const gameWindowEnds=Math.min(openedAt+GAME_WINDOW_MS,cutoffAt);
- const gameEndsAtCutoff=cutoffAt===gameWindowEnds;
+ const gameWindowEnds=()=>Math.min(openedAt+gameWindowBudget(),cutoffAt);
+ const gameEndsAtCutoff=()=>cutoffAt===gameWindowEnds();
  let gameWindowLocked=false;
  const isParentAccess=()=>window.NightShift?.parentAccess?.()===true;
- const gameWindowRemaining=()=>Math.max(0,gameWindowEnds-Date.now());
+ const gameWindowRemaining=()=>Math.max(0,gameWindowEnds()-Date.now());
  function visibleStreak(slot,mask,ledger){
  const index=slotIndex(slot);
  return streakThrough((slot.available||slot.time<MORNING_START)?index-(mask&slot.bit?0:1):index,ledger);
@@ -1090,6 +1092,7 @@ function selectPilot(id){
   $('notice').textContent=pilotName()+' is now the active pilot.';
  }
  profileDialog.close();
+ checkGameWindow();
 }
 profileOpen.onclick=()=>{
  if(!asleep()&&!run&&app.dataset.view==='home'&&!profileDialog.open){
@@ -1155,8 +1158,8 @@ function closeGameWindow(){
  $('phase-card').hidden=true;
  mission.dataset.held='true';delete mission.dataset.finale;
  $('sortie-clock').hidden=true;app.dataset.sortie='ended';
- $('sortie-title').textContent=gameEndsAtCutoff?'Brush window closed':interrupted?'Mission timed out':'Mission window closed';
- $('sortie-lock-detail').textContent=gameEndsAtCutoff?'The scheduled brushing window has ended.':'Your five minutes are up. The hangar is sealed for this opening.';
+ $('sortie-title').textContent=gameEndsAtCutoff()?'Brush window closed':interrupted?'Mission timed out':'Mission window closed';
+ $('sortie-lock-detail').textContent=gameEndsAtCutoff()?'The scheduled brushing window has ended.':`Your ${gameWindowMinutes()} minutes are up. The hangar is sealed for this opening.`;
  const current=brushSlot();
  const canRetry=current.available&&current.remaining>=MIN_LAUNCH_REMAIN&&!slotIsDone(current);
  $('sortie-lock-next').textContent=canRetry?'Reload the page or fully close and reopen the game for another go.':'Come back in your next brushing window.';
@@ -1172,11 +1175,13 @@ function checkGameWindow(){
  const clock=$('sortie-clock'),time=$('sortie-time');
  if(time.textContent!==readout)time.textContent=readout;
  clock.dataset.urgent=String(seconds<=45);
- clock.style.setProperty('--sortie-fill',String(100*remaining/GAME_WINDOW_MS)+'%');
- if(gameEndsAtCutoff){
+ clock.style.setProperty('--sortie-fill',String(100*remaining/gameWindowBudget())+'%');
+ if(gameEndsAtCutoff()){
   const end=openingSlot.cutoffLabel.replace(':00','').toUpperCase();
   const caption='LOCKS AT '+end;
   if($('sortie-caption').textContent!==caption)$('sortie-caption').textContent=caption;
+ }else if($('sortie-caption').textContent!=='ENEMIES INCOMING'){
+  $('sortie-caption').textContent='ENEMIES INCOMING';
  }
  for(const popup of document.querySelectorAll('dialog[open]:not(#night-shift)')){
   let label=popup.querySelector('.sortie-dialog-clock');
