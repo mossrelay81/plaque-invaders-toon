@@ -119,3 +119,40 @@
  position:fixed;z-index:15;left:max(14px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 12px);
 }
 #cabinet[data-pilot-profile="driver"] .emily-road-copy{margin-top:51px}
+
+/* Six actual hand-inked cel drawings, not transforms of the original portrait. */
+#emily-camp .emily-owner-actor{
+ position:absolute;left:50%;bottom:clamp(22vh,28vh,260px);width:min(85vw,390px);aspect-ratio:1;
+ transform:translateX(-50%);will-change:transform;pointer-events:none;
+ filter:drop-shadow(0 9px 2px #211b293c);
+}
+#emily-camp .emily-owner-sprite{
+ width:100%;height:100%;background:url("./emily-art/owner-cels.webp?v=1") no-repeat 0 0/300% 200%;
+ animation:emily-rant 1.12s steps(1,end) infinite;
+}
+#emily-camp .emily-owner.messy .emily-owner-sprite{animation:emily-messy-rant .98s steps(1,end) infinite}
+#emily-camp .emily-owner.splat .emily-owner-sprite{animation:none;background-position:100% 0}
+#emily-camp .emily-owner.runaway .emily-owner-sprite{animation:emily-cry-stride .31s steps(1,end) infinite}
+#emily-camp .emily-owner.runaway .emily-owner-actor{animation:emily-cry-exit 1.5s .35s cubic-bezier(.38,.03,.6,.8) forwards}
+#emily-camp .emily-owner.runaway::after{display:none}
+#emily-camp .emily-owner .apron{top:46%;left:31%;width:38%;font-size:clamp(.82rem,3vw,1.39rem);opacity:.85}
+#emily-camp .emily-owner.runaway .apron{display:none}
+@keyframes emily-rant{0%,43%,76%,100%{background-position:0 0}15%,50%,86%{background-position:50% 0}}
+@keyframes emily-messy-rant{0%,52%,100%{background-position:0 100%}26%,76%{background-position:100% 0}}
+@keyframes emily-cry-stride{0%,100%{background-position:50% 100%}50%{background-position:100% 100%}}
+@keyframes emily-cry-exit{0%{transform:translateX(-50%)}25%{transform:translate(-28%,-5px)}54%{transform:translate(calc(-50% + 38vw),3px)}100%{transform:translate(calc(-50% + 115vw),0)}}
+@media(prefers-reduced-motion:reduce){
+ #emily-camp .emily-owner .emily-owner-sprite{animation:none}
+ #emily-camp .emily-owner.runaway .emily-owner-actor{animation:none;visibility:hidden}
+}
+
+.emily-dialogue{display:flex;align-items:center;gap:.5rem;max-width:min(91%,410px);color:#342938}
+.emily-dialogue>img{width:clamp(49px,14vw,78px);height:clamp(49px,14vw,78px);object-fit:cover;border:2px solid #edc489;border-radius:.54rem;box-shadow:0 3px 0 #282332a0;flex:0 0 auto}
+.emily-dialogue-bubble{background:#f7e8c9;border:2px solid #28233a;border-radius:.6rem .6rem .6rem 0;box-shadow:0 3px 0 #282332a0;padding:.39rem .6rem}
+.emily-dialogue[data-voice="ben"] .emily-dialogue-bubble{background:#e2e9e3}
+.emily-dialogue-bubble strong{font:900 .67rem system-ui;letter-spacing:.085em;text-transform:uppercase;color:#7d3150}
+.emily-dialogue[data-voice="ben"] .emily-dialogue-bubble strong{color:#35486a}
+.emily-dialogue #emily-line{margin:0;padding:0;background:none;border:0;box-shadow:none;max-width:none;font-weight:750;line-height:1.15}
+.emily-dialogue.speaking>img{animation:emily-portrait-pop .24s ease-out both}
+@keyframes emily-portrait-pop{from{opacity:.58;transform:translateX(-7px) scale(.87)}to{opacity:1;transform:translateX(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.emily-dialogue.speaking>img{animation:none}}

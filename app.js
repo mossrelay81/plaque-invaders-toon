@@ -689,7 +689,7 @@ function launch() {
  resetClock();tickId=setInterval(tick,90);tick();
 }
 const emilyRoad=window.EmilyRoad;
-let emilyHits=0,emilyFrame=0;
+let emilyHits=0,emilyFrame=0,emilySplatTimer=0;
 const EMILY_HITS=8;
 const emilyMusic=()=>save.music&&!save.muted&&!document.hidden;
 const emilyEffects=()=>save.sound&&!save.muted&&!document.hidden;
@@ -720,11 +720,20 @@ function tickEmily(){
  const zone=emilyRoad?.segment(ms), hazard=emilyRoad?.hazardAt(ms);
  const stage=String(Math.min(5,1+Math.floor(ms/24000)));
  const status=zone?stage+' / 5 · '+zone.place+' · '+zone.weather:'South West coastal route';
- const obstacle=hazard?.depth>.58;
+ const obstacle=hazard?.depth>.48&&hazard.depth<.76;
  const blocking=obstacle&&hazard.lane===(run.lane??0);
- const line=obstacle?(blocking?'Braking for the '+hazard.animal+'! Go round.':'After you, '+hazard.animal+'.'):zone?.line??'Come on, Emily!';
+ const said=emilyRoad?.dialogue?.(ms,hazard,blocking)??{voice:'hollie',text:zone?.line??'Come on, Emily!'};
  if($('emily-region').textContent!==status)$('emily-region').textContent=status;
- if(run.lastText!==line){run.lastText=line;$('emily-line').textContent=line;}
+ if(run.lastText!==said.text||run.lastVoice!==said.voice){
+  run.lastText=said.text;run.lastVoice=said.voice;
+  const caption=$('emily-dialogue'),icon=$('emily-speaker-icon');
+  const portrait='./emily-art/'+said.voice+'-dialogue.webp?v=1';
+  if(icon.getAttribute('src')!==portrait)icon.src=portrait;
+  caption.dataset.voice=said.voice;
+  $('emily-speaker').textContent=said.voice==='ben'?'Ben':'Hollie';
+  $('emily-line').textContent=said.text;
+  caption.classList.remove('speaking');void caption.offsetWidth;caption.classList.add('speaking');
+ }
  if(run.q!==stage){run.q=stage;[...$('emily-route-pips').children].forEach((el,i)=>el.className=(i+1<=Number(stage)?'on':''));}
  if(!window.EmilyCinema)paintEmily(ms);
 }
@@ -737,7 +746,7 @@ function paintEmily(ms){
  if(cvs.width!==px||cvs.height!==py){cvs.width=px;cvs.height=py;}
  ctx.setTransform?.(dpr,0,0,dpr,0,0);
  const hazard=emilyRoad?.hazardAt(ms),wanted=run.lane??0;
- const braking=hazard?.depth>.58&&hazard.lane===wanted;
+ const braking=hazard?.depth>.48&&hazard.depth<.76&&hazard.lane===wanted;
  const calm=save.motion||episodeMotion?.matches;
  const delta=Math.max(0,Math.min(80,ms-(run.lastSceneTime??ms)));
  run.lastSceneTime=ms;run.travelTime=(run.travelTime??0)+delta*(braking?.24:1);
@@ -745,7 +754,7 @@ function paintEmily(ms){
  (window.EmilyCinema??emilyRoad)?.paint(ctx,w,h,ms,run.position,$('emily-registration').textContent,calm,{braking,travelTime:run.travelTime});
 }
 function openEmilyCamp(){
- emilyHits=0;const owner=$('emily-owner');owner.classList.remove('splat','runaway');$('emily-apron').textContent='';
+ emilyHits=0;clearTimeout(emilySplatTimer);const owner=$('emily-owner');owner.classList.remove('splat','messy','runaway');$('emily-apron').textContent='';
  $('emily-camp-copy').textContent='“You lot again? That’ll be double for the pitch!”';
  $('emily-chuck').disabled=false;$('emily-chuck').textContent='Chuck Food!';
  $('emily-hit-meter').value=0;$('emily-hit-meter').hidden=false;$('emily-prize').hidden=true;
@@ -758,7 +767,8 @@ function emilyToss(){
  const food=['🫘','🌭','🥫'],pick=food[(emilyHits-1)%food.length];
  const owner=$('emily-owner'),arc=$('emily-food-arc');
  arc.textContent=pick;arc.classList.remove('fly');void arc.offsetWidth;arc.classList.add('fly');
- owner.classList.remove('splat');void owner.offsetWidth;owner.classList.add('splat');
+ clearTimeout(emilySplatTimer);owner.classList.remove('splat');void owner.offsetWidth;owner.classList.add('messy','splat');
+ emilySplatTimer=setTimeout(()=>owner.classList.remove('splat'),360);
  $('emily-apron').textContent=Array.from({length:Math.min(emilyHits,6)},(_,i)=>food[i%3]).join(' ');
  $('emily-hit-meter').value=emilyHits;
  if(emilyHits<EMILY_HITS){
@@ -768,7 +778,7 @@ function emilyToss(){
   return;
  }
  save.emilyPasses++;save.emilyCampReady=false;persist();
- owner.classList.add('runaway');$('emily-chuck').disabled=true;$('emily-hit-meter').hidden=true;
+ clearTimeout(emilySplatTimer);owner.classList.remove('splat');owner.classList.add('runaway');$('emily-chuck').disabled=true;$('emily-hit-meter').hidden=true;
  $('emily-camp-copy').textContent='Covered in supper, he bursts into tears and legs it.';
  $('emily-prize').hidden=false;$('emily-pass-count').textContent=String(save.emilyPasses);
  window.EmilyChase?.fanfare(emilyMusic()||emilyEffects());

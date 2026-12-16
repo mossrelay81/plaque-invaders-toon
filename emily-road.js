@@ -11,7 +11,22 @@
  const segment=ms=>locales[Math.min(4,Math.floor(Math.max(0,ms)/24000))];
  const hazardAt=ms=>{
   const i=Math.floor(ms/7000),age=ms-i*7000;
-  return i<hazards.length&&age>=1450?{animal:hazards[i],lane:[0,-1,1,0,1,-1][i%6],depth:Math.min(1,(age-1450)/5300)}:null;
+  return i<hazards.length&&age>=660?{animal:hazards[i],lane:[0,-1,1,0,1,-1][i%6],direction:i%2?-1:1,depth:Math.min(1,(age-660)/6320)}:null;
+ };
+ const roadBanters=[
+  ['Come on, Emily. A touch of choke.','A touch? You’ve pulled it halfway to Devon.','Oh shut up, she started, didn’t she?'],
+  ['Wipers on. Leave the bloody choke alone.','I’m not touching it. I’m holding the dashboard on.','If that wiper comes off, you’re getting it.'],
+  ['That’s sea mist. This is still technically a road.','I was looking for the sea. It appears to be everywhere.','Left over the hill. No, the other left.'],
+  ['That rattle is character. Probably.','Hear that? Definitely not the bonnet this time.','Look at that coast! Worth the bloody choke.'],
+  ['There’s the campsite. Where’s the food bag?','Beans and veggie sausages. Why are you asking like that?','Right, Ben. Hand me the beans.']
+ ];
+ const dialogue=(ms,hazard,braking=false)=>{
+  const stage=Math.max(0,Math.min(4,Math.floor(ms/24000))),beat=Math.min(2,Math.floor(ms%24000/8000));
+  if(hazard?.depth>.48&&hazard.depth<.76){
+   const voice=braking?'ben':'hollie';
+   return {voice,text:braking?'Mind the '+hazard.animal+'!':'After you, '+hazard.animal+'.'};
+  }
+  return {voice:beat===1?'ben':'hollie',text:roadBanters[stage][beat]};
  };
  const outside=h=>h?.lane===1?-1:1;
  const steer=(wanted,h)=>h?.depth>.64&&h.lane===wanted?outside(h):wanted;
@@ -62,6 +77,6 @@
   if(zone.weather==='Sea mist'){box('#d7ddd13a',0,horizon-23,w,(h-horizon)*.48);}
   if(zone.weather==='Coastal gusts'){c.strokeStyle='#ffdeb570';for(let i=0;i<9;i++){const x=(i*93+phase*65)%w,y=(i*41)%h;c.beginPath();c.moveTo(x,y);c.lineTo(x+70,y-7);c.stroke();}}
  }
- host.EmilyRoad={segment,hazardAt,steer,paint};
+ host.EmilyRoad={segment,hazardAt,steer,paint,dialogue};
  if(typeof module!=='undefined')module.exports=host.EmilyRoad;
 })(typeof window==='undefined'?globalThis:window);
