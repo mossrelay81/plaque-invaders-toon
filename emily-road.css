@@ -107,3 +107,15 @@
 #emily-route-pips i{width:16px;height:3px;border-radius:4px;background:#fff2d775}
 #emily-route-pips i.on{background:#ffce82}
 #emily-camp #emily-hit-meter{display:block;width:100%;margin-bottom:.55rem;accent-color:#ffad62;height:.65rem}
+
+#emily-camp .emily-back-entry,#emily-garage .emily-back-entry{
+ position:absolute;inset:calc(env(safe-area-inset-top,0px) + 12px) auto auto max(14px,env(safe-area-inset-left,0px));
+ z-index:12;pointer-events:auto;min-height:46px;padding:.45rem .8rem;border:1px solid #f6deb4;border-radius:.5rem;
+ background:#222132ef;color:#fff3df;box-shadow:0 4px 12px #14101855;touch-action:manipulation;
+}
+#emily-camp #emily-food-arc,#emily-camp #emily-owner{pointer-events:none}
+#emily-garage .emily-paper{margin-top:50px}
+#cabinet[data-pilot-profile="driver"] #mission #abort{
+ position:fixed;z-index:15;left:max(14px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 12px);
+}
+#cabinet[data-pilot-profile="driver"] .emily-road-copy{margin-top:51px}

@@ -481,9 +481,9 @@ const runOpening=()=>{
 const go = (view, focus) => {
  if(!isAdult()&&!isParentAccess()&&gameWindowLocked&&view!=='sortie-lock')return;
  const previous=app.dataset.view;
- if(isEmily()&&!['mission','emily-camp'].includes(view))window.EmilyChase?.stop();
  for (const section of document.querySelectorAll('.screen')) section.hidden=section.id!==view;
  app.dataset.view=view;
+ if(isEmily()&&!['mission','emily-camp'].includes(view))window.EmilyChase?.stop();
  if(view==='home'){refreshSavedDeck();applyWeeklyRank();runOpening();if(previous!=='intro')startOpening();setOpeningState();}
  if(focus) $(focus).focus({preventScroll:true});
 };
@@ -1151,13 +1151,39 @@ $('pause').onclick=()=>pause(false);
 $('film-pause').onclick=()=>pause(false);
 let resumeAfterDialog=false;
 const requestCancel=()=>{if(!run)return;resumeAfterDialog=!run.paused;pause(true);if(!run||run.mode==='finale'){resumeAfterDialog=false;return;}$('confirm').returnValue='cancel';$('confirm').showModal();};
-$('abort').onclick=requestCancel;$('film-cancel').onclick=requestCancel;
+function returnToDeck(){
+ if(asleep()||(!isAdult()&&!isParentAccess()&&checkGameWindow()))return false;
+ if(run){
+  if(!isEmily()){requestCancel();return false;}
+  if(run.backstop)clearTimeout(run.backstop);
+  resetClock();endCels();
+  if(emilyFrame)cancelAnimationFrame(emilyFrame);emilyFrame=0;
+  run=null;resumeAfterDialog=false;flight?.stop();
+  mission.dataset.held='true';
+ }
+ // Change screens before refreshing peripheral UI. In particular, a finished
+ // campsite keeps its prize, and a pending one stays ready to resume.
+ go('home','launch');
+ window.scrollTo?.(0,0);
+ updateBrushDeck();
+ return true;
+}
+$('abort').onclick=()=>isEmily()?returnToDeck():requestCancel();
+$('film-cancel').onclick=requestCancel;
 $('confirm').addEventListener('close',()=>{if($('confirm').returnValue==='end'){resetClock();endCels();run=null;flight?.stop();score?.pause();deck();go('home','launch');}else if(resumeAfterDialog && !document.hidden){pause(false);}resumeAfterDialog=false;});
 $('claim').onclick=claim;
 $('chest-art').onclick=claim;
-$('debrief-home').onclick=()=>{updateBrushDeck();go('home','launch');};
+$('debrief-home').onclick=returnToDeck;
 $('hangar-open').onclick=()=>{score?.pause();if(isEmily()){go('emily-garage','emily-garage-back');return;}shipPage='kids';hangarTab='ships';hangar();};
-for(const el of document.querySelectorAll('[data-home]'))el.onclick=()=>{deck();go('home','launch');};
+for(const el of document.querySelectorAll('[data-home]'))el.onclick=returnToDeck;
+// Bind the three fixed Emily controls explicitly too, so layout or animated
+// layers never change which navigation action they perform.
+$('emily-garage-back').onclick=returnToDeck;
+$('emily-back').onclick=returnToDeck;
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||!isEmily()||!['mission','emily-garage','emily-camp','settings'].includes(app.dataset.view)||document.querySelector('dialog[open]'))return;
+ e.preventDefault();returnToDeck();
+});
 $('settings-open').onclick=()=>{score?.pause();go('settings','music');};
 syncAudio();
 $('music').onchange=e=>{save.music=e.currentTarget.checked;if(save.music)save.muted=false;syncAudio();persist();unlock();};
@@ -1182,6 +1208,7 @@ function renderPilotProfile(){
  $('hangar-open').textContent=isEmily()?'Emily’s garage':'Hangar';
  $('settings-progress-info').textContent=isEmily()?'coastal runs completed. Progress stays on this device.':'missions completed. The game doesn’t detect or record brushing. Progress stays on this device.';
  $('mission-serial').textContent=isEmily()?'EMILY • COASTAL RUN':'TOOTHRUSH';
+ $('abort').textContent=isEmily()?'← Back to Emily':'End mission';
  $('main-mast').hidden=isEmily(); $('emily-mast').hidden=!isEmily();
  if(isEmily())$('emily-pass-count').textContent=String(save.emilyPasses);
  $('pilot-active').textContent=name;
