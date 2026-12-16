@@ -84,12 +84,15 @@ const trails=[
 const classicPixelFrame={"id":"pixel-stock","name":"Original 8-bit frame","label":"The frame that came with 8 Bit Starship","paint":"#e0d6f5","cost":0,"stock":true,"hull":"M13 0H19V2H21V7H23V10H26V12H30V15H32V21H27V19H25V22H22V24H18V21H14V24H10V22H7V19H5V21H0V15H2V12H6V10H9V7H11V2H13Z","trim":"M3 15H9V17H3ZM23 15H29V17H23ZM14 14H18V16H14Z"};
 const retiredSkinCosts=new Map(Object.entries({"byte-dart":48,"twin-boot":75,"dpad":110,"pixel-crab":158,"pixel-manta":218,"cassette":295,"vhs-ghost":390,"ring-console":535,"cartridge":695,"final-form":950}));
 const paintKits=[{"id":"paint-stock","name":"Factory colours","label":"Restore the selected ship’s original colours","cost":0,"stock":true,"paint":"#c4c3f0","trim":"#f36ead","glass":"#50ebd9"},{"id":"acid-lime","name":"Acid Lime","cost":28,"label":"Lime hull, violet decals and gold glass","paint":"#a6f567","trim":"#7a67fa","glass":"#ffda73"},{"id":"soft-serve","name":"Soft Serve","cost":42,"label":"Ice-cream pink, cream and mint","paint":"#faafd7","trim":"#ffe7aa","glass":"#53f8d8"},{"id":"deep-sea","name":"Deep Sea","cost":58,"label":"Cobalt hull, mint lines and pale blue glass","paint":"#577bfd","trim":"#54e6c4","glass":"#b5f8ff"},{"id":"redline","name":"Redline","cost":72,"label":"Scarlet panels and white racing stripes","paint":"#ee425e","trim":"#fff0d6","glass":"#a9eaff"},{"id":"night-arcade","name":"Night Arcade","cost":88,"label":"Purple body with neon magenta and cyan","paint":"#8c68da","trim":"#ff70cb","glass":"#65f2ff"},{"id":"forest-fade","name":"Forest Fade","cost":115,"label":"Evergreen body, peach pinstripes and honey glass","paint":"#349b74","trim":"#ff946f","glass":"#ffe681"},{"id":"space-milk","name":"Space Milk","cost":138,"label":"Pale silver, blue-grey and cherry glass","paint":"#e6edff","trim":"#7f92c8","glass":"#ff7990"},{"id":"sunset-drive","name":"Sunset Drive","cost":165,"label":"Burnt orange with lilac and hot pink","paint":"#ff9954","trim":"#af8afa","glass":"#ff74bd"},{"id":"glitch-gold","name":"Glitch Gold","cost":205,"label":"Gold panels, hot pink flashes and ultraviolet glass","paint":"#f0c44d","trim":"#ff77d2","glass":"#b8a5ff"},{"id":"mint-condition","name":"Mint Condition","cost":250,"label":"Bright jade, frosted silver and lavender","paint":"#67e9a6","trim":"#e7fffb","glass":"#d4aaff"},{"id":"moon-metal","name":"Moon Metal","cost":325,"label":"Graphite body, orange striping and frost-blue glass","paint":"#8694b1","trim":"#ff925f","glass":"#bde9ff"},{"id":"ultraviolet","name":"Ultraviolet","cost":420,"label":"Electric violet, vivid peach and lime glass","paint":"#a270fc","trim":"#ff995e","glass":"#c3fa75"},{"id":"quarry-colours","name":"Moss & Copper","cost":130,"label":"Minecraft set · moss-green plates with copper trim","paint":"#75ad62","trim":"#db9a58","glass":"#bfec93"},{"id":"pocket-colours","name":"Thunder Pop","cost":190,"label":"Pokémon set · yellow fins with bright teal trim","paint":"#ffd54e","trim":"#267c96","glass":"#8af0ed"},{"id":"arena-colours","name":"Spin Circuit","cost":350,"label":"Beyblade X set · graphite with lilac and peach","paint":"#8487b5","trim":"#caa5fc","glass":"#ffac82"},{"id":"rebel-scarlet","name":"Squadron Scarlet","cost":225,"label":"Star Wars · cream plates, red panels and cool glass","paint":"#ece4d3","trim":"#e84d60","glass":"#96e0fd"},{"id":"warp-pearl","name":"Warp Pearl","cost":315,"label":"Star Trek · silver and blue with pale nacelle glass","paint":"#e1e8f6","trim":"#6794ef","glass":"#ebfbff"},{"id":"midnight-jet","name":"Midnight Jet","cost":385,"label":"X-Men · deep slate, violet trim and cyan glass","paint":"#525d84","trim":"#a78cff","glass":"#86e7ff"},{"id":"star-league","name":"Star League","cost":475,"label":"The Last Starfighter · silver plates and amber engine highlights","paint":"#b8c1ce","trim":"#eab081","glass":"#65ddff"},{"id":"colour-lab","name":"Custom Colour Lab","label":"Buy once, then mix your own hull, trim and cockpit colours","cost":750,"lab":true,"paint":"#70e6dd","trim":"#f777ba","glass":"#fdcc73"}];
-const hangarCatalog={weapons:armoury,ships,pilot:gear,trails,paint:paintKits};
+const kits=window.ToothrushKits;
+const rankEngine=window.PlaqueRanks;
+const hangarCatalog={weapons:armoury,ships,pilot:gear,trails,paint:paintKits,...kits.catalogue};
 const paintSvgTemplates={"stock":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 160\" preserveAspectRatio=\"none\"><path fill=\"#0b1125\" stroke=\"#05091a\" stroke-width=\"6\" stroke-linejoin=\"round\" d=\"M120 7 139 60 221 110 235 142 156 125 134 144 106 144 84 125 5 142 19 110 101 60Z\"/><path fill=\"__BODY__\" d=\"m120 12 15 54 81 48 13 22-80-18-29 20-29-20-80 18 13-22 81-48Z\"/><path fill=\"__SHADE__\" d=\"m12 136 81-18 11 10 16 10 16-10 13-10 80 18-13-22-66-18-30 22-30-22-66 18Z\"/><path fill=\"__TRIM__\" d=\"m120 12 12 43-12-6-12 6Zm-95 103 55-28 12 9-68 27Zm190 0-55-28-12 9 68 27ZM110 122h20v16h-20Z\"/><path fill=\"#1e3855\" stroke=\"#0b1125\" stroke-width=\"4\" d=\"m120 53 17 32-17 19-17-19Z\"/><path fill=\"__GLASS__\" d=\"m120 58 11 23-11 9-11-9Z\"/><path stroke=\"#65354e\" stroke-width=\"2\" d=\"m64 108-19 9m131-9 19 9\"/></svg>","pip":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"body\" x2=\"0.9\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".42\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"__TRIM__\"/></linearGradient></defs><path d=\"M50 3 59 11 66 36 73 42 78 25 86 24 87 38 97 54 84 58 64 53 60 63 40 63 36 53 16 58 3 54 13 38 14 24 22 25 27 42 34 36 41 11Z\" fill=\"url(#body)\" fill-rule=\"evenodd\" stroke=\"#101529\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M15 48 22 39 29 45 34 39 39 45 32 51 16 55Zm70 0-7-9-7 6-5-6-5 6 7 6 16 4Z\" fill=\"__TRIM__\" stroke=\"#18203b\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path fill=\"#354567\" d=\"M29 49h10v12H29zm32 0h10v12H61z\"/><path fill=\"#262f4e\" d=\"M50 15 61 35 56 45H44l-5-10Z\"/><path fill=\"__GLASS__\" d=\"m50 20 7 15-3 5h-8l-3-5Z\"/><path fill=\"#e9fffb\" d=\"m50 22 2 6-4 5-2-1Z\"/></svg>","luna":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"body\" x2=\"0.9\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".42\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"__TRIM__\"/></linearGradient></defs><path d=\"M50 6Q59 13 63 27 82 23 96 8L99 40 85 61 66 63 57 54 50 65 43 54 34 63 15 61 1 40 4 8Q18 23 37 27 41 13 50 6Z\" fill=\"url(#body)\" fill-rule=\"evenodd\" stroke=\"#101529\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M7 20 22 34 37 37 36 43 17 42 9 35Zm86 0-15 14-15 3 1 6 19-1 8-7Z\" fill=\"__TRIM__\" stroke=\"#18203b\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path fill=\"#354567\" d=\"M29 49h10v12H29zm32 0h10v12H61z\"/><path fill=\"#262f4e\" d=\"M50 15 61 35 56 45H44l-5-10Z\"/><path fill=\"__GLASS__\" d=\"m50 20 7 15-3 5h-8l-3-5Z\"/><path fill=\"#e9fffb\" d=\"m50 22 2 6-4 5-2-1Z\"/></svg>","coral":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"body\" x2=\"0.9\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".42\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"__TRIM__\"/></linearGradient></defs><path d=\"M50 3 64 24 71 33 82 22 97 18 86 35 97 56 75 54 67 47 62 65 54 58 46 58 38 65 33 47 25 54 3 56 14 35 3 18 18 22 29 33 36 24Z\" fill=\"url(#body)\" fill-rule=\"evenodd\" stroke=\"#101529\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M6 50 19 36 29 37 39 46 27 48 23 46Zm88 0-13-14-10 1-10 9 12 2 4-2Z\" fill=\"__TRIM__\" stroke=\"#18203b\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path fill=\"#354567\" d=\"M29 49h10v12H29zm32 0h10v12H61z\"/><path fill=\"#262f4e\" d=\"M50 15 61 35 56 45H44l-5-10Z\"/><path fill=\"__GLASS__\" d=\"m50 20 7 15-3 5h-8l-3-5Z\"/><path fill=\"#e9fffb\" d=\"m50 22 2 6-4 5-2-1Z\"/></svg>","mirror":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"body\" x2=\"0.9\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".42\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"__TRIM__\"/></linearGradient></defs><path d=\"M50 2 66 22 98 47 71 55 59 57 50 67 41 57 29 55 2 47 34 22Z\" fill=\"url(#body)\" fill-rule=\"evenodd\" stroke=\"#101529\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M11 45 39 20 34 37 45 39 31 50Zm78 0L61 20l5 17-11 2 14 11Z\" fill=\"__TRIM__\" stroke=\"#18203b\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path fill=\"#354567\" d=\"M29 49h10v12H29zm32 0h10v12H61z\"/><path fill=\"#262f4e\" d=\"M50 15 61 35 56 45H44l-5-10Z\"/><path fill=\"__GLASS__\" d=\"m50 20 7 15-3 5h-8l-3-5Z\"/><path fill=\"#e9fffb\" d=\"m50 22 2 6-4 5-2-1Z\"/></svg>","nightjar":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"body\" x2=\"0.9\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".42\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"__TRIM__\"/></linearGradient></defs><path d=\"M50 5 62 14 63 35 74 38 77 10 85 12 92 48 88 63 73 66 66 56 60 69 40 69 34 56 27 66 12 63 8 48 15 12 23 10 26 38 37 35 38 14Z\" fill=\"url(#body)\" fill-rule=\"evenodd\" stroke=\"#101529\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M15 48 18 18 21 18 24 51 36 44 35 50 20 58Zm70 0-3-30h-3l-3 33-12-7 1 6 15 8Z\" fill=\"__TRIM__\" stroke=\"#18203b\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path fill=\"#354567\" d=\"M29 49h10v12H29zm32 0h10v12H61z\"/><path fill=\"#262f4e\" d=\"M50 15 61 35 56 45H44l-5-10Z\"/><path fill=\"__GLASS__\" d=\"m50 20 7 15-3 5h-8l-3-5Z\"/><path fill=\"#e9fffb\" d=\"m50 22 2 6-4 5-2-1Z\"/></svg>","needlewing":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"body\" x2=\"0.9\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".42\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"__TRIM__\"/></linearGradient></defs><path d=\"M50 1 56 8 61 40 78 26 91 22 98 49 76 54 68 49 58 62 42 62 32 49 24 54 2 49 9 22 22 26 39 40 44 8Z\" fill=\"url(#body)\" fill-rule=\"evenodd\" stroke=\"#101529\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M10 28 32 42 33 47 20 50 8 45Zm80 0L68 42l-1 5 13 3 12-5Z\" fill=\"__TRIM__\" stroke=\"#18203b\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path fill=\"#354567\" d=\"M29 49h10v12H29zm32 0h10v12H61z\"/><path fill=\"#262f4e\" d=\"M50 15 61 35 56 45H44l-5-10Z\"/><path fill=\"__GLASS__\" d=\"m50 20 7 15-3 5h-8l-3-5Z\"/><path fill=\"#e9fffb\" d=\"m50 22 2 6-4 5-2-1Z\"/></svg>","halo":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"body\" x2=\"0.9\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".42\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"__TRIM__\"/></linearGradient></defs><path d=\"M50 3 66 15 79 19 96 33 98 50 83 62 63 65 50 58 37 65 17 62 2 50 4 33 21 19 34 15Z M50 18 40 28 25 30 18 39 19 46 31 51 43 45 50 43 57 45 69 51 81 46 82 39 75 30 60 28Z\" fill=\"url(#body)\" fill-rule=\"evenodd\" stroke=\"#101529\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M8 36 20 29 17 38 19 48 33 55 31 59 17 57 8 49Zm84 0-12-7 3 9-2 10-14 7 2 4 14-2 9-8Z\" fill=\"__TRIM__\" stroke=\"#18203b\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path fill=\"#1d314d\" stroke=\"#10182b\" stroke-width=\"2.5\" d=\"m50 15 9 13 2 21-11 9-11-9 2-21Z\"/><path fill=\"#5d6e8e\" d=\"M27 48h10v10H27zm36 0h10v10H63z\"/><path fill=\"#262f4e\" d=\"M50 15 61 35 56 45H44l-5-10Z\"/><path fill=\"__GLASS__\" d=\"m50 20 7 15-3 5h-8l-3-5Z\"/><path fill=\"#e9fffb\" d=\"m50 22 2 6-4 5-2-1Z\"/></svg>","cathedral":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"body\" x2=\"0.9\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".42\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"__TRIM__\"/></linearGradient></defs><path d=\"M50 1 61 13 67 35 72 41 87 13 97 22 91 46 98 54 91 66 76 61 63 65 57 58 50 68 43 58 37 65 24 61 9 66 2 54 9 46 3 22 13 13 28 41 33 35 39 13Z\" fill=\"url(#body)\" fill-rule=\"evenodd\" stroke=\"#101529\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M10 25 24 51 31 46 37 48 21 58 11 61 7 54 15 48Zm80 0L76 51l-7-5-6 2 16 10 10 3 4-7-8-6Z\" fill=\"__TRIM__\" stroke=\"#18203b\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path fill=\"#354567\" d=\"M29 49h10v12H29zm32 0h10v12H61z\"/><path fill=\"#262f4e\" d=\"M50 15 61 35 56 45H44l-5-10Z\"/><path fill=\"__GLASS__\" d=\"m50 20 7 15-3 5h-8l-3-5Z\"/><path fill=\"#e9fffb\" d=\"m50 22 2 6-4 5-2-1Z\"/></svg>","blockdrift":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"h\" x1=\".12\" y1=\"0\" x2=\".92\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".22\" stop-color=\"__BODY__\"/><stop offset=\".7\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"#26304c\"/></linearGradient></defs><path d=\"M45 3H55V11H65V20H74V15H88V21H95V30H98V53H88V61H74V56H65V64H35V56H26V61H12V53H2V30H5V21H12V15H26V20H35V11H45Z\" fill=\"url(#h)\" fill-rule=\"evenodd\" stroke=\"#0d1426\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><path d=\"M15 22h8v8h-8zm62 0h8v8h-8zM6 36h19v9H6zm69 0h19v9H75zM31 48h9v9h-9zm29 0h9v9h-9z\" fill=\"__TRIM__\" stroke=\"#394057\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path fill=\"#22332d\" d=\"M34 24h12v11H34zm20 0h12v11H54zm-8 11h8v5h9v13h-8v-6H45v6h-8V40h9z\"/><path stroke=\"#d5a35d\" stroke-width=\"2\" d=\"M13 42h15m44 0h15\"/><path fill=\"#acd079\" d=\"M40 14h8v5h-8zm13 5h11v4H53zM13 48h8v7h-8zm69 0h7v7h-7z\"/></svg>","zipcritter":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"h\" x1=\".12\" y1=\"0\" x2=\".92\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".22\" stop-color=\"__BODY__\"/><stop offset=\".7\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"#26304c\"/></linearGradient></defs><path d=\"M40 8 45 15H55L60 8Q65 3 70 4L78 23 76 32 91 27 85 39 99 48 85 52 90 60 72 56 64 50 58 65H42L36 50 28 56 10 60 15 52 1 48 15 39 9 27 24 32 22 23 30 4Q35 3 40 8Z\" fill=\"url(#h)\" fill-rule=\"evenodd\" stroke=\"#0d1426\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><path d=\"M30 4 34 5 38 11 28 14 26 10ZM70 4 66 5 62 11 72 14 74 10ZM11 47 24 38 30 40 23 46 31 48 13 53 16 49ZM89 47 76 38 70 40 77 46 69 48 87 53 84 49Z\" fill=\"__TRIM__\" stroke=\"#394057\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path fill=\"#23314b\" d=\"M32 4l6 7-10 3-2-4zm36 0-6 7 10 3 2-4z\"/><ellipse cx=\"50\" cy=\"31\" rx=\"13\" ry=\"10\" fill=\"#2c4257\" stroke=\"#f8e291\"/><ellipse cx=\"50\" cy=\"29\" rx=\"7\" ry=\"5\" fill=\"__GLASS__\"/><circle cx=\"29\" cy=\"38\" r=\"6\" fill=\"__GLASS__\"/><circle cx=\"71\" cy=\"38\" r=\"6\" fill=\"__GLASS__\"/><path d=\"M41 50h18m-14 5h10\" stroke=\"#fff2a2\"/></svg>","gyrobreak":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 70\" preserveAspectRatio=\"none\"><defs><linearGradient id=\"h\" x1=\".12\" y1=\"0\" x2=\".92\" y2=\"1\"><stop stop-color=\"__LIGHT__\"/><stop offset=\".22\" stop-color=\"__BODY__\"/><stop offset=\".7\" stop-color=\"__BODY__\"/><stop offset=\"1\" stop-color=\"#26304c\"/></linearGradient></defs><path d=\"M50 1 64 6 71 3 86 13 90 23 98 28 96 44 89 52 88 60 73 65 62 63 51 69 38 65 27 67 13 60 11 51 3 44 2 29 10 23 15 13 27 8 37 7Z\" fill=\"url(#h)\" fill-rule=\"evenodd\" stroke=\"#0d1426\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><path d=\"M50 6 62 9 71 7 83 16 84 26 93 30 92 41 84 49 82 57 72 60 61 58 50 64 39 60 26 62 18 55 16 48 8 42 7 31 15 26 19 16 31 13 41 12Z\" fill=\"__TRIM__\" stroke=\"#394057\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M12 31 25 19 39 16l-9 8-6 13zm61-14 11 11 5 12-10-5-13-13zm5 39-17 2-10 5-10-3 10-7 17-5z\" fill=\"#cddce8\"/><circle cx=\"50\" cy=\"35\" r=\"19\" fill=\"#283954\" stroke=\"#bfc6da\" stroke-width=\"2\"/><path d=\"M35 26q16-14 28 1l-7 3q-9-3-14 2zm-1 15 9-5q13 11 22 1-1 11-15 13-11 0-16-9Z\" fill=\"#e76c6c\"/><path stroke=\"__GLASS__\" stroke-width=\"3\" d=\"M41 44l18-18m-18 0 18 18\"/></svg>"};
 const paintedShipIds=new Set(["x-wing","millennium-falcon","tie-fighter","tie-interceptor","enterprise","bird-prey","blackbird-cartoon","gunstar","thunderbird-3","blockdrift","zipcritter","gyrobreak","comet","eight-bit-starship","mint","sun","violet","razor","atlas","eclipse","pip","luna","coral","mirror","nightjar","needlewing","halo","cathedral"]);
 const factoryHulls=new Set(['x-wing','millennium-falcon','tie-fighter','tie-interceptor','enterprise','bird-prey','blackbird-cartoon','gunstar','thunderbird-3']);
 const visualCategories=new Set(['paint','pilot','trails']);
-const equippedKey={weapons:'weapon',ships:'craft',pilot:'gear',trails:'trail',paint:'palette'};
+const equippedKey={weapons:'weapon',ships:'craft',pilot:'gear',trails:'trail',paint:'palette',...kits.keys};
+const upgradeCats=new Set(['reactors','deflectors','salvage']);
 let hangarTab='weapons',hangarFilter='all',shipPage='kids';
 const cues = ['Your top left','Your top right','Your bottom right','Your bottom left'];
 const surfaces = ['Outside surfaces','Inside surfaces','Chewing surfaces'];
@@ -119,13 +122,17 @@ function isWeekend(day){
 }
 // Budget the interval hand-off as well as the uninterrupted five-second reel and two-minute brush.
 const MIN_LAUNCH_REMAIN=LAUNCH_MS+MISSION_MS+250;
+function brushWindowEnd(day,bit){
+ const weekend=isWeekend(day),relaxed=weekend||HOLIDAY_RANGES.some(([first,last])=>day>=first&&day<=last);
+ return bit===2?(relaxed&&!weekend?FREE_EVENING_END:EVENING_END):(relaxed?FREE_MORNING_END:MORNING_END);
+}
 function brushSlot(now=new Date()){
  const p=Object.fromEntries(UK_CLOCK.formatToParts(now).map(({type,value})=>[type,value]));
  const day=p.year+'-'+p.month+'-'+p.day;
  const time=((+p.hour*60+ +p.minute)*60+ +p.second)*1000+now.getUTCMilliseconds();
  const evening=time>=EVENING_START,weekend=isWeekend(day);
  const relaxed=weekend||HOLIDAY_RANGES.some(([first,last])=>day>=first&&day<=last);
- const end=evening?(relaxed&&!weekend?FREE_EVENING_END:EVENING_END):(relaxed?FREE_MORNING_END:MORNING_END);
+ const end=brushWindowEnd(day,evening?2:1);
  const cutoffLabel=evening?(end===EVENING_END?'8:00 pm':'11:00 pm'):(relaxed?'noon':'8:00 am');
  const showCutoff=!relaxed||(weekend&&evening);
  return {day,cutoffLabel,showCutoff,bit:evening?2:1,available:time>=(evening?EVENING_START:MORNING_START)&&time<end,time,end,remaining:Math.max(0,end-time),light:evening?'night':'day'};
@@ -151,7 +158,7 @@ function validRunSlot(slot){
  const current=brushSlot();
  return current.available&&current.day===slot.day&&current.bit===slot.bit;
 }
-function slotLedger(){
+function realSlotLedger(){
  let disk={};try{const parsed=JSON.parse(localStorage.getItem(SLOT_KEY)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))disk=parsed;}catch{}
  const result=Object.create(null);
  for(const source of [disk,slotMemory()])for(const [day,mask] of Object.entries(source)){
@@ -159,25 +166,57 @@ function slotLedger(){
  }
  return result;
 }
+function validDay(day){
+ if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;
+ const value=Date.parse(day+'T00:00:00Z');
+ return Number.isFinite(value)&&new Date(value).toISOString().slice(0,10)===day;
+}
+function normaliseMasks(raw){
+ const result=Object.create(null);
+ if(raw&&typeof raw==='object'&&!Array.isArray(raw))for(const [day,mask] of Object.entries(raw)){
+  if(validDay(day)&&Number.isInteger(mask)&&mask>0&&mask<=3)result[day]=mask;
+ }
+ return result;
+}
+function slotLedger(state=save){
+ const result=realSlotLedger();
+ for(const [day,mask] of Object.entries(state.excusedSlots||{}))result[day]=(result[day]||0)|mask;
+ return result;
+}
 // Use local calendar labels for the AM/PM slots, then UTC day numbers for DST-safe adjacency.
 function slotIndex(slot){
  return Date.parse(slot.day+'T00:00:00Z')/86400000*2+(slot.bit===2?1:0);
 }
-function streakThrough(index,ledger){
- let count=0;
+function streakThrough(index,ledger,state=save){
+ let count=0,best=0;
  while(Number.isSafeInteger(index)){
   const day=new Date(Math.floor(index/2)*86400000).toISOString().slice(0,10);
   const bit=index%2===0?1:2;
   if(!((ledger[day]||0)&bit))break;
-  if(save.brushChain?.index===index)return count+save.brushChain.count;
+  // A checkpoint preserves long streaks beyond the trimmed slot history.
+  // Keep walking: a later parent correction may now connect an earlier chain.
+  const old=Math.max(state.brushChain?.index===index?state.brushChain.count:0,state.brushChainHistory?.[index]||0);
+  best=Math.max(best,count+old);
   count++;index--;
  }
- return count;
+ return Math.max(count,best);
+}
+function normaliseChainHistory(raw,chain){
+ const history=Object.create(null);
+ if(raw&&typeof raw==='object'&&!Array.isArray(raw))for(const [key,count] of Object.entries(raw)){
+  const index=Number(key);
+  if(String(index)===key&&Number.isSafeInteger(index)&&index>=0&&Number.isSafeInteger(count)&&count>0)history[key]=count;
+ }
+ if(chain)history[chain.index]=Math.max(history[chain.index]||0,chain.count);
+ return Object.fromEntries(Object.entries(history).sort((a,b)=>Number(b[0])-Number(a[0])).slice(0,64));
+}
+function rememberChain(state,index,count){
+ state.brushChainHistory=normaliseChainHistory(state.brushChainHistory,{index,count});
 }
 function slotIsDone(slot){return !!((slotLedger()[slot.day]||0)&slot.bit);}
 function finishSlot(slot){
- const ledger=slotLedger();
- if((ledger[slot.day]||0)&slot.bit)return false;
+ const ledger=realSlotLedger();
+ if(((ledger[slot.day]||0)|(save.excusedSlots[slot.day]||0))&slot.bit)return false;
  ledger[slot.day]=(ledger[slot.day]||0)|slot.bit;
  slotMemory()[slot.day]=ledger[slot.day];
  const recent=Object.keys(ledger).sort().slice(-16);
@@ -206,9 +245,14 @@ function normaliseSave(raw){
  const save = {gems:Math.min(Number.MAX_SAFE_INTEGER,safeInt(raw.gems)+retiredStationRefund+retiredPixelRefund),total:Math.max(safeInt(raw.total),safeInt(raw.streak)),
   owned:['comet',...(Array.isArray(raw.owned)?raw.owned.filter(id=>id!=='comet'&&ships.some(p=>p.id===id)):[]),...migratedCraft],
   craft:raw.craft===FREE_SHIP&&migratedCraft.includes(raw.skin)?raw.skin:raw.craft,weapon:raw.weapon,gear:raw.gear,trail:raw.trail,palette:raw.palette,customPaint:initialMix.map((c,i)=>safeHex(raw.customPaint?.[i],c)),shipPaints:Object.create(null),shipMixes:Object.create(null),
+  reactor:raw.reactor,deflector:raw.deflector,salvage:raw.salvage,finisher:raw.finisher,
+  rank:raw.rank?rankEngine.normalize(raw.rank):null,
+  rankNotice:raw.rankNotice&&safeInt(raw.rankNotice.crystals)>0?{crystals:safeInt(raw.rankNotice.crystals),count:Math.max(1,safeInt(raw.rankNotice.count))}:null,
   inventory:{weapons:[],pilot:[],trails:[],paint:[]}, paidPrices:{}, sound:raw.audioSet===true?raw.sound!==false:true, music:raw.audioSet===true?raw.music!==false:true, audioSet:true, muted:raw.muted===true, motion:raw.motion===true,
   brushChain:Number.isSafeInteger(raw.brushChain?.index)&&safeInt(raw.brushChain?.count)>0?{index:raw.brushChain.index,count:raw.brushChain.count}:null,
-  cargo:raw.cargo&&safeInt(raw.cargo.amount)>0?{amount:safeInt(raw.cargo.amount),bonus:raw.cargo.bonus===true,chain:safeInt(raw.cargo.chain)}:null};
+  brushChainHistory:normaliseChainHistory(raw.brushChainHistory,Number.isSafeInteger(raw.brushChain?.index)&&safeInt(raw.brushChain?.count)>0?raw.brushChain:null),
+  excusedSlots:normaliseMasks(raw.excusedSlots),
+  cargo:raw.cargo&&safeInt(raw.cargo.amount)>0?{amount:safeInt(raw.cargo.amount),bonus:raw.cargo.bonus===true,chain:safeInt(raw.cargo.chain),salvaged:Math.min(15,safeInt(raw.cargo.salvaged))}:null};
  for(const [cat,items] of Object.entries(hangarCatalog)){
   const prior=cat==='ships'?save.owned:raw.inventory?.[cat];
   const owned=[...new Set([items[0].id,...(Array.isArray(prior)?prior:[]).filter(id=>items.some(p=>p.id===id))])];
@@ -280,6 +324,51 @@ function renderShipPaint(el,craft,palette=pickedPalette(craft),custom=mixFor(cra
 const persist = () => {try { const stored=JSON.stringify(save);localStorage.setItem(KEY,stored);localSaveRevision=stored; } catch { $('notice').textContent='Progress can only be kept while this page is open.'; }};
 if(Array.isArray(raw.inventory?.pixel))persist();
 const BASE_CRYSTALS=8;
+const activeKit=()=>kits.loadout(save,armoury.find(p=>p.id===save.weapon)||armoury[0]);
+function rankView(){
+ const rank=rankEngine.rankInfo(save.rank?.level??1),label=rank.badge+' '+rank.label;
+ for(const id of ['pilot-rank','mission-rank','hangar-rank']){
+  const el=$(id);
+  if(el&&el.textContent!==label)el.textContent=label;
+ }
+ const region=$('rank-prize');
+ if(region){
+  region.hidden=!save.rankNotice;
+  if(save.rankNotice){
+   const notice=save.rankNotice,text=(notice.count>1?notice.count+' rank-up bundles':'Rank-up bundle')+': +'+notice.crystals+' ◆ · '+rank.badge+' rank insignia';
+   if($('rank-prize-text').textContent!==text)$('rank-prize-text').textContent=text;
+  }
+ }
+}
+function applyWeeklyRank(now=Date.now()){
+ // Use the latest saved revision, and commit the rank and its crystal grant together.
+ const first=!save.rank, before=save.rank, {state,prizes}=rankEngine.advance(before,now);
+ if(!first&&!prizes.length){rankView();return;}
+ let disk;
+ try{ disk=localStorage.getItem(KEY); }catch{return;}
+ if(disk!==localSaveRevision){refreshSavedDeck();return;}
+ save.rank=state;
+ if(prizes.length){
+  const crystals=prizes.reduce((sum,x)=>sum+x.crystals,0), old=save.rankNotice;
+  const actual=Math.max(0,Math.min(crystals,Number.MAX_SAFE_INTEGER-save.gems));
+  save.gems+=actual;
+  save.rankNotice={count:Math.min(Number.MAX_SAFE_INTEGER,(old?.count||0)+prizes.length),
+   crystals:Math.min(Number.MAX_SAFE_INTEGER,(old?.crystals||0)+actual)};
+ }
+ persist();
+ rankView();renderCrystalBalance();updateBrushDeck();
+}
+$('rank-prize-dismiss')?.addEventListener('click',()=>{if(refreshSavedDeck())return;save.rankNotice=null;persist();rankView();});
+function renderMissionMods(calibrated,cleared=0){
+ const {reactor,deflector,salvager}=calibrated;
+ const fields=[
+  ['mission-reactor',reactor.cost>0,reactor.name],
+  ['mission-deflector',deflector.cost>0,deflector.name+' · '+(deflector.charges||0)+' left'],
+  ['mission-salvage',salvager.cost>0,'Salvage +'+kits.salvageAt(salvager,cleared)+' ◆']
+ ];
+ $('mission-mods').hidden=!fields.some(x=>x[1]);
+ for(const [id,on,copy] of fields){const el=$(id);el.hidden=!on;el.textContent=copy;}
+}
 let expiredNoticeUntil=0;
 function updateBrushDeck(){
  const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0,done=!!(mask&slot.bit);
@@ -290,10 +379,11 @@ function updateBrushDeck(){
  const next=slot.time<MORNING_START?'today at 7:00 am':slot.time<EVENING_START&&!(mask&2)?'today at 5:00 pm':'tomorrow at 7:00 am';
  app.dataset.brushLight=slot.light;
  $('streak').textContent=chain;
- button.textContent=save.cargo?'Open mission cargo':ready?(slot.bit===1?'Launch morning mission':'Launch evening mission'):slot.available&&done?'Brushing slot complete':'Brush launch closed';
+ button.textContent=save.cargo?'Open mission cargo':ready?(slot.bit===1?'Launch morning mission':'Launch evening mission'):slot.available&&done?(save.excusedSlots[slot.day]&slot.bit?'Brushing slot excused':'Brushing slot complete'):'Brush launch closed';
  button.setAttribute('aria-disabled',String(locked));
  const tooLateHere=slot.available&&!done&&!canFit&&slot.remaining>=MIN_LAUNCH_REMAIN;
- const message=ready?'Next brush reward: '+(BASE_CRYSTALS+chain)+' ◆':save.cargo?'Your earned cargo is ready.':tooLateHere?'Not enough time for a full brush. Reopen the game to try again.':(slot.available&&!done?'Not enough time for a full brush. ':'')+'Next brush window: '+next+' UK.';
+ const salvageBonus=kits.salvageAt(activeKit().salvager,5);
+ const message=ready?'Next brush reward: '+(BASE_CRYSTALS+chain+salvageBonus)+' ◆'+(salvageBonus?' ('+salvageBonus+' salvage)':''):save.cargo?'Your earned cargo is ready.':tooLateHere?'Not enough time for a full brush. Reopen the game to try again.':(slot.available&&!done?'Not enough time for a full brush. ':'')+'Next brush window: '+next+' UK.';
  const status=(performance.now()<expiredNoticeUntil?'Brush window ended. ':'')+message;
  if(label.textContent!==status)label.textContent=status;
  timer.hidden=!slot.available||!slot.showCutoff;
@@ -352,6 +442,9 @@ const deck = () => {
  $('pilot-insignia').textContent=kit.icon;
  $('pilot-insignia').title=kit.name;
  $('active-loadout').textContent=defined.name+' · '+armoury.find(p=>p.id===save.weapon).name;
+ const load=activeKit();
+ $('active-upgrades').textContent=[load.reactor,load.deflector,load.salvager].filter(x=>x.cost).map(x=>x.name).join(' · ')||'Standard systems fitted';
+ rankView();
  $('active-cosmetics').textContent=factoryLocked(defined)?'Factory look locked · classic spacecraft':kit.name+' · '+wake.name+(defined.id===FREE_SHIP?' · '+currentPalette().name:' · '+pickedPalette(defined).name);
 };
 let openingStarted=false, openingPaused=false, waitingForMorningTap=false;
@@ -364,7 +457,7 @@ const go = (view, focus) => {
  const previous=app.dataset.view;
  for (const section of document.querySelectorAll('.screen')) section.hidden=section.id!==view;
  app.dataset.view=view;
- if(view==='home'){refreshSavedDeck();runOpening();if(previous!=='intro')startOpening();setOpeningState();}
+ if(view==='home'){refreshSavedDeck();applyWeeklyRank();runOpening();if(previous!=='intro')startOpening();setOpeningState();}
  if(focus) $(focus).focus({preventScroll:true});
 };
 const mission=$('mission');
@@ -532,12 +625,14 @@ function startCels(){
 }
 function launch() {
  if(asleep()||checkGameWindow()||run)return;
+ refreshSavedDeck();applyWeeklyRank();
  if(save.cargo){score?.pause();debrief(false);return;}
  const slot=brushSlot();
  if(!slot.available||Math.min(slot.remaining,gameWindowRemaining())<MIN_LAUNCH_REMAIN||slotIsDone(slot)){updateBrushDeck();return;}
  mission.dataset.brushLight=film.dataset.brushLight=slot.light;
  unlock();if(!openingStarted)score?.pause();
- run={slot,mode:'count',until:performance.now()+LAUNCH_MS,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false};
+ run={slot,mode:'count',until:performance.now()+LAUNCH_MS,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false,loadout:activeKit()};
+ renderMissionMods(run.loadout);
  delete mission.dataset.quarter;delete mission.dataset.final;delete mission.dataset.front;delete mission.dataset.finale;delete mission.dataset.frontRow;delete mission.dataset.surface;
  mission.dataset.held='true';
  $('film-pause').textContent='Pause launch';$('film-pause').setAttribute('aria-pressed','false');film.dataset.paused='false';film.dataset.movie='false';if(filmVideo&&Number.isFinite(filmVideo.duration))try{filmVideo.currentTime=0;}catch{}
@@ -568,11 +663,12 @@ function tick() {
    const focus=film.contains(document.activeElement);
    run.mode='brush';run.until=now+MISSION_MS;left=MISSION_MS;
    mission.dataset.held='false';go('mission',focus?'pause':null);
-   flight?.start(armoury.find(p=>p.id===save.weapon));score?.begin();playFx('launch');
+   flight?.start(run.loadout.weapon,run.loadout);score?.begin();playFx('launch');
  }
  if(left<=0){
    if(!validRunSlot(run.slot)){endExpiredBrush();return;}
    resetClock();run.mode='finale';$('phase-card').hidden=true;recordBrush();
+   if(run.loadout.salvager.cost>0)$('mission-salvage').textContent='Salvage +'+kits.salvageAt(run.loadout.salvager,5)+' ◆ secured';
    cutoff.textContent=wall.showCutoff?'Brush window met':'';mission.dataset.held='false';delete mission.dataset.front;
    $('timer').textContent='0:00';$('cue').textContent='Brushing complete!';$('cue-detail').textContent='Watch the Mega Ultra Phaser fire.';$('call-sign').textContent='ALL FIVE PHASES COMPLETE';setMouth(5);
    for(const item of $('quarters').children)item.className='done';
@@ -605,6 +701,7 @@ function tick() {
  $('brush-charge').firstElementChild?.style.setProperty('width',String(100*sectionMs/SECTION_MS)+'%');
  if(front)score?.pressure(sectionMs/SECTION_MS);
  if(q!==run.q){
+   if(run.loadout.salvager.cost>0)$('mission-salvage').textContent='Salvage +'+kits.salvageAt(run.loadout.salvager,q)+' ◆';
    run.q=q;run.surface=-1;mission.dataset.quarter=String(q);mission.dataset.front=String(front);score?.setPhase(q);
    [...$('quarters').children].forEach((el,i)=>{el.className=i<q?'done':i===q?'active':'';});
    $('quarters').setAttribute('aria-label',front?'Phase 5 of 5: front teeth':'Phase '+(q+1)+' of 5: '+cues[q]);
@@ -653,8 +750,11 @@ function recordBrush() {
  const index=slotIndex(run.slot),chain=1+streakThrough(index-1,slotLedger());
  if(!finishSlot(run.slot)){deck();return;}
  save.total++;
+ if(save.brushChain)rememberChain(save,save.brushChain.index,save.brushChain.count);
  save.brushChain={index,count:chain};
- save.cargo={amount:BASE_CRYSTALS+chain-1,chain};
+ rememberChain(save,index,chain);
+ const salvaged=kits.salvageAt(run.loadout?.salvager,5);
+ save.cargo={amount:BASE_CRYSTALS+chain-1+salvaged,chain,salvaged};
  persist();deck();
 }
 function complete() {
@@ -673,10 +773,11 @@ function debrief(opened) {
 }
 function claim() {
  if(asleep()||!save.cargo)return;
- const {amount,bonus,chain}=save.cargo;
+ const {amount,bonus,chain,salvaged}=save.cargo;
  save.gems+=amount;save.cargo=null;persist();deck();
  $('reward-text').textContent='+'+amount+' crystals';
  $('reward-detail').textContent=chain>1?'Streak: '+chain+' brushes · +'+(chain-1)+' bonus crystals':chain===1?'Streak started! Keep it going to earn more next time.':bonus?'Includes your original seven-brush bonus.':'Spend crystals on weapons and custom gear in the hangar.';
+ if(salvaged)$('reward-detail').textContent+=' · Salvage +'+salvaged+' ◆';
  unlock();playFx('cargo');debrief(true);
 }
 const fitting=$('kit-preview');
@@ -691,6 +792,11 @@ function openPreview(cat,p,from){
  previewKit={cat,p,from,craft:craft.id};
  $('preview-name').textContent=p.name;
  $('preview-detail').textContent=p.label;
+ const effect=$('preview-effect'),finish=$('preview-finish');
+ effect.hidden=!upgradeCats.has(cat)&&cat!=='finishers';
+ effect.textContent=upgradeCats.has(cat)?'Toothrush upgrade · takes effect on your next launch.':cat==='finishers'?'Cosmetic only · same damage and brushing time.':'';
+ finish.hidden=cat!=='finishers';
+ if(cat==='finishers')for(const key of ['inner','main','outer'])finish.style.setProperty('--finish-'+key,p.finish[key]);
  $('preview-balance').textContent=save.gems+' crystals available';
  const buy=$('preview-buy');
  buy.textContent=locked?'Factory locked':actionText(cat,p);
@@ -831,7 +937,7 @@ purchaseButton.onclick=()=>{
  equipPreview(kit,offer);
 };
 function hangar(keepFocus) {
- refreshSavedDeck();
+ refreshSavedDeck();applyWeeklyRank();
  renderCrystalBalance();
  const fleet=$('fleet'),cat=hangarTab,craft=currentCraft();
  const onShips=cat==='ships';
@@ -841,6 +947,9 @@ function hangar(keepFocus) {
  for(const tab of document.querySelectorAll('[data-ship-page]'))tab.setAttribute('aria-pressed',String(tab.dataset.shipPage===shipPage));
  const locked=factoryLocked(craft)&&visualCategories.has(cat);
  $('hangar-ship-note').hidden=!locked&&cat!=='paint';
+ const upgradeNote=$('hangar-upgrade-note');
+ upgradeNote.hidden=!upgradeCats.has(cat)&&cat!=='finishers';
+ upgradeNote.textContent=cat==='finishers'?'Cosmetic: changes the final phaser and shockwave, not the outcome.':'Gameplay: one equipped per category. Fits every ship, including factory ships.';
  $('hangar-ship-note').textContent=locked?craft.name+' keeps its factory look. Choose another ship to customise it.':'Paint for '+craft.name+' · Each ship remembers its own colours.';
  const ownedList=ownedFor(cat);
  const shown=(locked?[]:items).filter(p=>hangarFilter==='all'||(hangarFilter==='owned'?ownedList.includes(p.id):!ownedList.includes(p.id)&&(p.redeem||p.cost<=save.gems))).sort((a,b)=>a.cost-b.cost);
@@ -923,7 +1032,7 @@ function selectPilot(id){
   try{localStorage.setItem(LAST_PROFILE_KEY,id);}catch{}
   hangarTab='weapons';hangarFilter='all';shipPage='kids';
   renderPilotProfile();
-  deck();syncAudio();
+  applyWeeklyRank();deck();syncAudio();
   $('motion').checked=save.motion;
   app.classList.toggle('reduced',save.motion);
   startOpening();setOpeningState();
@@ -966,6 +1075,7 @@ function refreshSavedDeck(){
 }
 function refreshFlightDeck(){
  if(!refreshSavedDeck())updateBrushDeck();
+ if(!run&&!purchaseDialog.open&&!fitting.open&&app.dataset.view!=='sortie-lock'&&!asleep())applyWeeklyRank();
 }
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){if(run)pause(true);else score?.pause();setOpeningState();}
@@ -1062,6 +1172,47 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventList
 
 
 
+// Parent corrections are saved atomically with crystals, separate from the real mission ledger.
+const EXCUSE_LOOKBACK_DAYS=15;
+function oldestExcuseDay(today){
+ return new Date(Date.parse(today+'T00:00:00Z')-EXCUSE_LOOKBACK_DAYS*86400000).toISOString().slice(0,10);
+}
+function closedMask(day,now){
+ if(day<now.day)return 3;
+ if(day!==now.day)return 0;
+ return (now.time>=brushWindowEnd(day,1)?1:0)|(now.time>=brushWindowEnd(day,2)?2:0);
+}
+function excuseDayStatus(day){
+ const now=brushSlot(),ledger=realSlotLedger();
+ if(!validDay(day)||day<oldestExcuseDay(now.day)||day>now.day)return null;
+ return {day,closed:closedMask(day,now),done:ledger[day]||0,excused:save.excusedSlots[day]||0};
+}
+function previewExcuse(day,requested){
+ const current=brushSlot(),status=excuseDayStatus(day);
+ if(!status||![1,2,3].includes(requested))return {error:'Choose a date in the last 16 days and a brushing window.'};
+ if((status.closed&requested)!==requested)return {error:'Only brushing windows that have already ended can be excused.'};
+ const mask=requested&~(status.done|status.excused);
+ if(!mask)return {error:'That window is already completed or excused.'};
+ const before=slotLedger(),after=Object.assign(Object.create(null),before);
+ after[day]=(after[day]||0)|mask;
+ let missed=0,restored=0;
+ for(const bit of [1,2])if(mask&bit){
+  missed+=BASE_CRYSTALS+streakThrough(slotIndex({day,bit}),after)-1;
+ }
+ // Restore streak bonuses on later windows already completed or excused, without
+ // reissuing their base rewards, salvage or pending mission cargo.
+ const first=slotIndex({day,bit:mask&1?1:2});
+ for(const [date,bits] of Object.entries(before))for(const bit of [1,2])if(bits&bit){
+  const index=slotIndex({day:date,bit});
+  if(index>first)restored+=Math.max(0,streakThrough(index,after)-streakThrough(index,before));
+ }
+ const credit=missed+restored;
+ if(!Number.isSafeInteger(credit)||credit<=0||!Number.isSafeInteger(save.gems+credit))return {error:'The resulting crystal total is too large.'};
+ const priorStreak=visibleStreak(current,before[current.day]||0,before);
+ const streak=visibleStreak(current,after[current.day]||0,after);
+ return {day,requested,mask,credit,missed,restored,priorStreak,streak,balance:save.gems,after};
+}
+
 if(window.PlaqueParentControls){
  const paidOwned=()=>{
   const result=[];
@@ -1074,6 +1225,7 @@ if(window.PlaqueParentControls){
   refreshSavedDeck();
   const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0;
   return {balance:save.gems,total:save.total,dayMask:mask,slot,
+   excusedMask:save.excusedSlots[slot.day]||0,oldestDay:oldestExcuseDay(slot.day),
    streak:visibleStreak(slot,mask,ledger),items:paidOwned()};
  };
  function parentApply(change){
@@ -1096,6 +1248,19 @@ if(window.PlaqueParentControls){
     if(paint===item.id)delete next.shipPaints[id];
    }
    message=item.name+' returned. '+item.cost+' crystals refunded.';
+  }else if(change.kind==='excuse'){
+   const preview=previewExcuse(change.day,change.requested);
+   if(preview.error)return preview;
+   if(['mask','credit','balance','priorStreak','streak'].some(key=>preview[key]!==change[key]))return {error:'Progress changed. Review the exception again.'};
+   next.excusedSlots[change.day]=(next.excusedSlots[change.day]||0)|preview.mask;
+   next.gems+=preview.credit;
+   // Update retained checkpoints so a correction remains valid after old slots age out.
+   for(const [key,count] of Object.entries(next.brushChainHistory)){
+    const index=Number(key);
+    next.brushChainHistory[key]=Math.max(count,streakThrough(index,preview.after));
+   }
+   if(next.brushChain)next.brushChain.count=Math.max(next.brushChain.count,streakThrough(next.brushChain.index,preview.after));
+   message='Brushing window'+(preview.mask===3?'s':'')+' excused. '+preview.credit+' crystals added. Streak: '+preview.streak+'.';
   }else return {error:'Unknown change.'};
   try{
    if(localStorage.getItem(KEY)!==localSaveRevision)return {error:'Your save changed in another tab. Reload the game before editing.'};
@@ -1106,7 +1271,7 @@ if(window.PlaqueParentControls){
   save=next;deck();
   return {message};
  }
- window.PlaqueParentControls.mount({snapshot,apply:parentApply,saveKey:()=>KEY});
+ window.PlaqueParentControls.mount({snapshot,apply:parentApply,saveKey:()=>KEY,excuseDayStatus,previewExcuse});
  delete window.PlaqueParentControls;
 }
 
@@ -1133,7 +1298,9 @@ window.NightShift?.install({
   stopDemo();
  },
  onUnlock(){
+  refreshSavedDeck();applyWeeklyRank();
   syncAudio();updateBrushDeck();suspendEpisode();
  }
 });
+if(!asleep())applyWeeklyRank();
 startOpening();

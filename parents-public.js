@@ -19,13 +19,14 @@
   const expected=asBytes(cred.verifier);
   return actual.reduce((mask,value,index)=>mask|(value^expected[index]),0)===0;
  }
- function mount({snapshot,apply,saveKey}){
+ function mount({snapshot,apply,saveKey,excuseDayStatus,previewExcuse}){
   const $=suffix=>document.getElementById('parents-'+suffix);
   const dialog=document.getElementById('parents');
   const gate=$('gate'),panel=$('panel'),input=$('pin'),unlock=$('unlock');
   const confirmField=$('confirm-pin'),confirmRow=$('confirm-row');
   const review=$('review'),picker=$('item'),amount=$('amount');
   const message=$('result'),auth=$('auth-status');
+  const excuseDate=$('excuse-date'),excuseWindow=$('excuse-window'),excuseButton=$('review-excuse');
   let authorized=false,generation=0,idle=0,lockDisplay=0,verifying=false;
   let changes=null,items=[],diskBaseline,invoker=null;
   let limits={failures:0,until:0};
@@ -71,7 +72,7 @@
   function resetReview(){changes=null;review.hidden=true;}
   function reset(){
    authorized=false;verifying=false;generation++;clearTimeout(idle);clearTimeout(lockDisplay);
-   resetReview();gate.hidden=false;panel.hidden=true;input.value='';confirmField.value='';amount.value='';
+   resetReview();gate.hidden=false;panel.hidden=true;input.value='';confirmField.value='';amount.value='';excuseDate.value='';
    message.textContent='';auth.textContent='';$('close').textContent='Close';
   }
   function close(){reset();if(dialog.open)dialog.close();}
@@ -81,7 +82,15 @@
    $('balance').textContent=number.format(state.balance);
    $('streak').textContent=number.format(state.streak);
    $('total').textContent=number.format(state.total);
-   $('slots').textContent='Today: morning '+(state.dayMask&1?'done':state.slot.bit===1&&state.slot.available?'open':'closed')+' · evening '+(state.dayMask&2?'done':state.slot.bit===2?(state.slot.available?'open':'closed'):'from 5pm');
+   const today=excuseDayStatus(state.slot.day);
+   const slotLabel=bit=>state.excusedMask&bit?'excused':state.dayMask&bit?'done':today.closed&bit?'missed':state.slot.bit===bit&&state.slot.available?'open':'not yet open';
+   $('slots').textContent='Today: morning '+slotLabel(1)+' · evening '+slotLabel(2);
+   excuseDate.min=state.oldestDay;excuseDate.max=state.slot.day;
+   if(!excuseDate.value||excuseDate.value<excuseDate.min||excuseDate.value>excuseDate.max){
+    const missing=today.closed&~(today.done|today.excused);
+    excuseDate.value=missing?state.slot.day:new Date(Date.parse(state.slot.day+'T00:00:00Z')-86400000).toISOString().slice(0,10);
+   }
+   renderExcuse();
    amount.value=String(state.balance);
    items=state.items;
    picker.replaceChildren();
@@ -91,6 +100,19 @@
     items.forEach((item,index)=>picker.append(new Option(item.name+' · '+crystals(item.cost),String(index))));
    }
    picker.disabled=!items.length;$('review-return').disabled=true;
+  }
+  function renderExcuse(){
+   const status=excuseDayStatus(excuseDate.value);
+   const missing=status?status.closed&~(status.done|status.excused):0;
+   const label=bit=>status.excused&bit?'excused':status.done&bit?'completed':status.closed&bit?'missed':'not ended';
+   $('excuse-status').textContent=status?'Morning: '+label(1)+' · Evening: '+label(2):'Choose an eligible date.';
+   const choices=[...excuseWindow.options];
+   for(const option of choices){
+    const bit=Number(option.value);
+    option.disabled=!status||(status.closed&bit)!==bit||!(missing&bit);
+   }
+   if(!choices.some(o=>o.value===excuseWindow.value&&!o.disabled))excuseWindow.value=choices.find(o=>!o.disabled)?.value||'';
+   excuseButton.disabled=!missing||!excuseWindow.value;
   }
   function showReview(data,headline,copy,button){
    changes=data;$('review-title').textContent=headline;$('review-copy').textContent=copy;
@@ -138,12 +160,24 @@
      auth.textContent='Incorrect passcode.';if(failures<maxAttempts)input.focus();return;
     }
     saveLimits({failures:0,until:0});authorized=true;gate.hidden=true;panel.hidden=false;
-    $('close').textContent='Lock & close';diskBaseline=readDisk();refresh();keepOpen();amount.focus();
+    $('close').textContent='Lock & close';diskBaseline=readDisk();refresh();keepOpen();$('excuse-title').focus();
    }catch{
     if(attempt===generation)auth.textContent='This browser could not save or verify the passcode. Check that browser storage is available.';
    }finally{
     if(attempt===generation){verifying=false;renderLimit();}
    }
+  });
+  excuseDate.addEventListener('change',()=>{resetReview();renderExcuse();});
+  excuseWindow.addEventListener('change',()=>{resetReview();renderExcuse();});
+  $('excuse-form').addEventListener('submit',e=>{
+   e.preventDefault();if(!authorized||!active())return;
+   const result=previewExcuse(excuseDate.value,Number(excuseWindow.value));
+   if(result.error){message.textContent=result.error;resetReview();return;}
+   const date=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(result.day+'T00:00:00Z'));
+   const label=result.mask===3?'morning and evening':result.mask===1?'morning':'evening';
+   const {day,requested,mask,credit,balance,priorStreak,streak}=result;
+   showReview({kind:'excuse',day,requested,mask,credit,balance,priorStreak,streak},'Excuse '+label+' on '+date+'?',
+    'Credit '+crystals(result.missed)+(result.restored?' plus '+crystals(result.restored)+' in restored streak bonuses':'')+'. Balance: '+crystals(balance)+' → '+crystals(balance+credit)+'. Current streak: '+priorStreak+' → '+streak+'. Missions unchanged.','Confirm exception');
   });
   amount.addEventListener('input',resetReview);
   picker.addEventListener('change',()=>{$('review-return').disabled=picker.value==='';resetReview();});
@@ -161,7 +195,7 @@
    if(!Number.isSafeInteger(before+item.cost)){message.textContent='Reduce the balance before issuing this refund.';return;}
    showReview({kind:'return',before,item},'Return '+item.name+'?','The item will be removed. New balance: '+crystals(before+item.cost)+'.','Confirm refund');
   });
-  $('cancel-change').addEventListener('click',()=>{const focus=changes?.kind==='return'?picker:amount;resetReview();focus.focus();});
+  $('cancel-change').addEventListener('click',()=>{const focus=changes?.kind==='return'?picker:changes?.kind==='excuse'?excuseDate:amount;resetReview();focus.focus();});
   $('save').addEventListener('click',()=>{
    if(!authorized||!active()||!changes)return;
    const change=changes;resetReview();
@@ -170,7 +204,7 @@
    }
    const result=apply(change);
    if(result.error){message.textContent=result.error;return;}
-   diskBaseline=readDisk();refresh();message.textContent=result.message;amount.focus();
+   diskBaseline=readDisk();refresh();message.textContent=result.message;(change.kind==='excuse'?message:amount).focus();
   });
  }
  window.PlaqueParentControls={mount};

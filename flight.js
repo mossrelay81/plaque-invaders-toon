@@ -33,7 +33,16 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   let frame=0, active=false, last=0, clock=0, progress=0, nextVolley=.55, dpr=1, w=0, h=0;
   const stock={id:'pulse',count:2,damage:1,rate:1,speed:690,paint:'#ec766e'};
-  let loadout=stock;
+  const kits=window.ToothrushKits;
+  const stockFinish=kits?.stockFinish||{glow:'#764bea',outer:'#198fff',main:'#52eaff',inner:'#f1ffff',hot:'#ff804b',rings:['#fff2b4','#ffad55','#ee6f90']};
+  let loadout=stock, defenceKit=null, deflections=0, finishSkin=stockFinish;
+  function showDeflections(){
+    const el=mission.querySelector('#mission-deflector');
+    if(el&&defenceKit?.charges){
+      const text=defenceKit.name+' · '+deflections+' left';
+      if(el.textContent!==text)el.textContent=text;
+    }
+  }
   let lasers=[], sparks=[], aliens=[], nextWave=.12, nextImpact=-5, nextEnemySound=-5, nextBossShot=0, lastCut=-8, cutUntil=0, shownQ=-1, bannerUntil=0, dodges=0;
   let livePilot={x:0,y:0,angle:0,width:0};
   let pilotX=null, pilotTarget=null, targetAt=0, kind='scout', turn=0, bossHP=100, lastBossImpact=-4, finale=null;
@@ -241,7 +250,16 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   }
   function collision(b,isBoss,bx,by){
     if(b.hostile){
-      if(Math.hypot((b.x-livePilot.x)*.93,b.y-livePilot.y)<Math.max(13,livePilot.width*.11)){
+      const distance=Math.hypot((b.x-livePilot.x)*.93,b.y-livePilot.y);
+      const hit=kits?.shieldHit(distance,livePilot.width,deflections,defenceKit)??(distance<Math.max(13,livePilot.width*.11)?'hull':null);
+      if(hit==='deflect'){
+        deflections--;showDeflections();
+        flash(b.x,b.y,'shield',defenceKit.paint);
+        reaction(1,'BOLT DEFLECTED',true);
+        if(clock-nextImpact>.38){fx('roll');nextImpact=clock;}
+        return true;
+      }
+      if(hit==='hull'){
         flash(b.x,b.y,'shield');dodges++;
         ship.style.setProperty('--shield',String(clock));
         ship.dataset.shield='true';
@@ -382,7 +400,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       defence.style.setProperty('--charge-level',String((progress%SECTION_MS)/SECTION_MS));
     }
     if(q!==shownQ&&progress>0){
-      shownQ=q;lastSurface=-1;bannerUntil=clock+1.28;
+      shownQ=q;lastSurface=-1;bannerUntil=clock+1.28;deflections=defenceKit?.charges??0;showDeflections();
       if(stageCopy)stageCopy.textContent=events[q];
       if(defenceTag&&q!==BOSS_PHASE)defenceTag.textContent=zones[q].label;
       if(q>0){
@@ -423,6 +441,12 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
             fire(x,y,0,shipSize,tx,ty);nextVolley=clock+[.44,.38,.31,.29,.42][q]*loadout.rate;
           }
         }
+      }
+      if(deflections>0&&!finale){
+        ctx.save();ctx.strokeStyle=defenceKit.paint;ctx.lineWidth=1.6;
+        ctx.globalAlpha=.22+Math.min(.34,deflections*.05);
+        const radius=Math.max(13,shipSize*defenceKit.reach);
+        ctx.beginPath();ctx.ellipse(x,y,radius,radius*.84,0,0,Math.PI*2);ctx.stroke();ctx.restore();
       }
       drawFire(step,q===BOSS_PHASE,bx,by);drawScoutBlasts();
     }else{
@@ -466,7 +490,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     const k=clamp(age/.20,0,1),end=k*k*(3-2*k),tx=x+(bx-x)*end,ty=y+(by-y)*end;
     const width=Math.max(14,Math.min(72,w*.112))*(.82+.18*k);
     ctx.save();ctx.lineCap='round';
-    for(const [colour,ratio,alpha] of [['#764bea',1.95,.29],['#198fff',1.30,.53],['#52eaff',.84,.9],['#f1ffff',.37,1]]){
+    for(const [colour,ratio,alpha] of [[finishSkin.glow,1.95,.29],[finishSkin.outer,1.30,.53],[finishSkin.main,.84,.9],[finishSkin.inner,.37,1]]){
       ctx.strokeStyle=colour;ctx.lineWidth=width*ratio*(calm?.55:1);ctx.globalAlpha=alpha;
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke();
     }
@@ -497,7 +521,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     bossHP=0;finale.burst=true;finale.burstAt=clock;boss.style.opacity='0';
     mission.dataset.finale='detonated';
     mission.style?.setProperty('--blast-x',x+'px');mission.style?.setProperty('--blast-y',y+'px');
-    if(!calm)for(let i=0;i<10;i++)flash(x+rand(-74,74),y+rand(-39,39),'burst',i%2?'#ffe886':'#ff8a52');
+    if(!calm)for(let i=0;i<10;i++)flash(x+rand(-74,74),y+rand(-39,39),'burst',i%2?finishSkin.rings[0]:finishSkin.hot);
     fx('explosion');if(stageCopy)stageCopy.textContent='MOTHERSHIP DESTROYED';
     bannerUntil=clock+1.44;
   }
@@ -507,13 +531,13 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     // A hot core, an expanding horizontal shockwave and slower glowing wreckage.
     const radius=unit*(.07+.63*Math.min(t*1.25,1))*(1+t*.3);
     const core=ctx.createRadialGradient(x,y,0,x,y,Math.max(1,radius));
-    core.addColorStop(0,'#fffbea');core.addColorStop(.19,'#ffda7c');core.addColorStop(.45,'#ff804b');core.addColorStop(.74,'#b927714c');core.addColorStop(1,'#41144300');
+    core.addColorStop(0,finishSkin.inner);core.addColorStop(.19,finishSkin.rings[0]);core.addColorStop(.45,finishSkin.hot);core.addColorStop(.74,'#b927714c');core.addColorStop(1,'#41144300');
     ctx.globalAlpha=fade*fade*.95;ctx.fillStyle=core;
     ctx.beginPath();ctx.arc(x,y,radius,0,2*Math.PI);ctx.fill();
     for(let i=0;i<3;i++){
       const age=t-i*.115;if(age<0)continue;
       const r=span*(.025+age*(.71-i*.084)),a=clamp(1-age/(1.46+i*.19),0,1);
-      ctx.strokeStyle=['#fff2b4','#ffad55','#ee6f90'][i];ctx.lineWidth=(7-i*1.75)*a+.5;
+      ctx.strokeStyle=finishSkin.rings[i];ctx.lineWidth=(7-i*1.75)*a+.5;
       ctx.globalAlpha=a*(.90-i*.16);
       ctx.beginPath();ctx.ellipse(x,y,Math.max(2,r),Math.max(1,r*(i===2?.63:.245)),i===2?-.16:-.08,0,2*Math.PI);ctx.stroke();
     }
@@ -528,9 +552,12 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     }
     ctx.restore();
   }
-  function start(kit=stock){
+  function start(kit=stock,options={}){
     if(active)stop();
     loadout=kit||stock;
+    defenceKit=options.deflector??null;deflections=defenceKit?.charges??0;
+    finishSkin=options.finisher?.finish??stockFinish;
+    showDeflections();
     active=true;last=0;clock=0;progress=0;nextVolley=.29;nextWave=.10;nextImpact=-5;nextEnemySound=-5;nextBossShot=0;
     lastCut=-8;cutUntil=0;shownQ=-1;lastSurface=-1;bannerUntil=0;dodges=0;shieldTo=0;
     lasers=[];sparks=[];bursts=[];nextDetonation=-5;muzzleHeat=0;ship.dataset.ordnance=String(!!(loadout.count%2));pilotX=null;pilotTarget=null;targetAt=0;kind='scout';turn=0;bossHP=100;lastBossImpact=-4;finale=null;phaserBand=-1;

@@ -26,3 +26,5 @@
 
 #parents-confirm-row{display:grid;gap:.32rem}
 #parents-confirm-row[hidden]{display:none}
+
+#parents-excuse-date{margin-bottom:9px;color-scheme:dark}#parents-excuse-form button{margin-top:5px;width:100%}

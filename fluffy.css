@@ -1,0 +1,92 @@
+/* A small Hangar resident beside the crystal count, outside the navigation. */
+#hangar .fluffy-spot {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  isolation: isolate;
+  margin-block: -.1rem .3rem;
+  padding-inline: 1rem;
+}
+#hangar[hidden] .fluffy-spot { display: none; }
+#hangar .fluffy-pet {
+  position: relative;
+  width: clamp(56px, 15vw, 82px);
+  aspect-ratio: 8 / 7;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  touch-action: manipulation;
+  user-select: none;
+  cursor: pointer;
+}
+#hangar .fluffy-pet:focus-visible {
+  outline: 2px dashed #ffe8ac;
+  outline-offset: 4px;
+}
+.fluffy-pose,.fluffy-shadow,.fluffy-bubble,.fluffy-eyes {position: absolute;pointer-events: none;}
+.fluffy-pose {inset: 0;transform-origin: 50% 87%;filter: drop-shadow(1px 3px 3px #12172b9c);}
+.fluffy-pose img {display: block;width: 100%;height: 100%;object-fit: contain;}
+.fluffy-shadow {
+  bottom: 6%;left: 11%;width: 80%;height: 13%;
+  border-radius: 50%;
+  background: #16162980;
+  filter: blur(2px);
+}
+.fluffy-bubble {
+  top: 2%;
+  right: 76%;
+  transform: rotate(-8deg);
+  border-radius: 11px 11px 1px 11px;
+  padding: 3px 7px 4px;
+  background: #fff0bc;
+  box-shadow: 1px 2px 0 #201c3c;
+  border: 1px solid #54406c;
+  font: 900 .78rem/1 system-ui,sans-serif;
+  white-space: nowrap;
+  opacity: 0;
+}
+.fluffy-pet[data-mood] .fluffy-pose {animation: fluffy-hop .74s ease both;}
+.fluffy-pet[data-mood] .fluffy-shadow {animation: fluffy-shadow .74s ease both;}
+.fluffy-pet[data-mood] .fluffy-bubble {opacity: 1;}
+.fluffy-pet[data-mood=glee] .fluffy-pose {animation-name: fluffy-glee;}
+.fluffy-pet[data-mood=peek] .fluffy-pose {animation-name: fluffy-peek;}
+.fluffy-pet[data-mood=blink] .fluffy-eyes {inset: 0;}
+.fluffy-pet[data-mood=blink] .fluffy-eyes::before,.fluffy-pet[data-mood=blink] .fluffy-eyes::after {
+  content: '';
+  position: absolute;
+  left: 23%;
+  top: 26%;
+  width: 15%;
+  height: 18%;
+  border-radius: 50%;
+  background: #8ee7ba;
+  border-bottom: 2px solid #242442;
+}
+.fluffy-pet[data-mood=blink] .fluffy-eyes::after {left: 62%;top: 28%;}
+@media(prefers-reduced-motion:reduce) {
+  .fluffy-pet[data-mood] :is(.fluffy-pose,.fluffy-shadow) {animation: none;}
+}
+#cabinet.reduced .fluffy-pet[data-mood] :is(.fluffy-pose,.fluffy-shadow) {animation: none;}
+@keyframes fluffy-hop {
+  0%,100% {transform: none;}
+  18% {transform: scale(1.17,.74);}
+  47% {transform: translateY(-23%) scale(.93,1.12) rotate(-4deg);}
+  76% {transform: scale(1.13,.86);}
+}
+@keyframes fluffy-glee {
+  0%,100% {transform: none;}
+  20% {transform: scale(1.13,.82);}
+  47% {transform: translateY(-21%) rotate(11deg);}
+  73% {transform: translateY(-5%) rotate(-6deg) scale(.98,1.1);}
+}
+@keyframes fluffy-peek {
+  0%,100% {transform: none;}
+  32% {transform: translateY(-13%) scale(1.08,1.15);}
+  64% {transform: scale(1.07,.9) rotate(-5deg);}
+}
+@keyframes fluffy-shadow {
+  0%,100% {transform: none;opacity: 1;}
+  48% {transform: scaleX(.76);opacity: .54;}
+}

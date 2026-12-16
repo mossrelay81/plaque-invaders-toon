@@ -1,0 +1,16 @@
+.hangar-tabs{display:flex;flex-wrap:wrap;gap:.42rem}
+.hangar-tabs button{flex:1 0 auto;min-height:38px}
+.hangar-tabs button[data-flight-upgrade]{border-color:#4fcbbd}
+#hangar-upgrade-note{color:#9bfff1;margin:.4rem 0 .7rem}
+#rank-strip{display:grid;justify-items:center;gap:.15rem;margin:.32rem auto .42rem;padding:.32rem .66rem;max-width:33rem;border:1px solid #a68465;border-radius:.58rem;background:#151632eb;color:#ffe4a8}
+#rank-strip strong{font-size:1rem;letter-spacing:.035em;color:#ffe5ad}
+#rank-strip small{font-size:.76rem;color:#eaecff;text-align:center}
+#rank-prize{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.32rem;color:#b3ffdb;font-size:.8rem}
+#rank-prize button{font:inherit;color:#fff;background:#283450;border:1px solid #7ed4cc;border-radius:.3rem;padding:.2rem .55rem}
+#mission-rank{color:#ffe2a0;font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+#mission-mods{display:flex;gap:.3rem;flex-wrap:wrap;justify-content:center;margin:.25rem auto;max-width:94%;pointer-events:none}
+#mission-mods span{display:inline-block;color:#e7fff7;background:#181d39dc;border:1px solid #6ececa;border-radius:.4rem;padding:.15rem .4rem;font-size:.68rem;white-space:nowrap}
+#mission-mods[hidden],#rank-prize[hidden],#hangar-upgrade-note[hidden],#preview-finish[hidden],#preview-effect[hidden],#mission-mods span[hidden]{display:none}
+#preview-effect{color:#a5ffdd;font-size:.9rem;margin:.45rem 0}
+#preview-finish{height:24px;max-width:260px;margin:.55rem auto;border-radius:100%;background:radial-gradient(ellipse,var(--finish-inner,#fff),var(--finish-main,#52eaff) 34%,var(--finish-outer,#198fff) 58%,transparent 73%)}
+@media(max-width:430px){.hangar-tabs button{font-size:.78rem;padding-inline:.5rem}#rank-strip{margin:.22rem auto}#mission-mods{gap:.2rem;margin-block:.14rem}#mission-mods span{font-size:.62rem}}

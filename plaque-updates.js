@@ -4,6 +4,18 @@
 // Dates are calendar dates (YYYY-MM-DD), not timestamps.
 window.PlaqueUpdateHistory = [
  {
+   id:'plaque-excused-brushing',title:'Parent dashboard: excused brushing',date:'2026-12-16',
+   changes:[['Streak protection','If a brushing window is missed through circumstances outside the pilot’s control, a parent can excuse it for the morning, evening or both. The streak and normal crystal rewards are restored without recording a mission.']]
+ },
+ {
+   id:'plaque-toothrush-hangar',title:'Toothrush: Hangar Overdrive',date:'2026-12-16',
+   changes:[['Three upgrade bays','Reactors change the way you fire, deflectors intercept enemy shots, and salvage gear banks more crystals when you finish.'],
+   ['Phaser finishes','Try new looks for the last blast without changing damage or brushing time.'],
+   ['Saturday ranks','Each pilot starts as a Level 1 Starfighter. Promotions and growing crystal prizes arrive from 7 am UK every Saturday.'],
+   ['Swipe the Hangar','Browse full-size ship and equipment cards with a swipe or the arrow buttons.'],
+   ['Meet Fluffy','Tap the not-very-fluffy little alien in the Hangar.']]
+ },
+ {
    id:'plaque-weekend-lock',title:'Weekend lights out at 8 pm',date:'2026-12-12',
    changes:[['Saturday and Sunday','The hangar locks at 8 pm and reopens at 7 am UK time. Morning brushes still run from 7 am until noon; evening brushes open at 5 pm. Leave enough time for the launch and the full two-minute brush.']]
  },
@@ -30,7 +42,7 @@ window.PlaqueUpdateHistory = [
  },
  {
    id:'plaque-public-parent-dashboard',title:'Parent Dashboard',date:'2026-12-09',
-   changes:[['Manage your local game','Open Parent Dashboard on the flight deck to check progress, review crystal balance changes or refund paid Hangar gear. Create a six-digit passcode the first time you use it on each browser.']]
+   changes:[['Manage your local game','Open Parent Dashboard in the Hangar to check progress, review crystal balance changes or refund paid Hangar gear. Create a six-digit passcode the first time you use it on each browser.']]
  },
  {
    id:'plaque-school-break-hours',title:'More time on weekends and school breaks',date:'2026-12-09',
