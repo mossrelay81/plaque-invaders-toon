@@ -12,7 +12,7 @@ window.PlaqueUpdateHistory = [
    changes:[['Three upgrade bays','Reactors change the way you fire, deflectors intercept enemy shots, and salvage gear banks more crystals when you finish.'],
    ['Phaser finishes','Try new looks for the last blast without changing damage or brushing time.'],
    ['Saturday ranks','Each pilot starts as a Level 1 Starfighter. Promotions and growing crystal prizes arrive from 7 am UK every Saturday.'],
-   ['Swipe the Hangar','Browse full-size ship and equipment cards with a swipe or the arrow buttons.'],
+   ['Swipe the Hangar','Stand inside the bay, swipe between nose-on ships and try customisations at the fitting console.'],
    ['Meet Fluffy','Tap the not-very-fluffy little alien in the Hangar.']]
  },
  {

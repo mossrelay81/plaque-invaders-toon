@@ -50,3 +50,209 @@
 }
 #hangar .fleet-pager button:disabled {opacity:.42}
 #hangar .fleet-position {font-size:.82rem;color:#ffe0b5;text-align:center}
+
+/* First-person fitting bay: a walk-up console, landing plane and a ship at eye level. */
+#hangar.front-bay {background:#19172a; --bay-line:#92eadf;--fighter-bay:url("./fitting-bay.webp?v=1")}
+#hangar.front-bay .hangar-art {
+  position:fixed;opacity:.83;
+  background:linear-gradient(180deg,#140f29e6 0%,#17112a9c 26%,#130e2444 69%,#100e23d9 100%),var(--cel-hangar,none) center center/cover no-repeat;
+}
+#hangar.front-bay .paper {position:relative;max-width:700px;margin-inline:auto;padding:0 .25rem}
+#hangar.front-bay h2 {font-size:clamp(1.7rem,7.5vw,2.9rem);letter-spacing:.12em;margin:.2rem 0}
+#hangar.front-bay .hangar-crystals {margin:.25rem 0 .55rem;font-size:.83rem}
+#hangar.front-bay .active-loadout,
+#hangar.front-bay .hangar-top-back,
+#hangar.front-bay .hangar-tabs[hidden] {display:none}
+#hangar.front-bay #ship-pages,
+#hangar.front-bay .hangar-filter-bar {font-size:.7rem;margin:.4rem auto;max-width:440px}
+#hangar.front-bay #ship-pages button,
+#hangar.front-bay .hangar-filter-bar button {min-height:38px}
+#hangar.front-bay .hangar-filter-bar #hangar-count {white-space:nowrap}
+#hangar.front-bay .fluffy-spot {position:absolute;top:4px;right:0;margin:0;padding:0;z-index:3}
+#hangar.front-bay .fluffy-pet {width:clamp(46px,13vw,70px)}
+#hangar.front-bay .bay-console {
+ display:flex;isolation:isolate;position:relative;align-items:center;justify-content:center;
+ gap:clamp(.5rem,4vw,1.4rem);margin:.55rem auto .45rem;padding:.34rem .75rem .43rem;
+ max-width:360px;width:max-content;
+ border:2px solid #5f7393;border-bottom:6px solid #171b34;border-radius:9px 9px 16px 16px;
+ box-shadow:0 3px 0 #111221,0 0 14px #9e7dc642;
+ background:linear-gradient(#4c526d 0 7%,#232943 9% 80%,#303b59 82% 100%);
+}
+#hangar.front-bay .console-bolts {position:absolute;inset:5px;pointer-events:none;border:1px dashed #7567877a;border-radius:7px}
+#hangar.front-bay .bay-console button {z-index:1;min-height:44px;min-width:44px;border:1px solid #7ebfb4;border-radius:3px;color:#d7fff0;background:#152c37;font-weight:800;box-shadow:inset 0 -3px #0c1d2b,0 2px #101121}
+#hangar.front-bay .bay-console button:not(.station-display) {font-size:1.5rem}
+#hangar.front-bay .bay-console .station-display {display:grid;align-content:center;min-width:105px;text-transform:uppercase;padding:.15rem .6rem;line-height:1.05;letter-spacing:.08em}
+#hangar.front-bay .station-display small {font-size:.54rem;color:#88cfc7}
+#hangar.front-bay .station-display strong {font-size:.83rem}
+#hangar.front-bay #fleet.hangar-carousel {
+ gap:0;padding:0 0 .3rem;background:none;scrollbar-color:#8acbc4 #2b233e;
+}
+#hangar.front-bay #fleet .kit-card {
+ background:none;border:0;border-radius:0;box-shadow:none;
+}
+#hangar.front-bay #fleet .kit-hit {
+ padding:0 .15rem .3rem;gap:.22rem .4rem;position:relative;
+ grid-template-rows:auto minmax(46px,auto);border-radius:0;text-align:left;background:none;
+}
+#hangar.front-bay .fighter-stage {
+ position:relative;z-index:0;isolation:isolate;overflow:hidden;display:grid;place-items:center;
+ grid-column:1/-1;width:100%;height:clamp(166px,32svh,310px);
+ border-bottom:2px solid #c9a277;
+ background:linear-gradient(0deg,#1613274f,#1613271a),var(--fighter-bay,var(--cel-hangar,none)) center 55%/cover no-repeat;
+}
+#hangar.front-bay .fighter-stage::before {
+ content:"";position:absolute;z-index:-1;inset:auto -22% -32% -22%;height:73%;
+ transform:perspective(220px) rotateX(51deg) scale(1.14);transform-origin:50% 10%;
+ background:repeating-linear-gradient(90deg,transparent 0 15%,#87e9d545 15.2% 15.5%,transparent 15.7% 19%),repeating-linear-gradient(0deg,#171a33bf 0 9%,#e7b77a75 10% 11%,#252340b8 12% 20%);
+ border-top:2px solid #93e6db83;
+}
+#hangar.front-bay .fighter-stage::after {
+ content:"";position:absolute;z-index:-1;left:11%;right:11%;bottom:5%;height:19%;
+ background:radial-gradient(ellipse,#c0fafb25 10%,#251a316f 55%,transparent 74%);
+ border-bottom:2px solid #adffed9a;border-radius:50%;filter:drop-shadow(0 0 5px #7cf9e4);
+ transform:perspective(220px) rotateX(16deg);
+}
+#hangar.front-bay .fighter-front {
+ display:block;scale:1.02;max-width:560px;width:90%;height:auto;max-height:87%;overflow:visible;
+ filter:drop-shadow(0 7px 1px #121227ad) drop-shadow(0 0 12px #91d8ff56);
+ transform:translateY(6%);animation:front-ship-hover 4.8s ease-in-out infinite;
+}
+@keyframes front-ship-hover {0%,100%{transform:translateY(5%)}50%{transform:translateY(0)}}
+#hangar.front-bay .fighter-placard, #hangar.front-bay .kit-price {padding:.38rem .52rem;background:#171a2eee;border:1px solid #647d92;border-bottom:3px solid #333453}
+#hangar.front-bay .fighter-placard {margin-inline-start:.25rem}
+#hangar.front-bay .fighter-placard strong {font-size:clamp(.92rem,4vw,1.23rem);letter-spacing:.018em;color:#e5fff7}
+#hangar.front-bay .fighter-placard small {font-size:.75rem}
+#hangar.front-bay .kit-price {margin-inline-end:.25rem;align-self:stretch;display:grid;place-items:center}
+#hangar.front-bay .fleet-pager {max-width:500px;margin:.35rem auto 0;gap:.5rem}
+#hangar.front-bay .fleet-pager button {
+ border-radius:2px;background:#443c40;color:#fff1c2;border-color:#b89b73;
+ box-shadow:inset 0 -4px #272339,0 1px 5px #151123;min-height:43px;min-width:49px;
+}
+#hangar.front-bay .fleet-position {background:#1a2431;border:1px solid #576d80;color:#a8ebe2;padding:.23rem .6rem;font:700 .69rem/1.15 ui-monospace,monospace;letter-spacing:.09em}
+@media(max-width:480px){#hangar.front-bay .paper{padding:0}#hangar.front-bay .fighter-stage{height:clamp(158px,29svh,250px)}}
+#cabinet.reduced #hangar.front-bay .fighter-front {animation:none}
+@media(prefers-reduced-motion:reduce){#hangar.front-bay .fighter-front{animation:none}}
+
+/* Keep the scene the main thing. Inventory filters live in a terminal you open. */
+#hangar.front-bay .paper {
+ display:flex;flex-direction:column;align-items:stretch;
+ max-width: min(700px,100%); padding:.4rem 0;
+ background:linear-gradient(#1e213ee8 0%,#151c34e0 54%,#242943ef 100%);
+ border:1px solid #6f789b;border-radius:8px;
+ box-shadow:0 4px 0 #11172c,0 0 25px #11122c99;
+}
+#hangar.front-bay > .paper {background:linear-gradient(#1b203bed,#171b33ed 85%,#253049f2)!important}
+#hangar.front-bay .paper h2 {order:-9}
+#hangar.front-bay .hangar-crystals {order:-8;margin-bottom:.5rem}
+#hangar.front-bay #fleet {order:-6}
+#hangar.front-bay .fleet-pager {order:-5;align-self:center;width:min(90%,500px)}
+#hangar.front-bay .bay-console {order:-4}
+#hangar.front-bay .bay-rack {
+ order:-2;align-self:center;width:min(90%,420px);
+ color:#beece6;background:#182537;border:1px solid #597c8b;
+ margin:.3rem 0;padding:.25rem .45rem;border-radius:3px
+}
+#hangar.front-bay .bay-rack summary {min-height:32px;cursor:pointer;align-content:center;font-size:.76rem;text-transform:uppercase;letter-spacing:.1em}
+#hangar.front-bay .paper>button[data-home]:not(.hangar-top-back) {align-self:center;order:2;width:min(44%,180px);min-height:41px;margin:.45rem auto .35rem;background:#353945!important;border:1px solid #d8a46b;color:#ffe5b9!important;font-size:.79rem}
+#hangar.front-bay #fleet.hangar-carousel {
+ margin-inline:0;
+ background:linear-gradient(0deg,#151a3460 0%,transparent 65%),var(--fighter-bay,var(--cel-hangar,none)) center top/100% clamp(185px,36svh,345px) no-repeat;
+ scrollbar-width:none;
+}
+#hangar.front-bay #fleet.hangar-carousel::-webkit-scrollbar {display:none}
+#hangar.front-bay .fighter-stage {height:clamp(185px,36svh,345px);background:none;}
+#hangar.front-bay .fighter-stage::before {opacity:.33}
+#hangar.front-bay .fighter-stage::after {bottom:10%;opacity:.86}
+#hangar.front-bay .fighter-front {width:86%;max-width:560px;}
+#hangar.front-bay .fighter-placard,#hangar.front-bay .kit-price {border:0;border-bottom:1px solid #56a6a78c;background:#161d35;letter-spacing:.035em}
+#hangar.front-bay .fighter-placard small {letter-spacing:0}
+
+/* The bay is the interface: uninterrupted scenery, painted models, and unframed specs. */
+#hangar.front-bay > .paper {
+ background:none!important;border:none;border-radius:0;box-shadow:none;
+}
+#hangar.front-bay .hangar-art {
+ opacity:1;
+ background:linear-gradient(180deg,#11142975 0%,transparent 32%,#11132920 62%,#110f26af 100%),var(--fighter-bay,var(--cel-hangar,none)) center center/cover no-repeat;
+}
+#hangar.front-bay #fleet.hangar-carousel {
+ background:none;
+}
+#hangar.front-bay #fleet .kit-hit {
+ display:block;
+ padding:0;
+}
+#hangar.front-bay .fighter-stage {
+ height:clamp(225px,43svh,390px);
+ width:100%;
+ border:0;
+ background:none;
+}
+#hangar.front-bay .fighter-stage::before {
+ opacity:0;
+}
+#hangar.front-bay .fighter-stage::after {
+ left:3%;right:auto;width:70%;bottom:11%;
+ opacity:.37;border-color:#bcffed67;
+}
+#hangar.front-bay .fighter-front.fighter-painted {
+ width:min(75%,520px);max-height:86%;
+ justify-self:start;
+ margin-left:1.25%;
+}
+#hangar.front-bay .fighter-placard {
+ position:absolute;z-index:2;top:50%;right:1%;
+ width:31%;max-width:202px;padding:0;margin:0;
+ background:none;border:0;text-shadow:0 2px 3px #080b19,0 0 10px #080b19,0 0 17px #080b19;
+}
+#hangar.front-bay .fighter-placard strong {
+ color:#defff3;font-size:clamp(.92rem,3.5vw,1.25rem);line-height:1.12;
+ text-transform:uppercase;
+}
+#hangar.front-bay .fighter-placard small {color:#e3f5ff;line-height:1.26}
+#hangar.front-bay .kit-price {
+ position:absolute;z-index:2;right:1%;bottom:9%;width:31%;max-width:202px;
+ display:block;padding:0;margin:0;border:0;background:none;
+ color:#f4d49a;text-shadow:0 1px 5px #110e23;
+}
+#hangar.front-bay .bay-console,
+#hangar.front-bay .bay-console button,
+#hangar.front-bay .fleet-pager button,
+#hangar.front-bay .fleet-position,
+#hangar.front-bay .bay-rack,
+#hangar.front-bay .paper>button[data-home]:not(.hangar-top-back) {
+ border:0!important;background:none!important;box-shadow:none!important;
+ text-shadow:0 2px 4px #080b19,0 0 9px #080b19;
+}
+#hangar.front-bay .console-bolts {display:none}
+#hangar.front-bay .bay-rack {text-align:center}
+#hangar.front-bay .station-display strong {color:#e4fff6}
+#hangar.front-bay .fleet-pager {margin:0 auto}
+#hangar.front-bay .bay-console {margin:.05rem auto}
+#hangar.front-bay .hangar-crystals {color:#bce9df;text-shadow:0 2px 4px #080b19}
+#hangar.front-bay .kit-hit:focus-visible {outline:2px dashed #b3ffed;outline-offset:-4px}
+@media(max-width:480px) {
+ #hangar.front-bay .fighter-stage {height:clamp(214px,43svh,325px)}
+ #hangar.front-bay .fighter-front.fighter-painted {align-self:center;width:87%;margin-left:1%;translate:0 -13%}
+ #hangar.front-bay .fighter-placard {top:auto;bottom:7%;left:3%;right:auto;width:68%;max-width:none}
+ #hangar.front-bay .kit-price {bottom:8%;right:2%;width:23%;text-align:right}
+}
+#hangar.front-bay .fighter-front.fighter-painted {
+ position:relative;display:grid;place-items:center;
+ aspect-ratio: 2.05; width:min(92%,540px);max-height:85%;
+}
+#hangar.front-bay .fighter-painted img {display:block;width:100%;height:100%;object-fit:contain;filter:hue-rotate(var(--paint-turn,0deg));pointer-events:none}
+#hangar.front-bay .fighter-hardware {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 0 5px var(--signal))}
+#hangar.front-bay #ship-pages,
+#hangar.front-bay .bay-rack button {border:0;background:none;box-shadow:none;}
+#hangar.front-bay .bay-rack button[aria-pressed=true] {background:#20384caa;color:#c8fff1;text-decoration:underline;text-underline-offset:.2em}
+#hangar.front-bay > .paper {border:0!important;border-radius:0!important;box-shadow:none!important}
+#hangar.front-bay .fighter-front.fighter-painted {width:min(66%,510px)!important;min-width:0;min-height:0}
+#hangar.front-bay .fighter-placard {top:46%;right:0}
+#hangar.front-bay .fighter-placard .kit-price {position:static;width:auto;max-width:none;margin:.35rem 0 0;text-align:left}
+@media(max-width:480px) {
+ #hangar.front-bay .fighter-front.fighter-painted {width:90%!important}
+ #hangar.front-bay .fighter-placard {top:auto;bottom:5%;width:96%}
+ #hangar.front-bay .fighter-placard .kit-price {position:absolute;right:0;bottom:0;margin:0}
+ #hangar.front-bay .fighter-placard small {max-width:72%}
+}

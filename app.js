@@ -941,6 +941,7 @@ function hangar(keepFocus) {
  renderCrystalBalance();
  const fleet=$('fleet'),cat=hangarTab,craft=currentCraft();
  const onShips=cat==='ships';
+ fleet.dataset.category=cat;
  const items=onShips?ships.filter(p=>factoryLocked(p)===(shipPage==='dad')):hangarCatalog[cat];
  $('ship-pages').hidden=!onShips;
  $('ship-page-detail').textContent=shipPage==='dad'?'Page 2 of 2 · Factory finishes':'Page 1 of 2 · Customisable ships';
@@ -978,7 +979,14 @@ function hangar(keepFocus) {
    price.id='kit-price-'+p.id;label.id='kit-detail-'+p.id;
  button.setAttribute('aria-describedby',label.id+' '+price.id);
  price.textContent=equipped?'Equipped':owned?'Owned':p.redeem?'Free':p.cost+' ◆';
-   button.append(icon,data,price);row.append(button);fleet.append(row);
+   if(window.HangarFront){
+     const stage=document.createElement('span');stage.className='fighter-stage';stage.setAttribute('aria-hidden','true');
+     const model=onShips?p:craft;
+     stage.innerHTML=window.HangarFront(model,p,cat,cat==='paint'?p:pickedPalette(model));
+     data.className='fighter-placard';
+     data.append(price);button.append(stage,data);
+   }else button.append(icon,data,price);
+   row.append(button);fleet.append(row);
  }
  go('hangar',keepFocus&&$(keepFocus)?keepFocus:'hangar-'+hangarTab);
 }
@@ -995,7 +1003,7 @@ $('confirm').addEventListener('close',()=>{if($('confirm').returnValue==='end'){
 $('claim').onclick=claim;
 $('chest-art').onclick=claim;
 $('debrief-home').onclick=()=>{updateBrushDeck();go('home','launch');};
-$('hangar-open').onclick=()=>{score?.pause();shipPage='kids';hangar();};
+$('hangar-open').onclick=()=>{score?.pause();shipPage='kids';hangarTab='ships';hangar();};
 for(const el of document.querySelectorAll('[data-home]'))el.onclick=()=>{deck();go('home','launch');};
 $('settings-open').onclick=()=>{score?.pause();go('settings','music');};
 syncAudio();
