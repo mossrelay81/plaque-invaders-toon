@@ -1219,6 +1219,9 @@ function renderPilotProfile(){
  $('legendary-scene').hidden=!legendary;
  document.title=isEmily()?'Plaque Invaders: Emily’s Coastal Run':legendary?'Plaque Invaders: Legendary Edition':'Plaque Invaders';
  $('emily-road').hidden=!isEmily();
+ const guide=$('home-instructions');
+ if(guide)guide.textContent=isEmily()?'Steer Emily left and right to dodge animals.':'Brush for two minutes. We’ll fly the ship.';
+ mission.setAttribute('aria-label',isEmily()?'Emily’s driving run':'Brushing mission');
  $('hangar-open').textContent=isEmily()?'Emily’s garage':'Hangar';
  $('settings-progress-info').textContent=isEmily()?'coastal runs completed. Progress stays on this device.':'missions completed. The game doesn’t detect or record brushing. Progress stays on this device.';
  $('mission-serial').textContent=isEmily()?'EMILY • COASTAL RUN':'TOOTHRUSH';
