@@ -84,6 +84,9 @@
    if($('streak').parentElement)$('streak').parentElement.hidden=state.flatBrushReward===true;
    if($('excuse-title').parentElement)$('excuse-title').parentElement.hidden=state.flatBrushReward===true;
    $('total').textContent=number.format(state.total);
+   $('catch-up').hidden=state.flatBrushReward===true;
+   $('catch-up-review').disabled=!!state.catchUp?.error;
+   $('catch-up-status').textContent=state.catchUp?.error||'Missed '+(state.catchUp?.bit===2?'evening':'morning')+' brush available for catch-up.';
    const today=excuseDayStatus(state.slot.day);
    const slotLabel=bit=>state.excusedMask&bit?'excused':state.dayMask&bit?'done':today.closed&bit?'missed':state.slot.bit===bit&&state.slot.available?'open':'not yet open';
    $('slots').textContent='Today: morning '+slotLabel(1)+' · evening '+slotLabel(2);
@@ -169,6 +172,13 @@
     if(attempt===generation){verifying=false;renderLimit();}
    }
   });
+  $('catch-up-review').addEventListener('click',()=>{
+   if(!authorized||!dialog.open)return;
+   const pass=snapshot().catchUp;
+   if(!pass||pass.error){refresh();return;}
+   showReview({kind:'catch-up',day:pass.day,bit:pass.bit},'Open one catch-up brush?',
+    'The cadet gets five minutes on this device, starting now. His brush counts for the missed '+(pass.bit===2?'evening':'morning')+' window. Normal limits resume afterwards.','Open five-minute window');
+  });
   excuseDate.addEventListener('change',()=>{resetReview();renderExcuse();});
   excuseWindow.addEventListener('change',()=>{resetReview();renderExcuse();});
   $('excuse-form').addEventListener('submit',e=>{
@@ -197,7 +207,7 @@
    if(!Number.isSafeInteger(before+item.cost)){message.textContent='Reduce the balance before issuing this refund.';return;}
    showReview({kind:'return',before,item},'Return '+item.name+'?','The item will be removed. New balance: '+crystals(before+item.cost)+'.','Confirm refund');
   });
-  $('cancel-change').addEventListener('click',()=>{const focus=changes?.kind==='return'?picker:changes?.kind==='excuse'?excuseDate:amount;resetReview();focus.focus();});
+  $('cancel-change').addEventListener('click',()=>{const focus=changes?.kind==='return'?picker:changes?.kind==='excuse'?excuseDate:changes?.kind==='catch-up'?$('catch-up-review'):amount;resetReview();focus.focus();});
   $('save').addEventListener('click',()=>{
    if(!authorized||!active()||!changes)return;
    const change=changes;resetReview();
@@ -206,6 +216,7 @@
    }
    const result=apply(change);
    if(result.error){message.textContent=result.error;return;}
+   if(result.openedCatchUp){close();document.getElementById('launch')?.focus();return;}
    diskBaseline=readDisk();refresh();message.textContent=result.message;(change.kind==='excuse'?message:amount).focus();
   });
   let passcodeCheckPending=false;

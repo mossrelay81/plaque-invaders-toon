@@ -145,10 +145,12 @@ function brushSlot(now=new Date()){
  const gameWindowBudget=()=>5*60*1000;
  const openedAt=Number.isFinite(window.PlaqueOpenedAt)?window.PlaqueOpenedAt:Date.now();
  let cadetOpenedAt=isAdult()?null:openedAt;
+ let catchUp=null;
+ const activeCatchUp=()=>!isAdult()&&catchUp&&catchUp.until>Date.now()&&catchUp.day===brushSlot().day?catchUp:null;
  const openingSlot=()=>brushSlot(new Date(cadetOpenedAt??Date.now()));
  const cutoffAt=()=>{const slot=openingSlot();return slot.available?(cadetOpenedAt??Date.now())+slot.remaining:Infinity;};
- const gameWindowEnds=()=>Math.min((cadetOpenedAt??Date.now())+gameWindowBudget(),cutoffAt());
- const gameEndsAtCutoff=()=>cutoffAt()===gameWindowEnds();
+ const gameWindowEnds=()=>catchUp?.until??Math.min((cadetOpenedAt??Date.now())+gameWindowBudget(),cutoffAt());
+ const gameEndsAtCutoff=()=>!catchUp&&cutoffAt()===gameWindowEnds();
  let gameWindowLocked=false;
  const isParentAccess=()=>window.NightShift?.parentAccess?.()===true;
  const gameWindowRemaining=()=>isAdult()?Infinity:Math.max(0,gameWindowEnds()-Date.now());
@@ -160,10 +162,14 @@ function cutoffText(slot){
  const seconds=Math.ceil(slot.remaining/1000);
  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' until '+slot.cutoffLabel+' UK';
 }
+function launchSlot(){
+ const slot=brushSlot(),pass=activeCatchUp();
+ return pass?{...slot,day:pass.day,bit:pass.bit,available:true,remaining:pass.until-Date.now(),showCutoff:false,catchUp:true}:slot;
+}
 function validRunSlot(slot){
  if(isAdult())return slot?.unrestricted===true;
- const current=brushSlot();
- return current.available&&current.day===slot.day&&current.bit===slot.bit;
+ const current=launchSlot();
+ return current.available&&!!current.catchUp===!!slot.catchUp&&current.day===slot.day&&current.bit===slot.bit;
 }
 function realSlotLedger(){
  let disk={};try{const parsed=JSON.parse(localStorage.getItem(SLOT_KEY)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))disk=parsed;}catch{}
@@ -397,7 +403,7 @@ function renderMissionMods(calibrated,cleared=0){
 }
 let expiredNoticeUntil=0;
 function updateBrushDeck(){
- const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0,done=!!(mask&slot.bit);
+ const slot=launchSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0,done=!!(mask&slot.bit);
  const button=$('launch'),label=$('brush-slots'),timer=$('brush-window-countdown'),chain=visibleStreak(slot,mask,ledger);
  const canFit=gameWindowRemaining()>=MIN_LAUNCH_REMAIN;
  const ready=isAdult()||slot.available&&slot.remaining>=MIN_LAUNCH_REMAIN&&canFit&&!done;
@@ -407,7 +413,7 @@ function updateBrushDeck(){
  $('streak').textContent=flatBrushReward()?'':chain;
  if($('streak').parentElement)$('streak').parentElement.hidden=flatBrushReward();
  button.disabled=isParentAccess();
- button.textContent=isParentAccess()?'Brushing unavailable in parent access':save.cargo?'Open mission cargo':ready?(isAdult()?'Launch mission':slot.bit===1?'Launch morning mission':'Launch evening mission'):slot.available&&done?(save.excusedSlots[slot.day]&slot.bit?'Brushing slot excused':'Brushing slot complete'):'Brush launch closed';
+ button.textContent=isParentAccess()?'Brushing unavailable in parent access':save.cargo?'Open mission cargo':ready?(isAdult()?'Launch mission':slot.catchUp?'Launch catch-up brush':slot.bit===1?'Launch morning mission':'Launch evening mission'):slot.available&&done?(save.excusedSlots[slot.day]&slot.bit?'Brushing slot excused':'Brushing slot complete'):'Brush launch closed';
  button.setAttribute('aria-disabled',String(locked));
  const tooLateHere=slot.available&&!done&&!canFit&&slot.remaining>=MIN_LAUNCH_REMAIN;
  const salvageBonus=kits.salvageAt(activeKit().salvager,5);
@@ -671,7 +677,7 @@ function launch() {
  refreshSavedDeck();applyWeeklyRank();
  if(isEmily()&&save.emilyCampReady){openEmilyCamp();return;}
  if(save.cargo){score?.pause();debrief(false);return;}
- const slot=isAdult()?{...brushSlot(),unrestricted:true}:brushSlot();
+ const slot=isAdult()?{...brushSlot(),unrestricted:true}:launchSlot();
  if(!isAdult()&&(!slot.available||Math.min(slot.remaining,gameWindowRemaining())<MIN_LAUNCH_REMAIN||slotIsDone(slot))){updateBrushDeck();return;}
  if(isEmily()){startEmily(slot);return;}
  mission.dataset.brushLight=film.dataset.brushLight=slot.light;
@@ -803,7 +809,7 @@ function tick() {
  if(!run||run.mode==='finale')return;
  if(isEmily()){tickEmily();return;}
  if(!validRunSlot(run.slot)){endExpiredBrush();return;}
- const wall=brushSlot();
+ const wall=launchSlot();
  const cutoff=$('mission-cutoff');cutoff.hidden=isAdult()||!wall.showCutoff;cutoff.textContent=cutoff.hidden?'':cutoffText(wall);
  if(run.paused)return;
  const now=performance.now();
@@ -1317,7 +1323,7 @@ document.addEventListener('visibilitychange',()=>{
   if(!run&&['intro','home'].includes(app.dataset.view))startOpening();
  }
 });
-window.addEventListener('pagehide',suspendActiveRun);
+window.addEventListener('pagehide',()=>{if(catchUp)catchUp.until=0;suspendActiveRun();});
 for(const event of ['focus','pageshow'])window.addEventListener(event,()=>{
  resumeVisibleRun();refreshFlightDeck();
 });
@@ -1467,15 +1473,37 @@ if(window.PlaqueParentControls){
   }
   return result.sort((a,b)=>a.name.localeCompare(b.name,'en-GB'));
  };
+ function previewCatchUp(){
+  if(isAdult())return {error:'Switch to the cadet profile first.'};
+  if(activeCatchUp())return {error:'A catch-up window is already open.'};
+  const now=brushSlot();
+  if(now.available&&now.remaining>=MIN_LAUNCH_REMAIN&&!slotIsDone(now)&&gameWindowRemaining()>=MIN_LAUNCH_REMAIN&&!gameWindowLocked&&!isParentAccess())return {error:'The cadet can use his normal brushing window now.'};
+  const missing=closedMask(now.day,now)&~(slotLedger()[now.day]||0);
+  const shortCurrent=now.available&&!slotIsDone(now)&&(now.remaining<MIN_LAUNCH_REMAIN||gameWindowRemaining()<MIN_LAUNCH_REMAIN||gameWindowLocked||isParentAccess());
+  const bit=shortCurrent?now.bit:missing&2?2:missing&1?1:0;
+  return bit?{day:now.day,bit}:{error:'There’s no missed brushing window left today.'};
+ }
  const snapshot=()=>{
   refreshSavedDeck();
   const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0;
   return {balance:save.gems,total:save.total,dayMask:mask,slot,
    excusedMask:save.excusedSlots[slot.day]||0,oldestDay:oldestExcuseDay(slot.day),
-   streak:visibleStreak(slot,mask,ledger),flatBrushReward:flatBrushReward(),items:paidOwned()};
+   streak:visibleStreak(slot,mask,ledger),flatBrushReward:flatBrushReward(),items:paidOwned(),catchUp:previewCatchUp()};
  };
  function parentApply(change){
   if(asleep()||run||document.hidden)return {error:'The dashboard is locked.'};
+  if(change.kind==='catch-up'){
+   refreshSavedDeck();
+   const preview=previewCatchUp();
+   if(preview.error)return preview;
+   if(change.day!==preview.day||change.bit!==preview.bit)return {error:'The brushing window changed. Review it again.'};
+   catchUp={...preview,until:Date.now()+gameWindowBudget()};
+   gameWindowLocked=false;waitingForMorningTap=false;setOpeningState();
+   window.NightShift?.endParent?.();
+   deck();go('home','launch');checkGameWindow();
+   $('notice').textContent='The five-minute catch-up window is open.';
+   return {openedCatchUp:true};
+  }
   const next=JSON.parse(JSON.stringify(save));
   let message;
   if(change.kind==='balance'){
@@ -1525,7 +1553,7 @@ const adultEntries=[{id:'ben',label:'Open Ben’s profile'},{id:'driver',label:'
 for(const entry of $('sortie-lock').querySelectorAll('[data-adult-entry]'))entry.onclick=()=>selectPilot(entry.dataset.adultEntry,true);
 window.NightShift?.install({
  theme:'plaque',
- isExempt:isAdult,
+ isExempt:()=>isAdult()||!!activeCatchUp(),
  alternateProfiles:adultEntries,
  onAlternateProfile:id=>selectPilot(id,true),
  verifyParent:verifyExistingPasscode,
