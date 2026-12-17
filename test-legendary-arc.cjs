@@ -27,7 +27,7 @@ t('only adult Legendary renders the arc; public build never requests private art
  a.match(app,/flatBrushReward=\(\)=>activePilot==='ben'/);
  a.match(app,/if\(flatBrushReward\(\)\)\{\s*const changed=app\.dataset\.legendaryWeek/);
  a.match(motion,/cabinet\.dataset\.personalArc!=='on'/);
- a.match(sw,/plaque-toon-legendary-23v1/);
+ a.match(sw,/const CACHE=['"]plaque-toon-[^'"]+['"]/);
  if(html.includes('data-personal-arc="on"')){
   a.ok(fs.statSync(p.join(root,'legendary-arc-atlas.webp')).size>100000);
   a.ok(fs.statSync(p.join(root,'legendary-arc-final.webp')).size>100000);
