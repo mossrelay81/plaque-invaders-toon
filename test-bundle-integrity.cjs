@@ -14,4 +14,9 @@ a.equal(items.size,cache.length,'duplicate service worker requests');
 for(const url of pageAssets) a.ok(items.has(url),'not precached: '+url);
 const manifest=JSON.parse(read('manifest.webmanifest'));
 for(const url of [...cache,...manifest.icons.map(i=>i.src)]) a.ok(fs.existsSync(path.join(root,url.split('?')[0])),'missing '+url);
+for(const name of fs.readdirSync(root).filter(n=>n.endsWith('.css'))){
+ for(const [,asset] of read(name).matchAll(/url\(\s*["']?(\.\/[^"')]+)/g)){
+  a.ok(fs.existsSync(path.join(root,asset.trim().split('?')[0])),'missing stylesheet asset '+asset);
+ }
+}
 console.log(`Bundle integrity: ${cache.length} cached requests checked; no missing files or duplicate DOM IDs.`);
