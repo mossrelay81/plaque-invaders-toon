@@ -883,7 +883,7 @@ function pause(force) {
  if(!validRunSlot(run.slot)){endExpiredBrush();return;}
  if(force&&run.paused)return;
  if(!run.paused) {const now=performance.now();if(run.mode==='brush'&&now>=run.until){tick();return;}run.remain=Math.max(0,run.until-now);run.paused=true;}
- else {unlock();run.until=performance.now()+run.remain;run.paused=false;}
+ else {unlock();run.until=performance.now()+run.remain;run.paused=false;delete run.visibilityPaused;}
  $('pause').textContent=run.paused?'Resume':'Pause';
  $('pause').setAttribute('aria-pressed',String(run.paused));
  mission.dataset.held=String(run.paused||run.mode==='count');
@@ -1184,7 +1184,7 @@ function returnToDeck(){
 }
 $('abort').onclick=()=>isEmily()?returnToDeck():requestCancel();
 $('film-cancel').onclick=requestCancel;
-$('confirm').addEventListener('close',()=>{if($('confirm').returnValue==='end'){resetClock();endCels();run=null;flight?.stop();score?.pause();deck();go('home','launch');}else if(resumeAfterDialog && !document.hidden){pause(false);}resumeAfterDialog=false;});
+$('confirm').addEventListener('close',()=>{if($('confirm').returnValue==='end'){resetClock();endCels();run=null;flight?.stop();score?.pause();deck();go('home','launch');}else if(resumeAfterDialog && !document.hidden){pause(false);}else{resumeVisibleRun();}resumeAfterDialog=false;});
 $('claim').onclick=claim;
 $('chest-art').onclick=claim;
 $('debrief-home').onclick=returnToDeck;
@@ -1292,16 +1292,32 @@ function refreshFlightDeck(){
  if(!refreshSavedDeck())updateBrushDeck();
  if(!run&&!purchaseDialog.open&&!fitting.open&&app.dataset.view!=='sortie-lock'&&!asleep())applyWeeklyRank();
 }
+// iOS can briefly hide a Home Screen app during a mission. Only an automatic
+// suspension resumes on return; a deliberate Pause or open dialog still holds.
+function suspendActiveRun(){
+ const active=run;
+ if(!active||active.paused||active.mode==='finale')return;
+ pause(true);
+ if(!isEmily()&&run===active&&active.paused)active.visibilityPaused=true;
+}
+function resumeVisibleRun(){
+ if(document.hidden||!run?.visibilityPaused||$('confirm').open)return;
+ const active=run;
+ if(active.paused)pause(false);
+ if(run===active&&!active.paused)delete active.visibilityPaused;
+}
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){if(isEmily())window.EmilyChase?.stop();if(run)pause(true);else score?.pause();setOpeningState();}
+ if(document.hidden){if(isEmily())window.EmilyChase?.stop();if(run)suspendActiveRun();else score?.pause();setOpeningState();}
  else {
+  resumeVisibleRun();
   refreshFlightDeck();
   if(!run&&['intro','home'].includes(app.dataset.view))startOpening();
  }
 });
-window.addEventListener('pagehide',()=>{if(run)pause(true);});
-window.addEventListener('focus',refreshFlightDeck);
-window.addEventListener('pageshow',refreshFlightDeck);
+window.addEventListener('pagehide',suspendActiveRun);
+for(const event of ['focus','pageshow'])window.addEventListener(event,()=>{
+ resumeVisibleRun();refreshFlightDeck();
+});
 window.addEventListener('storage',e=>{
  if(e.key===KEY)refreshSavedDeck();
  else if(e.key===SLOT_KEY)updateBrushDeck();
