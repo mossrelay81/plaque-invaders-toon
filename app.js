@@ -333,16 +333,20 @@ const persist = () => {try { const stored=JSON.stringify(save);localStorage.setI
 if(Array.isArray(raw.inventory?.pixel))persist();
 const BASE_CRYSTALS=8;
 const flatBrushReward=()=>activePilot==='ben';
-const legendaryLook=()=>Math.min(4,Math.max(0,(save.rank?.level??1)-1));
 function renderLegendaryLook(){
+ const arc=rankEngine.legendaryArc(Date.now());
  if(flatBrushReward()){
-  app.dataset.legendaryLook=String(legendaryLook());
-  const rank=save.rank?.level??1;
-  if(rank>5){app.dataset.legendaryAccent=String(rank);app.style?.setProperty('--legendary-accent-hue',String((rank*137.508)%360));}
-  else delete app.dataset.legendaryAccent;
- } else {delete app.dataset.legendaryLook;delete app.dataset.legendaryAccent;}
+  const changed=app.dataset.legendaryWeek!==String(arc.week);
+  app.dataset.legendaryWeek=String(arc.week);
+  app.dataset.legendaryLook=String(Math.min(4,arc.chapter));
+  app.dataset.legendaryAccent=String(arc.week);
+  app.style?.setProperty('--legendary-accent-hue',String(arc.hue));
+  if(changed&&typeof CustomEvent==='function')$('legendary-scene')?.dispatchEvent?.(new CustomEvent('legendary-week',{detail:arc}));
+ }else{
+  delete app.dataset.legendaryWeek;delete app.dataset.legendaryLook;delete app.dataset.legendaryAccent;
+ }
  const schedule=$('rank-schedule');
- if(schedule) schedule.textContent=flatBrushReward()?'A new Legendary look each Saturday at 7 am UK':'Rank-up bundles every Saturday at 7 am UK';
+ if(schedule)schedule.textContent=flatBrushReward()?(arc.week===arc.total?'Legendary arc complete · Weekly rank rewards continue':'Legendary look '+arc.week+' of '+arc.total+' · Saturdays at 7 am UK'):'Rank-up bundles every Saturday at 7 am UK';
 }
 const activeKit=()=>kits.loadout(save,armoury.find(p=>p.id===save.weapon)||armoury[0]);
 function rankView(){
@@ -356,7 +360,7 @@ function rankView(){
  if(region){
   region.hidden=!save.rankNotice;
   if(save.rankNotice){
-   const notice=save.rankNotice,text=flatBrushReward()?((save.rank?.level??1)>5?'Legendary rank-up · New starlight accent '+((save.rank?.level??1)-5):'Legendary rank-up · Look '+(legendaryLook()+1)+' of 5 unlocked'):(notice.count>1?notice.count+' rank-up bundles':'Rank-up bundle')+': +'+notice.crystals+' ◆ · '+rank.badge+' rank insignia';
+   const notice=save.rankNotice,text=flatBrushReward()?('Legendary rank-up · '+rankEngine.legendaryArc(Date.now()).title):(notice.count>1?notice.count+' rank-up bundles':'Rank-up bundle')+': +'+notice.crystals+' ◆ · '+rank.badge+' rank insignia';
    if($('rank-prize-text').textContent!==text)$('rank-prize-text').textContent=text;
   }
  }

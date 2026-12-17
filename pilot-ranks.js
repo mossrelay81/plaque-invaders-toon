@@ -67,5 +67,16 @@
     return {state,prizes};
   }
 
-  return Object.freeze({weekId, rankInfo, normalize, advance});
+  const ARC_ORIGIN = Date.UTC(2026, 11, 12, 7);
+  const ARC_TITLES = ['First Flight','Quarterdeck','Silver Stripe','Night Watch',
+    'Afterburn','Wingmate','Starlight','Hull Runner','Squadron','Burnished Gold',
+    'Sunward','Slipstream','Rebel Flight','Ion Crown','Midnight Run','Dark Star',
+    'Corsair','Lucky Strike','Black Comet','Violet Blade','Deep Orbit','Last Light','Space Pirate'];
+  const ARC_HUES = [48,43,38,33,26,19,12,4,355,344,333,322,312,304,296,287,279,272,264,254,245,237,285];
+  function legendaryArc(now = Date.now()) {
+    const week = Math.max(1, Math.min(ARC_TITLES.length, weekId(now) - weekId(ARC_ORIGIN) + 1));
+    const chapter = week === 23 ? 6 : Math.min(5, Math.floor((week - 1) / 4));
+    return {week, total:ARC_TITLES.length, chapter, title:ARC_TITLES[week-1], hue:ARC_HUES[week-1]};
+  }
+  return Object.freeze({weekId, rankInfo, normalize, advance, legendaryArc});
 });

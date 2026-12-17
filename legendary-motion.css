@@ -38,3 +38,18 @@
 #preview-bay .mini-flight-render .fighter-painted>img {width:100%;height:100%;object-fit:contain;filter:hue-rotate(var(--paint-turn,0deg));position:relative}
 #preview-bay .mini-flight-render .fighter-hardware {position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
 #preview-bay[data-fitting-demo]::after {content:"FLIGHT TEST · DEMO";position:absolute;left:.55rem;top:.38rem;font:700 .62rem/1 ui-monospace,monospace;color:#a5ffdf;letter-spacing:.13em;text-shadow:0 1px #10162c;z-index:3}
+
+/* Twenty-three weekly insignia and seven painted chapters. The private illustrated
+   edition and the public neutral edition both use the same calendar progression. */
+.legendary-arc-week{position:absolute;z-index:3;right:3%;top:4%;max-width:84%;padding:.35em .62em .47em;color:#fff4e1;font:800 clamp(.62rem,2.45vw,.9rem)/1.1 system-ui;letter-spacing:.035em;background:#181127dd;box-shadow:0 0 12px #170b2777;pointer-events:none}
+.legendary-arc-week:empty{display:none}
+.legendary-arc-week::after{content:"";position:absolute;left:0;bottom:0;width:calc(100% * var(--arc-progress,0));height:2px;background:hsl(var(--legendary-accent-hue,280) 90% 72%)}
+.legendary-arc-art{display:none;position:absolute;inset:0;background-image:var(--arc-image);background-position:var(--arc-position,center);background-repeat:no-repeat}
+.legendary-live-stage[data-arc-art] .legendary-arc-art{display:block}
+.legendary-live-stage[data-arc-art="atlas"]{aspect-ratio:1}
+.legendary-live-stage[data-arc-art="atlas"] .legendary-arc-art{background-size:300% 200%}
+.legendary-live-stage[data-arc-art="final"] .legendary-arc-art{background-size:cover}
+.legendary-live-stage[data-arc-art] .legendary-actor{display:none}
+#legendary-scene .legendary-live-stage[data-arc-art] .robo-jennifer{left:0;width:20%;height:27%;bottom:1%}
+#legendary-scene .legendary-live-stage[data-arc-art] .legendary-cat-status{left:5%;bottom:2%;z-index:3;text-shadow:0 1px 3px #111}
+.legendary-live-stage[data-arc-art]::after{z-index:1;mix-blend-mode:screen;opacity:.48;background:radial-gradient(ellipse at 9% 22%,hsl(var(--legendary-accent-hue,275) 87% 64% / .32),transparent 56%)}
