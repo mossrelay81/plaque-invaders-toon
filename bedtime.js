@@ -11,7 +11,7 @@
   stamp=key;return val=h>=(weekend?20:23)||h<7;
  }
 
- let parentUntil=0,promptOpen=false,session=0,exit=null;
+ let parentUntil=0,promptOpen=false,session=0,exit=null,alternateTarget=null;
  const parentAccess=()=>parentUntil>Date.now()&&!document.hidden;
  const closed=(time)=>!options?.isExempt?.()&&!parentAccess()&&(promptOpen||scheduled(time));
  function endParent(){
@@ -50,7 +50,7 @@
    view.focus({preventScroll:true});
   }else{
    if(view.open&&typeof view.close==='function')view.close();else view.removeAttribute('open');
-   view.hidden=true;delete document.documentElement.dataset.nightClosed;thaw();callback(options.onUnlock);
+   view.hidden=true;alternateTarget=null;delete document.documentElement.dataset.nightClosed;thaw();callback(options.onUnlock);
    if(priorFocus?.isConnected&&priorFocus!==document.body&&!priorFocus.hidden)try{priorFocus.focus({preventScroll:true});}catch{}
    priorFocus=null;
   }
@@ -82,7 +82,15 @@
    for(const profile of options.alternateProfiles){
     const button=label('button','secondary',profile.label);button.type='button';
     button.dataset.adultEntry=profile.id;
-    button.addEventListener('click',()=>{promptOpen=false;options.onAlternateProfile(profile.id);});
+    button.addEventListener('click',()=>{
+     if(!options.requireParentForAlternateProfile){promptOpen=false;options.onAlternateProfile(profile.id);return;}
+     const field=view.querySelector('.night-shift-pin'),submit=view.querySelector('.night-shift-parent-submit'),status=view.querySelector('.night-shift-parent-status');
+     if(!field||!submit){return;}
+     if(submit.disabled)return;
+     alternateTarget=profile.id;field.value='';
+     status.textContent='Enter the parent passcode to switch profiles.';
+     field.focus();
+    });
     alternate.append(button);
    }
    copy.append(alternate);
@@ -98,11 +106,15 @@
    form.append(field,button,status);copy.append(form);
    form.addEventListener('submit',async e=>{
     e.preventDefault();if(button.disabled||!locked||document.hidden)return;
-    const attempt=++session,code=field.value;field.value='';button.disabled=true;status.textContent='Checking…';
+    const attempt=++session,code=field.value,target=alternateTarget;field.value='';button.disabled=true;status.textContent='Checking…';
     try{
      const result=await options.verifyParent(code);
      if(attempt!==session||document.hidden||!locked){status.textContent='';return;}
      if(result!==true){status.textContent=String(result);field.focus();return;}
+     if(target!==null){
+      alternateTarget=null;promptOpen=false;status.textContent='';
+      options.onAlternateProfile(target);wake();return;
+     }
      parentUntil=Date.now()+120000;promptOpen=false;status.textContent='';wake();exit.hidden=false;callback(options.onParentEnter);
     }catch{if(attempt===session)status.textContent='Could not verify your passcode.';}
     finally{button.disabled=false;}

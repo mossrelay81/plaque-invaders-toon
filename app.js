@@ -1216,6 +1216,46 @@ $('motion').checked=save.motion;
 $('motion').onchange=e=>{save.motion=e.currentTarget.checked;persist();app.classList.toggle('reduced',save.motion);};
 app.classList.toggle('reduced',save.motion);
 const profileDialog=$('pilot-profiles'),profileOpen=$('pilot-profile-open');
+const switchDialog=$('pilot-switch-lock'),switchForm=$('pilot-switch-form'),switchCode=$('pilot-switch-code'),switchStatus=$('pilot-switch-status'),switchSubmit=$('pilot-switch-submit');
+const approvedProfileSwitch=Symbol('parent approved profile switch');
+let pendingProfileSwitch=null;
+function canSelectPilot(id,fromLock){
+ return !run&&Object.hasOwn(pilotKeys,id)&&(fromLock?id!=='cadet':profileDialog.open&&!asleep()&&app.dataset.view==='home');
+}
+function requestPilot(id,fromLock=false){
+ if(!canSelectPilot(id,fromLock))return;
+ if(isAdult()||id==='cadet'){selectPilot(id,fromLock);return;}
+ if(switchDialog.open||asleep())return;
+ pendingProfileSwitch={id,fromLock};
+ switchCode.value='';switchSubmit.disabled=false;
+ switchStatus.textContent=verifyExistingPasscode?'':'Parent passcode verification is unavailable. Reopen the game online.';
+ switchDialog.showModal();
+ switchCode.focus();
+}
+$('pilot-switch-cancel').onclick=()=>switchDialog.close();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&switchDialog.open)switchDialog.close();});
+switchDialog.addEventListener('close',()=>{
+ if(switchDialog.open)return;
+ pendingProfileSwitch=null;switchCode.value='';switchStatus.textContent='';
+});
+switchForm.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const choice=pendingProfileSwitch;
+ if(!choice||!switchDialog.open||switchSubmit.disabled||document.hidden||!verifyExistingPasscode)return;
+ const code=switchCode.value;
+ switchCode.value='';switchSubmit.disabled=true;switchStatus.textContent='Checking passcode…';
+ try{
+  const result=await verifyExistingPasscode(code);
+  if(pendingProfileSwitch!==choice||!switchDialog.open||document.hidden||asleep())return;
+  if(result!==true){switchStatus.textContent=String(result);switchCode.focus();return;}
+  switchDialog.close();
+  selectPilot(choice.id,choice.fromLock,approvedProfileSwitch);
+ }catch{
+  if(pendingProfileSwitch===choice&&switchDialog.open)switchStatus.textContent='Could not verify the parent passcode.';
+ }finally{
+  if(pendingProfileSwitch===choice&&switchDialog.open)switchSubmit.disabled=false;
+ }
+});
 function renderPilotProfile(){
  const name=pilotName();
  app.dataset.pilotProfile=activePilot;
@@ -1241,8 +1281,8 @@ function renderPilotProfile(){
   choice.setAttribute('aria-pressed',String(choice.dataset.profileChoice===activePilot));
  }
 }
-function selectPilot(id,fromLock=false){
- if(run||!Object.hasOwn(pilotKeys,id)||(!fromLock&&(!profileDialog.open||asleep()||app.dataset.view!=='home'))||(fromLock&&id==='cadet'))return;
+function selectPilot(id,fromLock=false,approval){
+ if(!canSelectPilot(id,fromLock)||(!isAdult()&&id!=='cadet'&&approval!==approvedProfileSwitch))return;
  if(id!==activePilot){
   activePilot=id;
   if(!isAdult()&&cadetOpenedAt===null)cadetOpenedAt=Date.now();
@@ -1274,7 +1314,7 @@ $('pilot-profile-close').onclick=()=>profileDialog.close();
 profileDialog.addEventListener('close',()=>{
  if(!asleep()&&app.dataset.view==='home')profileOpen.focus({preventScroll:true});
 });
-for(const choice of profileDialog.querySelectorAll('[data-profile-choice]'))choice.onclick=()=>selectPilot(choice.dataset.profileChoice);
+for(const choice of profileDialog.querySelectorAll('[data-profile-choice]'))choice.onclick=()=>requestPilot(choice.dataset.profileChoice);
 renderPilotProfile();
 window.PlaqueHaptics?.install();
 function refreshSavedDeck(){
@@ -1550,12 +1590,13 @@ if(window.PlaqueParentControls){
 }
 
 const adultEntries=[{id:'ben',label:'Open Ben’s profile'},{id:'driver',label:'Open '+$('emily-profile-name').textContent+'’s profile'}];
-for(const entry of $('sortie-lock').querySelectorAll('[data-adult-entry]'))entry.onclick=()=>selectPilot(entry.dataset.adultEntry,true);
+for(const entry of $('sortie-lock').querySelectorAll('[data-adult-entry]'))entry.onclick=()=>requestPilot(entry.dataset.adultEntry,true);
 window.NightShift?.install({
  theme:'plaque',
  isExempt:()=>isAdult()||!!activeCatchUp(),
  alternateProfiles:adultEntries,
- onAlternateProfile:id=>selectPilot(id,true),
+ requireParentForAlternateProfile:true,
+ onAlternateProfile:id=>selectPilot(id,true,approvedProfileSwitch),
  verifyParent:verifyExistingPasscode,
  onParentEnter(){go('home','hangar-open');updateBrushDeck();},
  onParentExit(){
