@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 204" width="320" height="204" role="img" aria-labelledby="title desc">
+<title id="title">Gunstar One</title>
+<desc id="desc">Silver Gunstar from The Last Starfighter, with its raised tandem cockpit and four nacelles clustered around swept shoulder pylons.</desc>
+<defs>
+ <linearGradient id="skin" x2=".25" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#edf4f7"/><stop offset=".33" stop-color="#a9b8bf"/><stop offset=".67" stop-color="#6b7885"/><stop offset="1" stop-color="#404a59"/></linearGradient>
+ <linearGradient id="metal" x2=".38" y2="1"><stop stop-color="#fbf9f1"/><stop offset=".28" stop-color="#bbc4c9"/><stop offset=".57" stop-color="#646f78"/><stop offset=".81" stop-color="#c2cbd0"/><stop offset="1" stop-color="#4a5363"/></linearGradient>
+ <linearGradient id="gunmetal" x2="0" y2="1"><stop stop-color="#7e8e9d"/><stop offset="1" stop-color="#2d3a4a"/></linearGradient>
+ <linearGradient id="glass" x2=".25" y2="1"><stop stop-color="#d6faff"/><stop offset=".36" stop-color="#547d91"/><stop offset=".78" stop-color="#263a4f"/><stop offset="1" stop-color="#111d2e"/></linearGradient>
+ <radialGradient id="cap" cx=".35" cy=".26" r=".75"><stop stop-color="#e9e6d8"/><stop offset=".5" stop-color="#a6b1b8"/><stop offset=".78" stop-color="#657381"/><stop offset="1" stop-color="#3e4c5c"/></radialGradient>
+ <g id="nacelle" stroke="#293643" stroke-width="1.7" stroke-linejoin="round">
+  <path d="M-17 5-9-20 4-36 17-40 27-33 30-24 20 4 10 13Z" fill="url(#metal)"/>
+  <path d="m-7-20 10-13 14-7 10 7-12 1-12 14Z" fill="#bec7cb"/>
+  <path d="m13-12 16-14-3 8-15 15Z" fill="#788793"/>
+  <ellipse rx="17" ry="15" transform="rotate(-12)" fill="url(#cap)"/>
+  <ellipse cx="-2" cy="-1" rx="11.5" ry="10" transform="rotate(-12)" fill="none" stroke="#dce0d9" stroke-width="1.15"/>
+  <ellipse cx="-2" cy="-1" rx="7" ry="6" fill="#5b6976" stroke="#495664" stroke-width="1.2"/>
+  <path d="m-14-5 3-5 5-2M10 3l-2 5-4 2" fill="none" stroke="#eff1e5" stroke-width="1.15"/>
+  <path d="M-5-2h6m-5 3h5" stroke="#d2c8a9" stroke-width="1" opacity=".85"/>
+ </g>
+ <g id="wing" stroke="#2b3844" stroke-width="2" stroke-linejoin="round">
+  <path d="m136 79-31-7-19-25-28-10-24 6-5 9 41 18 23 32 34 14Z" fill="url(#skin)"/>
+  <path d="m32 55 33 11 25 36 30 13-32 1-40-30-15-19Z" fill="url(#gunmetal)"/>
+  <path d="m136 100-29 8-24 26-35 15-15 19 17 5 42-10 32-25 19-7Z" fill="url(#skin)"/>
+  <path d="m34 169 21-10 31-8 29-26 18-8-8 17-30 25-42 13Z" fill="url(#gunmetal)"/>
+  <path d="m49 53 35 12 24 29 19 6m-81 63 35-9 28-26 14-6" fill="none" stroke="#dce5e6" stroke-width="1.2" opacity=".76"/>
+  <path d="m74 61 13 6 17 22-9-1-14-17Z" fill="#586778"/>
+  <path d="m59 157 25-11 21-19-4 9-18 17-19 6Z" fill="#536273"/>
+  <path d="m88 84 18 22M94 149l18-17" stroke="#353f4c" stroke-width="1.4"/>
+  <path d="m95 80 17 20m-23 45 14-12" stroke="#e8d7a6" stroke-width="1.3"/>
+  <path d="m83 74 7 9m-10 59 9-7" stroke="#e18967" stroke-width="1.6"/>
+ </g>
+</defs>
+<!-- Upper nacelles stand above the shoulders; the outer lower pair sits under the swept struts. -->
+<use href="#wing"/>
+<use href="#wing" transform="translate(320 0) scale(-1 1)"/>
+<use href="#nacelle" transform="translate(48 53) rotate(-27) scale(1.1)"/>
+<use href="#nacelle" transform="translate(272 53) rotate(27) scale(-1.1 1.1)"/>
+<use href="#nacelle" transform="translate(34 160) rotate(11) scale(1.05)"/>
+<use href="#nacelle" transform="translate(286 160) rotate(-11) scale(-1.05 1.05)"/>
+<!-- Centre hull: dorsal hump, steeply stepped canopy, wide cheek housings and pointed chin. -->
+<g stroke="#273442" stroke-linejoin="round" stroke-width="2">
+ <path d="m102 109 20-34 13-9 7-18 14-9h9l14 9 7 18 13 9 19 34-1 25-19 15-18 9-20 23-20-23-18-9-19-15Z" fill="url(#skin)"/>
+ <path d="m102 109 21-13 14-3-8 22-8 34-18-15Z" fill="#8d9aa4"/>
+ <path d="m218 109-21-13-14-3 8 22 8 34 18-15Z" fill="#687887"/>
+ <path d="m122 79 18-19 5-14 11-7h9l11 7 5 14 18 19-12 17-27 8-27-8Z" fill="url(#metal)"/>
+ <path d="m144 56 6-8 7-4h6l8 4 5 8-4 5h-24Z" fill="url(#glass)" stroke-width="1.4"/>
+ <path d="m130 81 14-16 10-4h12l10 4 14 16-7 11-23 6-23-6Z" fill="#bdc7cb"/>
+ <path d="m136 80 13-13 11-3 11 3 13 13-5 8-19 5-19-5Z" fill="url(#glass)" stroke-width="1.5"/>
+ <path d="M160 65v27m-24-12 13 2h22l13-2" fill="none" stroke-width="1.4"/>
+ <path d="m142 78 8-8 7-2m6 0 7 2 7 6" fill="none" stroke="#d7e9e9" stroke-width="1.15" opacity=".85"/>
+ <path d="m130 104 30-10 30 10 9 23-14 22-25 32-25-32-14-22Z" fill="url(#metal)"/>
+ <path d="m132 108 28-7 28 7-8 17-20 10-20-10Z" fill="#c3cacc" stroke="#657583" stroke-width="1.4"/>
+ <path d="m127 126 13 6 20 10 20-10 13-6-11 20-22 31-22-31Z" fill="#7e8e9d" stroke="#586776" stroke-width="1.4"/>
+ <path d="m142 133 18 9 18-9-6 21-12 20-12-20Z" fill="#a6b3bc" stroke="#60707e" stroke-width="1.2"/>
+ <path d="m109 112 10-6 5 1-5 17-10 4Zm102 0-10-6-5 1 5 17 10 4Z" fill="#42525f" stroke-width="1.4"/>
+ <path d="m116 111-3 10m90-10 4 10" stroke="#c1c9c8" stroke-width="1.35"/>
+ <path d="m111 132 8 7m82 0 8-7" stroke="#f3a786" stroke-width="2.2" stroke-linecap="round"/>
+ <path d="m145 116 15 5 15-5m-18 35h6m-6 4h6" fill="none" stroke="#485765" stroke-width="1.1"/>
+ <path d="m136 111 17-5m14 0 17 5m-21 28 12-5" fill="none" stroke="#f4f5e9" stroke-width="1.15"/>
+</g>
+</svg>

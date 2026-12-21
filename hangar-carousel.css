@@ -256,3 +256,20 @@
  #hangar.front-bay .fighter-placard .kit-price {position:absolute;right:0;bottom:0;margin:0}
  #hangar.front-bay .fighter-placard small {max-width:72%}
 }
+
+
+/* Hangar-only art. The flight styles and ship images themselves are unchanged. */
+:is(#hangar.front-bay,#preview-bay .mini-flight-render) .fighter-painted > .hangar-flight-cel {
+  position:absolute;inset:0;isolation:isolate;pointer-events:none;
+  background:var(--painted-ship) center / contain no-repeat;
+}
+:is(#hangar.front-bay,#preview-bay .mini-flight-render) [data-hangar-film="true"] > .hangar-flight-cel {
+  background-image:url("./front-hulls/gunstar-film.svg?v=1");
+}
+:is(#hangar.front-bay,#preview-bay .mini-flight-render) [data-hangar-repaint="true"] > .hangar-flight-cel::after {
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse 24% 21% at 50% 31%,var(--cel-glass-colour) 0 36%,transparent 75%),linear-gradient(115deg,var(--cel-trim-colour) 0 22%,var(--cel-hull-colour) 36% 64%,var(--cel-trim-colour) 78% 100%);
+  -webkit-mask:var(--painted-ship) center / contain no-repeat;
+  mask:var(--painted-ship) center / contain no-repeat;
+  mix-blend-mode:color;opacity:.89;
+}

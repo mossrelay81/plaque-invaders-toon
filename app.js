@@ -970,7 +970,7 @@ function openPreview(cat,p,from){
  const mini=$('mini-flight-render');
  if(mini&&window.HangarFront){
   const applicable=locked?'ships':cat;
-  mini.innerHTML=window.HangarFront(craft,p,applicable,cat==='paint'&&!locked?p:pickedPalette(craft));
+  mini.innerHTML=window.HangarFront(craft,p,applicable,cat==='paint'&&!locked?p:pickedPalette(craft),mixFor(craft));
   bay.dataset.fittingDemo='true';
  }
 
@@ -1046,7 +1046,7 @@ fitting.addEventListener('close',()=>{
  if(!craft||factoryLocked(craft))return;
  renderShipPaint($('preview-bay'),craft,previewKit.p,labDraft);
  const mini=$('mini-flight-render');
- if(mini&&window.HangarFront)mini.innerHTML=window.HangarFront(craft,previewKit.p,'paint',{paint:labDraft[0],trim:labDraft[1],glass:labDraft[2]});
+ if(mini&&window.HangarFront)mini.innerHTML=window.HangarFront(craft,previewKit.p,'paint',previewKit.p,labDraft);
 
 });
 $('apply-lab').onclick=()=>{
@@ -1155,7 +1155,7 @@ function hangar(keepFocus) {
    if(window.HangarFront){
      const stage=document.createElement('span');stage.className='fighter-stage';stage.setAttribute('aria-hidden','true');
      const model=onShips?p:craft;
-     stage.innerHTML=window.HangarFront(model,p,cat,cat==='paint'?p:pickedPalette(model));
+     stage.innerHTML=window.HangarFront(model,p,cat,cat==='paint'?p:pickedPalette(model),mixFor(model));
      data.className='fighter-placard';
      data.append(price);button.append(stage,data);
    }else button.append(icon,data,price);

@@ -1,16 +1,16 @@
 'use strict';
 (() => {
  const palette = (value,fallback) => /^#[\da-f]{6}$/i.test(value||'') ? value : fallback;
- const paintedFiles=new Set('comet 8bit mint sun violet razor atlas eclipse pip luna coral mirror nightjar needlewing halo cathedral blockdrift zipcritter gyrobreak x-wing millennium-falcon enterprise bird-prey blackbird-cartoon gunstar thunderbird-3 tie-fighter tie-interceptor'.split(' '));
+ const flightHulls=new Set('comet 8bit mint sun violet razor atlas eclipse pip luna coral mirror nightjar needlewing halo cathedral blockdrift zipcritter gyrobreak x-wing millennium-falcon enterprise bird-prey blackbird-cartoon gunstar thunderbird-3 tie-fighter tie-interceptor'.split(' '));
  function hue(hex){
    const [r,g,b]=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255), hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo;
    if(!d)return 0;
    return (hi===r?(g-b)/d+(g<b?6:0):hi===g?(b-r)/d+2:(r-g)/d+4)*60;
  }
- window.HangarFront = (craft, item, category, finish) => {
+ window.HangarFront = (craft, item, category, finish, mix) => {
   const f=craft.frame==='stock'?'comet':(craft.frame||craft.id), requested=craft.id==='eight-bit-starship'?'8bit':f;
-  const id=paintedFiles.has(requested)?requested:'comet';
-  const base=palette(finish?.stock?craft.paint:finish?.paint,palette(craft.paint,'#b6d6f0'));
+  const id=flightHulls.has(requested)?requested:'comet';
+  const filmGunstar=id==='gunstar';
   const effect=palette(item.paint,'#80e9ee');
   const hash=[...(String(item.id??''))].reduce((n,c)=>((n*31+c.charCodeAt(0))>>>0),0);
   const tone=Math.round(hue(effect)-189),rad=(kind,x,y,w,h,filter=tone,opacity=1)=>
@@ -87,14 +87,11 @@
    const ring=palette(item.finish?.rings?.[0],'#fff2b4');
    extra+='<g class="fitting-action"><path d="M124 109H136L141 139H119Z" fill="var(--signal)">'+animate('opacity',.05,.84,1.5)+'</path><ellipse fill="none" stroke="'+ring+'" cx="130" cy="130" rx="10" ry="4">'+animate('rx',7,52,1.5,.35)+animate('ry',3,12,1.5,.35)+animate('opacity',.06,.94,1.5,.35)+'</ellipse></g>';
   }
-    const shift=finish&&!finish.stock ? Math.round(hue(base)-hue(palette(craft.paint,'#b6d6f0'))) : 0;
-    const hexRgb=hex=>hex.slice(1).match(/../g).map(q=>parseInt(q,16));
-    const src=hexRgb(palette(craft.paint,'#b6d6f0')), dst=hexRgb(base);
-    const spread=r=>Math.max(...r)-Math.min(...r);
-    const saturate=finish&&!finish.stock?Math.min(2,Math.max(.22,(spread(dst)+8)/(spread(src)+8))):1;
-    const bright=finish&&!finish.stock?Math.min(1.34,Math.max(.50,(Math.max(...dst)+25)/(Math.max(...src)+25))):1;
-    const glassAccent='';
-    const e=extra||glassAccent;
-    return '<span class="fighter-front fighter-painted" style="--signal:'+effect+'">'+(behind?'<svg class="fighter-hardware" viewBox="0 34 260 106" aria-hidden="true">'+behind+'</svg>':'')+'<img src="./front-hulls/'+id+'.webp?v=1" style="position:relative;--paint-turn:'+shift+'deg;filter:hue-rotate('+shift+'deg) saturate('+saturate.toFixed(2)+') brightness('+bright.toFixed(2)+')" alt="" draggable="false" decoding="async">'+(e?'<svg class="fighter-hardware" viewBox="0 34 260 106" aria-hidden="true">'+e+'</svg>':'')+'</span>';
+  // Same hull artwork and three-colour blend as flight, scoped to the hangar.
+  const custom=!filmGunstar&&finish&&!finish.stock;
+  const [body,trim,glass]=finish?.lab&&Array.isArray(mix)?mix:[finish?.paint,finish?.trim,finish?.glass];
+  const paint=custom?'--cel-hull-colour:'+palette(body,'#b6d6f0')+';--cel-trim-colour:'+palette(trim,'#b6d6f0')+';--cel-glass-colour:'+palette(glass,'#e6fbff')+';':'';
+  const layer=part=>'<svg class="fighter-hardware" viewBox="0 34 260 106" aria-hidden="true">'+part+'</svg>';
+  return '<span class="fighter-front fighter-painted" data-hull="'+id+'" data-hangar-film="'+filmGunstar+'" data-hangar-repaint="'+Boolean(custom)+'" style="--signal:'+effect+';'+paint+'">'+(behind?layer(behind):'')+'<span class="hangar-flight-cel"></span>'+(extra?layer(extra):'')+'</span>';
  };
 })();
