@@ -94,3 +94,58 @@
 #hangar.front-bay .fluffy-shadow {animation:fluffy-pad-shadow 1.06s ease-in-out infinite,fluffy-depth 15s cubic-bezier(.52,.03,.47,.98) infinite}
 #hangar.front-bay .fluffy-pet[data-mood] :is(.fluffy-figure,.fluffy-shadow),#hangar.front-bay .fluffy-pet:focus-visible :is(.fluffy-figure,.fluffy-shadow){animation-play-state:paused}
 @keyframes fluffy-depth{0%,11%,100%{scale:1.08}30%,38%{scale:.70}53%,61%{scale:.94}79%,83%{scale:.81}}
+
+/* Four floor patches. Each route spends time near and far, with its shadow
+   scaled on the same rhythm. The touch target keeps its full size. */
+#hangar.front-bay .paper > .fluffy-spot[data-menagerie] {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
+ width:min(100%,570px);height:clamp(132px,20svh,174px);min-height:132px;
+ padding-inline:2%;overflow:hidden;
+}
+#hangar.front-bay .fluffy-spot[data-menagerie]::before {
+ inset:11% 1% 0;background:
+ radial-gradient(ellipse at 23% 55%,#6cf4e022 0,transparent 38%),
+ radial-gradient(ellipse at 75% 62%,#d6a5ff21 0,transparent 40%);
+}
+#hangar.front-bay .fluffy-lane {position:relative;min-width:0;pointer-events:none}
+#hangar.front-bay .fluffy-lane[data-alien=fluffy] {--lap:13.5s;--phase:-2s}
+#hangar.front-bay .fluffy-lane[data-alien=sprout] {--lap:10.2s;--phase:-7s}
+#hangar.front-bay .fluffy-lane[data-alien=bloop] {--lap:15.7s;--phase:-5s}
+#hangar.front-bay .fluffy-lane[data-alien=zip] {--lap:8.9s;--phase:-6s}
+#hangar.front-bay .fluffy-spot[data-menagerie] .fluffy-pet {
+ --pet-width:clamp(48px,12vw,66px);--pet-half:clamp(24px,6vw,33px);
+ bottom:4px;left:calc(50% - var(--pet-half));width:var(--pet-width);height:clamp(44px,7svh,54px);
+ animation:alien-floor-route var(--lap) ease-in-out var(--phase) infinite;
+}
+#hangar.front-bay .fluffy-lane .fluffy-figure {
+ animation:alien-floor-face var(--lap) step-end var(--phase) infinite,alien-floor-depth var(--lap) ease-in-out var(--phase) infinite;
+}
+#hangar.front-bay .fluffy-lane .fluffy-shadow {
+ animation:fluffy-pad-shadow 1.06s ease-in-out infinite,alien-floor-depth var(--lap) ease-in-out var(--phase) infinite;
+}
+#hangar.front-bay .fluffy-lane .fluffy-alien-art {
+ display:block;width:100%;height:100%;pointer-events:none;
+}
+#hangar.front-bay .fluffy-lane .fluffy-bubble {
+ left:50%;bottom:74%;transform:translateX(-50%);
+ padding:.12rem .3rem;border-radius:.4rem;background:#11162bd9;color:#efffd9;
+}
+#hangar.front-bay .fluffy-lane:nth-child(-n+2) .fluffy-bubble {bottom:5%;left:50%}
+#hangar.front-bay .fluffy-lane .fluffy-pet:is(:focus-visible,[data-mood]),
+#hangar.front-bay .fluffy-lane .fluffy-pet:is(:focus-visible,[data-mood]) :is(.fluffy-figure,.fluffy-shadow) {animation-play-state:paused}
+@keyframes alien-floor-route {
+ 0%,9%,100% {left:4px;bottom:4px}
+ 25% {left:calc(50% - var(--pet-half));bottom:22px}
+ 46%,53% {left:calc(100% - var(--pet-width) - 4px);bottom:9px}
+ 72% {left:calc(50% - var(--pet-half));bottom:3px}
+ 89% {left:4px;bottom:19px}
+}
+@keyframes alien-floor-depth {
+ 0%,9%,100%{scale:1.06}25%{scale:.70}46%,53%{scale:.95}72%{scale:1.13}89%{scale:.76}
+}
+@keyframes alien-floor-face {0%,100%{transform:scaleX(1)}48%{transform:scaleX(-1)}}
+#cabinet.reduced #hangar.front-bay .fluffy-lane .fluffy-pet,
+#cabinet.reduced #hangar.front-bay .fluffy-lane .fluffy-pet * {animation:none}
+@media(prefers-reduced-motion:reduce) {
+ #hangar.front-bay .fluffy-lane .fluffy-pet,#hangar.front-bay .fluffy-lane .fluffy-pet * {animation:none}
+}
