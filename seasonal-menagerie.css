@@ -47,3 +47,41 @@
 #cabinet .daily-menagerie .daily-pet-art,#cabinet .fluffy-alien-art{shape-rendering:geometricPrecision}
 #cabinet .daily-menagerie{box-shadow:inset 0 1px 1px #ffe2b42b,0 3px 0 #0b1326;background:linear-gradient(165deg,#2b344ae8,#15182de8 45%,#241d39e9);border-color:#dcae7d8c}
 #cabinet .daily-swarm{background:linear-gradient(180deg,#1c2543c9,#2b3a5675 40%,#97644d37 100%),repeating-linear-gradient(165deg,#c8b38e22 0 1px,transparent 1px 37px),radial-gradient(ellipse at 55% 60%,#71d8be26,#10172f 90%);box-shadow:inset 0 0 14px #060d24a8}
+
+/* No pen, tray or box: the living creatures now inhabit the actual painted bay.
+   Motion is clipped only to the selected ship's existing scene, not a new panel. */
+#hangar.front-bay .paper > .fluffy-spot[data-menagerie]{position:absolute!important;inset:auto;display:block!important;min-height:0!important;max-height:none;padding:0!important;margin:0!important;transform:none;pointer-events:none;isolation:isolate;z-index:8;background:transparent;overflow:hidden!important}
+#hangar.front-bay .paper > .fluffy-spot[data-menagerie]::before{display:none}
+#hangar.front-bay .fluffy-spot .fluffy-lane{position:absolute;inset:0;pointer-events:none;overflow:visible!important}
+#hangar.front-bay .fluffy-spot[data-menagerie] .fluffy-pet{z-index:4;--pet-width:clamp(50px,16vw,78px);--pet-half:calc(var(--pet-width)/2);height:clamp(49px,13vw,74px);bottom:6px;pointer-events:auto;animation-name:hangar-original-route}
+@keyframes hangar-original-route{
+ 0%,8%{left:7%;bottom:6px}28%{left:36%;bottom:22px}52%,59%{left:calc(94% - var(--pet-width));bottom:5px}77%{left:42%;bottom:16px}100%{left:7%;bottom:6px}
+}
+#hangar .fluffy-spot .daily-swarm{position:absolute;inset:0;width:100%;height:100%;overflow:visible;isolation:auto;border:0;border-radius:0;background:none;box-shadow:none;pointer-events:none;margin:0}
+#hangar .fluffy-spot .daily-pet{position:absolute;top:var(--pos-y);left:var(--pos-x);width:calc(clamp(49px,14vw,78px)*var(--pet-size,1));height:calc(clamp(49px,14vw,78px)*var(--pet-size,1));pointer-events:auto;transform:translate(-50%,-50%);background:none;border:0;box-shadow:none;animation:hangar-creature-route var(--pet-speed) ease-in-out var(--pet-delay) infinite alternate;z-index:3}
+#hangar .fluffy-spot .daily-pet[data-route=climb]{z-index:1;animation-name:hangar-creature-climb}
+#hangar .fluffy-spot .daily-pet[data-route=perch]{z-index:2;animation-name:hangar-creature-perch}
+#hangar .fluffy-spot .daily-pet[data-route=fly]{z-index:2;animation-name:hangar-creature-fly}
+#hangar .fluffy-spot .daily-pet[data-route=floor] .daily-pet-shadow{bottom:8%;height:7%;opacity:.65}
+#hangar .fluffy-spot .daily-pet:not([data-route=floor]) .daily-pet-shadow{opacity:0}
+#hangar .fluffy-spot .daily-pet-body,#hangar .painted-original-pet{position:absolute;inset:0;pointer-events:none;transform-origin:50% 83%;filter:drop-shadow(0 2px 1px #100f24c9)}
+#hangar .painted-original-pet{display:block;animation:none}
+#hangar .fluffy-pose.painted-pet .fluffy-alien-art{display:none}
+.alien-atlas-image{display:block;position:absolute;inset:0;background-image:url('./alien-pets-atlas.webp?v=1');background-repeat:no-repeat;background-size:400% 300%;background-position:var(--atlas-x) var(--atlas-y);filter:hue-rotate(var(--alien-hue,0deg)) brightness(var(--alien-brightness,1));transform:scaleX(var(--pet-stretch,1));pointer-events:none}
+#cabinet[data-xmas-hats] .daily-pet-body::after,#cabinet[data-xmas-hats] .fluffy-pose.painted-pet::after{display:none}
+.alien-head-hat{display:none;position:absolute;pointer-events:none;left:var(--hat-left);top:var(--hat-top);width:var(--hat-width);aspect-ratio:120/81;background:var(--santa-hat) center/contain no-repeat;transform:rotate(-4deg);filter:drop-shadow(0 .5px .5px #191528)}
+#cabinet[data-xmas-hats] .alien-head-hat{display:block}
+#cabinet[data-xmas-hats] .fluffy-lane[data-alien=fluffy] .fluffy-pose{--hat-width:39%;--hat-left:46%;--hat-top:14%}
+#cabinet[data-xmas-hats] .fluffy-lane[data-alien=fluffy] .fluffy-pet:is([data-mood=hop],[data-mood=glee]) .fluffy-pose{--hat-top:2%;--hat-left:44%}
+#cabinet[data-xmas-hats] .fluffy-lane[data-alien=fluffy] .fluffy-pet[data-mood=peek] .fluffy-pose{--hat-top:21%}
+@keyframes hangar-creature-route{0%,10%{left:var(--pos-x);top:var(--pos-y);transform:translate(-50%,-50%) scale(1)}45%{top:var(--end-y);transform:translate(-50%,-50%) scale(.76)}88%,100%{left:var(--end-x);top:var(--end-y);transform:translate(-50%,-50%) scale(.83)}}
+@keyframes hangar-creature-climb{0%,10%{left:var(--pos-x);top:var(--pos-y);transform:translate(-50%,-50%) rotate(-12deg) scale(.87)}48%{left:var(--end-x);top:var(--end-y);transform:translate(-50%,-50%) rotate(-65deg) scale(.82)}80%,100%{left:var(--end-x);top:var(--end-y);transform:translate(-50%,-50%) rotate(-20deg) scale(.70)}}
+@keyframes hangar-creature-perch{0%,16%{left:var(--pos-x);top:var(--pos-y);transform:translate(-50%,-50%) scale(1)}56%,100%{left:var(--end-x);top:var(--end-y);transform:translate(-50%,-50%) scale(.80)}}
+@keyframes hangar-creature-fly{0%{left:var(--pos-x);top:var(--pos-y);transform:translate(-50%,-50%) rotate(-8deg) scale(.7)}45%{top:var(--end-y);transform:translate(-50%,-50%) rotate(8deg) scale(.9)}100%{left:var(--end-x);top:var(--end-y);transform:translate(-50%,-50%) rotate(-4deg) scale(.8)}}
+#hangar .daily-pest-strip{order:-5;margin:2px 7px 3px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;color:#ffe4bc;font:700 .64rem system-ui;text-align:center;background:transparent;border:0;box-shadow:none}
+#hangar .daily-pest-strip .daily-pet-count{font-weight:900;color:#a5edcf}
+#hangar .daily-pest-strip .daily-pest-status{color:#d8c4cf;margin:0!important;font-size:.64rem!important}
+#hangar .daily-pest-strip .daily-pest-actions:has(button:not([hidden])){flex-basis:100%;justify-content:center}
+#hangar .daily-pest-strip .daily-pest-actions button{flex:0 1 auto;min-height:32px;font-size:.67rem}
+#cabinet.reduced #hangar .fluffy-spot :is(.daily-pet,.fluffy-pet){animation:none!important}
+@media(prefers-reduced-motion:reduce){#hangar .fluffy-spot :is(.daily-pet,.fluffy-pet){animation:none!important}}

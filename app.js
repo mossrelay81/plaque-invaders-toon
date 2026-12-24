@@ -267,7 +267,7 @@ function normaliseSave(raw){
   emilyCampReady:raw.emilyCampReady===true,emilyPasses:safeInt(raw.emilyPasses),
   excusedSlots:normaliseMasks(raw.excusedSlots),
   menagerieClearedDay:typeof raw.menagerieClearedDay==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(raw.menagerieClearedDay)&&raw.menagerieClearedDay>='2026-12-24'?raw.menagerieClearedDay:'',
-  menagerieTapCount:safeInt(raw.menagerieTapCount),
+  menagerieTapCount:safeInt(raw.menagerieTapCount),menagerieRemoved:safeInt(raw.menagerieRemoved),
   menagerieSeed:safeInt(raw.menagerieSeed)>>>0,
   christmasRewards:Array.isArray(raw.christmasRewards)?[...new Set(raw.christmasRewards.filter(x=>['2026-12-24','2026-12-25'].includes(x)))]:[],
   cargo:raw.cargo&&safeInt(raw.cargo.amount)>0?{amount:safeInt(raw.cargo.amount),bonus:raw.cargo.bonus===true,chain:safeInt(raw.cargo.chain),salvaged:Math.min(15,safeInt(raw.cargo.salvaged))}:null};
@@ -1532,7 +1532,7 @@ if(window.PlaqueParentControls){
   const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0;
   return {balance:save.gems,total:save.total,dayMask:mask,slot,
    excusedMask:save.excusedSlots[slot.day]||0,oldestDay:oldestExcuseDay(slot.day),
-   streak:visibleStreak(slot,mask,ledger),flatBrushReward:flatBrushReward(),items:paidOwned(),catchUp:previewCatchUp()};
+   streak:visibleStreak(slot,mask,ledger),flatBrushReward:flatBrushReward(),items:paidOwned(),catchUp:previewCatchUp(),menagerieCadet:!isAdult(),menagerieCount:window.PlaqueMenagerie?.state(slot.day,save.menagerieClearedDay,save.menagerieTapCount,save.menagerieRemoved).count||0};
  };
  function parentApply(change){
   if(asleep()||run||document.hidden)return {error:'The dashboard is locked.'};
@@ -1553,6 +1553,12 @@ if(window.PlaqueParentControls){
   if(change.kind==='balance'){
    if(!Number.isSafeInteger(change.amount)||change.amount<0||save.gems!==change.before)return {error:'The balance changed. Review it again.'};
    next.gems=change.amount;message='Crystal balance updated.';
+  }else if(change.kind==='menagerie'){
+   if(isAdult())return {error:'Switch to the cadet profile first.'};
+   const current=window.PlaqueMenagerie?.state(brushSlot().day,save.menagerieClearedDay,save.menagerieTapCount,save.menagerieRemoved);
+   if(!current||current.count!==change.before||!Number.isSafeInteger(change.amount)||change.amount<1||change.amount>current.count)return {error:'The Hangar changed. Review the creature count again.'};
+   next.menagerieRemoved=safeInt(save.menagerieRemoved)+change.amount;
+   message=change.amount+' extra alien'+(change.amount===1?'':'s')+' relocated. Original four and crystals unchanged.';
   }else if(change.kind==='return'){
    const item=paidOwned().find(x=>x.cat===change.item.cat&&x.id===change.item.id);
    if(!item||item.cost!==change.item.cost||save.gems!==change.before)return {error:'The item or balance changed. Review it again.'};
@@ -1674,7 +1680,7 @@ window.PlaqueMenagerieSave={
     try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;save=next;}catch{}
    }
   }
-  return {cadet:!isAdult(),gems:save.gems,cleared:save.menagerieClearedDay||'',taps:save.menagerieTapCount||0,seed:save.menagerieSeed||1};
+  return {cadet:!isAdult(),gems:save.gems,cleared:save.menagerieClearedDay||'',taps:save.menagerieTapCount||0,removed:save.menagerieRemoved||0,seed:save.menagerieSeed||1};
  },
  async add(){
   const addNow=()=>{
@@ -1691,10 +1697,10 @@ window.PlaqueMenagerieSave={
  async clear(){
   const clearNow=()=>{
    if(isAdult()||asleep()||gameWindowLocked||run||app.dataset.view!=='hangar')return {error:'Open the cadet Hangar first.'};
-   refreshSavedDeck();const day=brushSlot().day,plan=window.PlaqueMenagerie?.state(day,save.menagerieClearedDay,save.menagerieTapCount);
+   refreshSavedDeck();const day=brushSlot().day,plan=window.PlaqueMenagerie?.state(day,save.menagerieClearedDay,save.menagerieTapCount,save.menagerieRemoved);
    if(!plan?.due)return {error:'Pest control is not due yet.'};
    if(save.gems!==undefined&&save.gems<50)return {error:'You need 50 crystals. The aliens can wait.'};
-   const next={...save,gems:save.gems-50,menagerieClearedDay:day,menagerieTapCount:0};
+   const next={...save,gems:save.gems-50,menagerieClearedDay:day,menagerieTapCount:0,menagerieRemoved:0};
    try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;}catch{return {error:'Could not save. No crystals deducted.'};}
    save=next;deck();return {ok:true};
   };
