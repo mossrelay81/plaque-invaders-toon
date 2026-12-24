@@ -1,0 +1,26 @@
+/* The special route is active only for the December 25 cadet sortie. */
+#cabinet .mission[data-christmas-flight] .flight-back::before{background-image:linear-gradient(180deg,#0a11345f 0%,transparent 32%,transparent 74%,#130d2a58 100%),url('./holiday-tokyo.webp?v=1');background-position:center center;background-size:cover}
+#cabinet .mission[data-christmas-flight][data-quarter="1"] .flight-back::before{background-image:linear-gradient(180deg,#07142e42,transparent 30%,transparent 70%,#130d2a52),url('./holiday-sydney.webp?v=1')}
+#cabinet .mission[data-christmas-flight][data-quarter="2"] .flight-back::before{background-image:linear-gradient(180deg,#07142e46,transparent 30%,transparent 70%,#130d2a59),url('./holiday-alps.webp?v=1')}
+#cabinet .mission[data-christmas-flight][data-quarter="3"] .flight-back::before{background-image:linear-gradient(180deg,#07142e46,transparent 30%,transparent 70%,#130d2a59),url('./holiday-america.webp?v=1')}
+#cabinet .mission[data-christmas-flight][data-quarter="4"] .flight-back::before{background-image:linear-gradient(180deg,#200a3155,transparent 25%,transparent 70%,#270d2a55),url('./holiday-pole.webp?v=1')}
+#cabinet :is(.mission,.launch-film)[data-christmas-flight] .player .cel-player{display:block!important;visibility:visible!important;aspect-ratio:1!important;background:url('./holiday-sleigh.webp?v=1') center/contain no-repeat!important;filter:drop-shadow(0 1px 2px #0b0d27) drop-shadow(0 0 9px #ffc76d67)!important}
+#cabinet :is(.mission,.launch-film)[data-christmas-flight] .player>:not(.cel-player){display:none!important}
+#cabinet .mission[data-christmas-flight] .scout-live{background-image:url('./holiday-delivery.svg?v=1')!important;aspect-ratio:1.2!important}
+#cabinet .mission[data-christmas-flight] .scout-live::after,#cabinet .mission[data-christmas-flight] #mothership-live::after{display:none!important}
+#cabinet .mission[data-christmas-flight] #mothership-live{background-image:url('./holiday-turkey.webp?v=1')!important;aspect-ratio:1!important;filter:drop-shadow(0 0 11px #ff554b96)}
+#cabinet .mission[data-christmas-flight] .alien-cut i{background:url('./holiday-sleigh.webp?v=1') center/contain no-repeat!important;animation:none!important}
+#cabinet .mission[data-christmas-flight][data-quarter="4"] .alien-cut i{background-image:url('./holiday-turkey.webp?v=1')!important}
+#cabinet .mission[data-christmas-flight] .alien-cut::after{display:none!important}
+#cabinet .launch-film[data-christmas-flight] .film-scenes{background:url('./holiday-pole.webp?v=1') center/cover no-repeat}
+#cabinet .launch-film[data-christmas-flight] :is(#comet-film,.film-shot,.film-matte){display:none!important}
+#cabinet .launch-film[data-christmas-flight] .film-rig{display:block!important}
+#christmas-final-elf{display:none;position:absolute;pointer-events:none;left:0;bottom:0;width:64%;aspect-ratio:1;background:url('./holiday-elf.webp?v=1') left bottom/contain no-repeat;z-index:7;filter:drop-shadow(0 0 15px #ffde9b9c);transform-origin:bottom left;}
+#cabinet .mission[data-christmas-flight][data-finale=firing] #christmas-final-elf{display:block;animation:holiday-elf-entry .35s cubic-bezier(.13,.8,.24,1) both}
+#cabinet .mission[data-christmas-flight][data-finale=firing] .flight-stage::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;background:repeating-conic-gradient(from 10deg at 40% 72%,transparent 0 11deg,#fff3c332 11.3deg 12deg,transparent 12.3deg 21deg);animation:festive-finale-beam .35s linear infinite;mix-blend-mode:screen}
+#cabinet .mission[data-christmas-flight][data-finale=detonated] .flight-stage::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse,#fff4c98f,transparent 70%);animation:holiday-flash .85s ease-out both}
+@keyframes holiday-elf-entry{from{transform:translate(-18%,15%) scale(.79);opacity:.1}to{transform:none;opacity:1}}
+@keyframes festive-finale-beam{from{opacity:.75;transform:scale(1)}to{opacity:.2;transform:scale(1.1)}}
+@keyframes holiday-flash{from{opacity:.9}to{opacity:0}}
+#cabinet.reduced #christmas-final-elf,#cabinet.reduced .mission[data-christmas-flight] .flight-stage::after{animation:none}
+@media(prefers-reduced-motion:reduce){#christmas-final-elf,#cabinet .mission[data-christmas-flight] .flight-stage::after{animation:none}}

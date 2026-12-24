@@ -15,8 +15,9 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   const stageCard=scene.querySelector('.scene-event');
   const stageCopy=scene.querySelector('#scene-caption');
   const SECTION_MS=24000, BOSS_PHASE=4, PHASER_HIT=.38, AFTERSHOCK=2.35;
-  let phaserBand=-1;
+  let phaserBand=-1,christmas=false;
   const events=['TOP LEFT UNDER ATTACK','FANG INTERCEPTORS · TOP RIGHT','REAPER SQUADRON · BOTTOM RIGHT','REAPER ELITES · BOTTOM LEFT','MOTHERSHIP · FRONT TEETH'];
+  const holidayEvents=['TOKYO · PRESENT DELIVERY','SYDNEY · PRESENT DELIVERY','ALPS · PRESENT DELIVERY','AMERICA · PRESENT DELIVERY','NORTH POLE · GIANT LASER-EYED TURKEY'];
   const zones=[{label:'TOP LEFT',left:true,top:true},{label:'TOP RIGHT',left:false,top:true},{label:'BOTTOM RIGHT',left:false,top:false},{label:'BOTTOM LEFT',left:true,top:false}];
   const defence=scene.querySelector('#sector-shield'),defenceTag=scene.querySelector('#sector-tag');
   let lastSurface=-1;
@@ -124,7 +125,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       ctx.lineWidth=Math.min(2.1,.52+1/s.z);ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(x,y);ctx.stroke();
     });
     ctx.globalAlpha=1;
-    if(q>=2)return;
+    if(q>=2||christmas)return;
     rocks.forEach(r=>{r.z-=dt*speed*r.speed;r.rot+=dt*r.spin;if(r.z<.55){r.z=rand(5.2,6.8);return;}});
     [...rocks].sort((a,b)=>b.z-a.z).forEach(r=>{
       const reach=w*.75;
@@ -146,6 +147,9 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   function reaction(frame,text,important=false){
     if(!cut||(!important&&clock-lastCut<3.65))return;
     lastCut=clock;cutUntil=clock+(important?1.42:1.15);
+    if(christmas&&text.includes('DESTROYED'))text='PRESENT DELIVERED!';
+    else if(christmas&&/UNDER FIRE|CROSS-FIRE|INCOMING/.test(text))text='CHIMNEY IN SIGHT!';
+    else if(christmas&&text==='MOTHERSHIP VOLLEY')text='TURKEY LASER EYES!';
     cut.dataset.frame=String(frame);cut.dataset.visible='true';
     if(caption)caption.textContent=text;
   }
@@ -215,7 +219,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   }
   function bolt(x,y,tx,ty,speed,hostile,kit=stock,guide=null){
     const dx=tx-x,dy=ty-y,dist=Math.max(1,Math.hypot(dx,dy));
-    lasers.push({x,y,distance:0,vx:speed*dx/dist,vy:speed*dy/dist,life:dist/speed+.32,dx:dx/dist,dy:dy/dist,len:Math.max(hostile?19:13,w*(hostile?.062:.044)),hostile,kit,guide,speed});
+    lasers.push({x,y,distance:0,vx:speed*dx/dist,vy:speed*dy/dist,life:dist/speed+.32,dx:dx/dist,dy:dy/dist,len:Math.max(hostile?19:13,w*(hostile?.062:.044)),hostile,kit,guide,speed,gift:christmas&&!hostile?Math.floor(Math.random()*3):-1});
   }
   function fire(x,y,angle,shipWidth,tx,ty,kit=loadout){
     const ca=Math.cos(angle),sa=Math.sin(angle);
@@ -237,6 +241,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     fx(kit.fx??(kit.id==='pulse'?'player':kit.id));
   }
   function enemyVolley(z,q,count,speed){
+    if(christmas&&q<BOSS_PHASE)return;
     const guns=enemyGuns(z);
     const indexes=count===3?[0,1,2]:count===2?[0,2]:[1];
     for(const [i,index] of indexes.entries()){
@@ -299,6 +304,22 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     }
   }
   let shieldTo=0;
+  function drawGift(b){
+    const s=Math.max(5,Math.min(14,w*.03));ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.dy,b.dx)+Math.PI/2);ctx.globalAlpha=.98;
+    if(b.gift===1){ctx.lineCap='round';ctx.strokeStyle='#fff5d8';ctx.lineWidth=s*.54;ctx.beginPath();ctx.moveTo(0,s);ctx.lineTo(0,-s*.58);ctx.quadraticCurveTo(0,-s*1.35,s*.55,-s*1.0);ctx.stroke();ctx.strokeStyle='#d92b46';ctx.lineWidth=s*.27;for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(-s*.22,j*s*.55);ctx.lineTo(s*.22,j*s*.55+s*.28);ctx.stroke();}}
+    else if(b.gift===2){ctx.fillStyle='#fff0cf';ctx.beginPath();ctx.arc(0,0,s*.77,0,Math.PI*2);ctx.fill();for(let j=0;j<6;j++){ctx.fillStyle='#d92b46';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,s*.77,j*Math.PI/3,j*Math.PI/3+.27);ctx.closePath();ctx.fill();}}
+    else{ctx.fillStyle='#b51e43';ctx.fillRect(-s,-s*.78,s*2,s*1.56);ctx.fillStyle='#efb94f';ctx.fillRect(-s*.16,-s*.78,s*.32,s*1.56);ctx.fillRect(-s,-s*.13,s*2,s*.26);ctx.strokeStyle='#ffebb1';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(0,-s*.8);ctx.quadraticCurveTo(-s,-s*1.6,-s*.45,-s*1.01);ctx.moveTo(0,-s*.8);ctx.quadraticCurveTo(s,-s*1.6,s*.45,-s*1.01);ctx.stroke();}
+    ctx.restore();
+  }
+  function drawHolidayFinale(bx,by,age,calm){
+    const k=clamp(age/1.0,0,1),p=k*k*(3-2*k),sx=w*.39,sy=h*.70,tx=sx+(bx-sx)*p,ty=sy+(by-sy)*p;
+    ctx.save();ctx.globalAlpha=1;ctx.lineCap='round';ctx.strokeStyle='#ffdb78';ctx.lineWidth=calm?4:12;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(tx,ty);ctx.stroke();
+    ctx.strokeStyle='#fff8df';ctx.lineWidth=calm?2:5;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(tx,ty);ctx.stroke();
+    ctx.translate(tx,ty);ctx.rotate(Math.atan2(by-sy,bx-sx));let s=Math.max(9,w*.035);
+    ctx.fillStyle='#fff3d4';ctx.fillRect(-2*s,-s*.55,4*s,s*1.1);ctx.fillStyle='#b92843';
+    for(let j=0;j<4;j++){ctx.beginPath();ctx.moveTo(-2*s+j*s,-s*.55);ctx.lineTo(-1.55*s+j*s,-s*.55);ctx.lineTo(-1.8*s+j*s,s*.55);ctx.lineTo(-2.25*s+j*s,s*.55);ctx.closePath();ctx.fill();}
+    ctx.fillStyle='#f9db85';ctx.beginPath();ctx.moveTo(2*s,-s*.55);ctx.lineTo(3*s,0);ctx.lineTo(2*s,s*.55);ctx.fill();ctx.restore();
+  }
   function drawFire(dt,isBoss,bx,by){
     ctx.lineCap='round';
     lasers=lasers.filter(b=>{
@@ -313,6 +334,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
         if(collision(b,isBoss,bx,by)){if(b.hostile)shieldTo=clock+.22;return false;}
       }
       const line=(x1,y1,x2,y2,colour,width,alpha)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.globalAlpha=alpha;ctx.lineWidth=width;ctx.strokeStyle=colour;ctx.stroke();};
+      if(christmas&&b.gift>=0){drawGift(b);return true;}
       if(b.kit.missile){
         const tail=n=>Math.min(n,b.distance);
         const trail=tail(b.kit.spread?23:30);
@@ -390,7 +412,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     const meterBand=chargePercent>=98?'full':chargePercent>=86?'hot':chargePercent>=50?'building':'idle';
     if(hp.dataset.chargeBand!==meterBand)hp.dataset.chargeBand=meterBand;
     if(chargeStatus){
-      const state=bossHP===0?'CORE DESTROYED':finale?'PHASER FIRED':q===BOSS_PHASE?'PHASER CHARGE · '+chargeValue+'%':'PHASER STANDING BY';
+      const state=christmas?(bossHP===0?'TURKEY DEFEATED':finale?'ELF PEPPERMINT FINALE':q===BOSS_PHASE?'HOLIDAY CHARGE · '+chargeValue+'%':'SANTA’S GIFT DELIVERY'):bossHP===0?'CORE DESTROYED':finale?'PHASER FIRED':q===BOSS_PHASE?'PHASER CHARGE · '+chargeValue+'%':'PHASER STANDING BY';
       if(chargeStatus.textContent!==state)chargeStatus.textContent=state;
     }
     if(defence){
@@ -403,7 +425,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     }
     if(q!==shownQ&&progress>0){
       shownQ=q;lastSurface=-1;bannerUntil=clock+1.28;deflections=defenceKit?.charges??0;showDeflections();
-      if(stageCopy)stageCopy.textContent=events[q];
+      if(stageCopy)stageCopy.textContent=(christmas?holidayEvents:events)[q];
       if(defenceTag&&q!==BOSS_PHASE)defenceTag.textContent=zones[q].label;
       if(q>0){
         for(const z of aliens){z.destroyed=true;z.el.remove();}aliens=[];
@@ -463,12 +485,13 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       else{
         const age=clock-finale.at;
         if(!finale.shot){finale.shot=true;mission.dataset.finale='firing';fx('finisher');}
-        if(age<PHASER_HIT)drawBeam(px,py,bx,by,age,calm);
-        if(age>=PHASER_HIT&&!finale.burst)explode(bx,by,calm);
+        const hitTime=christmas?1.04:PHASER_HIT;
+        if(age<hitTime){if(christmas)drawHolidayFinale(bx,by,age,calm);else drawBeam(px,py,bx,by,age,calm);}
+        if(age>=hitTime&&!finale.burst)explode(bx,by,calm);
         if(finale.burst){
           const t=clock-finale.burstAt;
           if(!calm)drawBlast(bx,by,t);
-          if(t>=(calm?1.25:AFTERSHOCK)){const done=finale.done;finale=null;done();return;}
+          if(t>=(calm?1.25:christmas?3.1:AFTERSHOCK)){const done=finale.done;finale=null;done();return;}
         }
       }
     }
@@ -525,7 +548,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     mission.dataset.finale='detonated';
     mission.style?.setProperty('--blast-x',x+'px');mission.style?.setProperty('--blast-y',y+'px');
     if(!calm)for(let i=0;i<10;i++)flash(x+rand(-74,74),y+rand(-39,39),'burst',i%2?finishSkin.rings[0]:finishSkin.hot);
-    fx('explosion');if(stageCopy)stageCopy.textContent='MOTHERSHIP DESTROYED';
+    fx('explosion');if(stageCopy)stageCopy.textContent=christmas?'TURKEY SENT BACK TO THE NORTH POLE!':'MOTHERSHIP DESTROYED';
     bannerUntil=clock+1.44;
   }
   function drawBlast(x,y,t){
@@ -558,8 +581,9 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   function start(kit=stock,options={}){
     if(active)stop();
     loadout=kit||stock;
+    christmas=options.christmas===true;mission.toggleAttribute?.('data-christmas-flight',christmas);
     defenceKit=options.deflector??null;deflections=defenceKit?.charges??0;
-    finishSkin=options.finisher?.finish??stockFinish;
+    finishSkin=christmas?{glow:'#ffb173',outer:'#e83c4a',main:'#f4ca66',inner:'#fff6da',hot:'#ee454d',rings:['#fff2a4','#f42b45','#60e5be']}:options.finisher?.finish??stockFinish;
     showDeflections();
     active=true;last=0;clock=0;progress=0;nextVolley=.29;nextWave=.10;nextImpact=-5;nextEnemySound=-5;nextBossShot=0;
     lastCut=-8;cutUntil=0;shownQ=-1;lastSurface=-1;bannerUntil=0;dodges=0;shieldTo=0;
@@ -569,7 +593,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     mission.classList.add('live-flight');seed();resize();frame=requestAnimationFrame(paint);
   }
   function stop(){
-    active=false;bursts=[];cancelAnimationFrame(frame);ctx.clearRect(0,0,w,h);
+    active=false;christmas=false;mission.removeAttribute?.('data-christmas-flight');bursts=[];cancelAnimationFrame(frame);ctx.clearRect(0,0,w,h);
     for(const z of aliens)z.el.remove();aliens=[];
     if(cut)cut.dataset.visible='false';if(stageCard)stageCard.dataset.visible='false';
   }
@@ -578,7 +602,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     progress=SECTION_MS*(BOSS_PHASE+1);finale={done,at:clock,shot:false,burst:false};
     mission.dataset.finale='firing';
     for(const z of aliens)z.el.remove();aliens=[];lasers=[];
-    if(stageCopy)stageCopy.textContent='MEGA ULTRA PHASER';
+    if(stageCopy)stageCopy.textContent=christmas?'ELF PEPPERMINT FINALE!':'MEGA ULTRA PHASER';
     bannerUntil=clock+.43;
   }
   return {start,stop,finish,setProgress:ms=>{progress=ms;}};

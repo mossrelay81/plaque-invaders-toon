@@ -614,7 +614,7 @@ const setMouth=(zone,front=-1)=>{
 };
 function phaseCard(q,lower=false){
  const card=$('phase-card');
- $('phase-index').textContent=q===BOSS_PHASE?'FINAL PHASE · MOTHERSHIP':'BRUSHING ZONE '+(q+1)+' OF 4';
+ $('phase-index').textContent=q===BOSS_PHASE?(run?.christmas?'FINAL PHASE · GIANT TURKEY':'FINAL PHASE · MOTHERSHIP'):'BRUSHING ZONE '+(q+1)+' OF 4';
  $('phase-title').textContent=q===BOSS_PHASE?(lower?'BOTTOM FRONT':'FRONT TEETH'):cues[q].toUpperCase();
  $('phase-instruction').textContent=q===BOSS_PHASE?(lower?'Brush the front and behind':'TOP FRONT, THEN BOTTOM FRONT'):'Switch to this part of your mouth';
  card.hidden=false;card.classList.remove?.('arrive');void card.offsetWidth;card.classList.add('arrive');
@@ -686,7 +686,9 @@ function launch() {
  if(isEmily()){startEmily(slot);return;}
  mission.dataset.brushLight=film.dataset.brushLight=slot.light;
  unlock();if(!openingStarted)score?.pause();
- run={slot,mode:'count',until:performance.now()+LAUNCH_MS,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false,loadout:activeKit()};
+ run={slot,mode:'count',until:performance.now()+LAUNCH_MS,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false,loadout:activeKit(),christmas:!isAdult()&&slot.day==='2026-12-25'};
+ film.toggleAttribute('data-christmas-flight',run.christmas);
+ $('mission-serial').textContent=run.christmas?'SANTA · CHRISTMAS DELIVERY':'TOOTHRUSH';
  renderMissionMods(run.loadout);
  delete mission.dataset.quarter;delete mission.dataset.final;delete mission.dataset.front;delete mission.dataset.finale;delete mission.dataset.frontRow;delete mission.dataset.surface;
  mission.dataset.held='true';
@@ -825,14 +827,14 @@ function tick() {
    const focus=film.contains(document.activeElement);
    run.mode='brush';run.until=now+MISSION_MS;left=MISSION_MS;
    mission.dataset.held='false';go('mission',focus?'pause':null);
-   flight?.start(run.loadout.weapon,run.loadout);score?.begin();playFx('launch');
+   flight?.start(run.loadout.weapon,run.christmas?{...run.loadout,christmas:true}:run.loadout);score?.begin();playFx('launch');
  }
  if(left<=0){
    if(!validRunSlot(run.slot)){endExpiredBrush();return;}
    resetClock();run.mode='finale';$('phase-card').hidden=true;recordBrush();
    if(!flatBrushReward()&&run.loadout.salvager.cost>0)$('mission-salvage').textContent='Salvage +'+kits.salvageAt(run.loadout.salvager,5)+' ◆ secured';
    cutoff.textContent=!isAdult()&&wall.showCutoff?'Brush window met':'';mission.dataset.held='false';delete mission.dataset.front;
-   $('timer').textContent='0:00';$('cue').textContent='Brushing complete!';$('cue-detail').textContent='Watch the Mega Ultra Phaser fire.';$('call-sign').textContent='ALL FIVE PHASES COMPLETE';setMouth(5);
+   $('timer').textContent='0:00';$('cue').textContent='Brushing complete!';$('cue-detail').textContent=run.christmas?'Watch the elf’s spectacular peppermint finale!':'Watch the Mega Ultra Phaser fire.';$('call-sign').textContent='ALL FIVE PHASES COMPLETE';setMouth(5);
    for(const item of $('quarters').children)item.className='done';
    $('pause').disabled=true;$('abort').disabled=true;score?.pressure(1);
    let concluded=false;
@@ -844,10 +846,10 @@ function tick() {
      flight?.stop();
      mission.style?.setProperty('--blast-x','50%');mission.style?.setProperty('--blast-y','39%');
      mission.dataset.finale='detonated';
-     $('scene-caption').textContent='MOTHERSHIP DESTROYED';
+     $('scene-caption').textContent=finishingRun.christmas?'TURKEY SENT BACK TO THE NORTH POLE!':'MOTHERSHIP DESTROYED';
      playFx('explosion');finishingRun.backstop=setTimeout(done,1450);
    };
-   if(flight){finishingRun.backstop=setTimeout(legacyFallback,4000);flight.finish(done);}
+   if(flight){finishingRun.backstop=setTimeout(legacyFallback,run.christmas?6500:4000);flight.finish(done);}
    else if(typeof setTimeout==='function')legacyFallback();
    else complete();
    return;
@@ -874,7 +876,7 @@ function tick() {
    mission.dataset.surface=String(surface);
    mission.dataset.frontRow=front?(surface===0?'top':'bottom'):'';
    setMouth(q,front?surface:-1);
-   $('call-sign').textContent=front?'MOTHERSHIP · FRONT TEETH':'ZONE '+(q+1)+' OF 4 · '+surfaces[surface].toUpperCase();
+   $('call-sign').textContent=front?(run.christmas?'GIANT TURKEY · FRONT TEETH':'MOTHERSHIP · FRONT TEETH'):'ZONE '+(q+1)+' OF 4 · '+surfaces[surface].toUpperCase();
    $('cue').textContent=front?(surface===0?'Brush your top front teeth':'Brush your bottom front teeth'):'Brush '+cues[q].charAt(0).toLowerCase()+cues[q].slice(1);
    $('cue-detail').textContent=front?frontHints[surface]:brushHints[surface];
    if(front&&surface===1){run.cardUntil=ms+CARD_MS;phaseCard(q,true);playFx('front');}
