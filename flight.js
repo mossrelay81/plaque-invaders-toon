@@ -64,7 +64,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
   }
-  function focusPoint(q,zoom){
+  function focusPoint(q,zoom,driftX=0,driftY=0){
     // The converging trails in the asteroid painting meet here, in art coordinates.
     // Project that pixel through the same cover crop and background-position as CSS.
     const key=w+':'+h+':'+q;
@@ -81,8 +81,8 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       field.style.setProperty('--field-origin-y',focusCache.y.toFixed(1)+'px');
     }
     return {
-      x:fullW*.5+(focusCache.x-fullW*.5)*zoom-(scene.offsetLeft||0),
-      y:fullH*.35+(focusCache.y-fullH*.35)*zoom-(scene.offsetTop||0)
+      x:focusCache.x+driftX-(scene.offsetLeft||0),
+      y:focusCache.y+driftY-(scene.offsetTop||0)
     };
   }
   function seed(starsN=58){
@@ -352,8 +352,10 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     const speed=[2.42,2.95,4.15,3.52,1.92][q];
     const middleX=w*.5;
     const motionTime=calm?0:clock;
-    const zoom=calm?1:1.035+.038*(1+Math.sin(motionTime*.55));
-    vanishing=focusPoint(q,zoom);
+    const zoom=calm?1:1.20+.14*(1+Math.sin(motionTime*(q>=2&&q<BOSS_PHASE?.82:.53)-1.1));
+    const driftX=calm?0:w*(.048*Math.sin(motionTime*.39)+.018*Math.sin(motionTime*.79));
+    const driftY=calm?0:(mission.clientHeight||h)*(.036*Math.sin(motionTime*.43)+.012*Math.sin(motionTime*.91));
+    vanishing=focusPoint(q,zoom,driftX,driftY);
     const enter=Math.min(1,Math.max(0,(progress-SECTION_MS*BOSS_PHASE)/2200));
     const emergence=enter*enter*(3-2*enter);
     const bx=finale?.aimX??(vanishing.x+(calm?0:w*.036*Math.sin(motionTime*.96)*emergence));
@@ -421,7 +423,8 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     place(boss,bx,by,bossWidth,0);
     hp.style.opacity=q===BOSS_PHASE?String(Math.min(1,enter*1.75)):'1';
     hp.style.top=(q===BOSS_PHASE?Math.min(h*.61,by+bossWidth*.32):h*.48)+'px';
-    field.style.setProperty('--field-x','0px');
+    field.style.setProperty('--field-x',driftX.toFixed(2)+'px');
+    field.style.setProperty('--field-y',driftY.toFixed(2)+'px');
     field.style.setProperty('--field-zoom',String(zoom));
     ctx.clearRect(0,0,w,h);
     if(!calm){
