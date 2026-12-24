@@ -266,6 +266,9 @@ function normaliseSave(raw){
   brushChainHistory:normaliseChainHistory(raw.brushChainHistory,Number.isSafeInteger(raw.brushChain?.index)&&safeInt(raw.brushChain?.count)>0?raw.brushChain:null),
   emilyCampReady:raw.emilyCampReady===true,emilyPasses:safeInt(raw.emilyPasses),
   excusedSlots:normaliseMasks(raw.excusedSlots),
+  menagerieClearedDay:typeof raw.menagerieClearedDay==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(raw.menagerieClearedDay)&&raw.menagerieClearedDay>='2026-12-24'?raw.menagerieClearedDay:'',
+  menagerieTapCount:safeInt(raw.menagerieTapCount),
+  menagerieSeed:safeInt(raw.menagerieSeed)>>>0,
   christmasRewards:Array.isArray(raw.christmasRewards)?[...new Set(raw.christmasRewards.filter(x=>['2026-12-24','2026-12-25'].includes(x)))]:[],
   cargo:raw.cargo&&safeInt(raw.cargo.amount)>0?{amount:safeInt(raw.cargo.amount),bonus:raw.cargo.bonus===true,chain:safeInt(raw.cargo.chain),salvaged:Math.min(15,safeInt(raw.cargo.salvaged))}:null};
  for(const [cat,items] of Object.entries(hangarCatalog)){
@@ -1640,6 +1643,7 @@ startOpening();
 
 // Christmas 2026: gifts never modify mission totals, the brush ledger, or other pilots.
 (() => {
+ if(!document.body?.append)return;
  const gifts={"2026-12-24":{amount:100,title:"Christmas Eve Bonus Box",line:"Make sure you get to sleep early tonight ",sub:"A little Christmas Eve delivery just for you!"},"2026-12-25":{amount:1000,title:"Christmas Day MEGA Bonus Box",line:"Merry Christmas, ",sub:"A massive delivery from the North Pole!"}};
  let shownDay="";
  const dialog=document.createElement("dialog");dialog.className="christmas-gift-2026";dialog.setAttribute("aria-label","Father Christmas gift");
@@ -1658,3 +1662,43 @@ startOpening();
  new MutationObserver(()=>setTimeout(offer,100)).observe(app,{attributes:true,attributeFilter:["data-view"]});
  setTimeout(offer,250);
 })();
+
+// Daily alien pets: one clear per UK calendar month, only on intentional confirmation.
+window.PlaqueMenagerieSave={
+ read(){
+  if(!isAdult()){
+   refreshSavedDeck();
+   if(!save.menagerieSeed){
+    const seed=Math.floor(Math.random()*4294967295)+1;
+    const next={...save,menagerieSeed:seed};
+    try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;save=next;}catch{}
+   }
+  }
+  return {cadet:!isAdult(),gems:save.gems,cleared:save.menagerieClearedDay||'',taps:save.menagerieTapCount||0,seed:save.menagerieSeed||1};
+ },
+ async add(){
+  const addNow=()=>{
+   if(isAdult()||asleep()||gameWindowLocked||run||app.dataset.view!=='hangar'||document.querySelector('dialog[open]'))return {error:'Open the cadet Hangar first.'};
+   refreshSavedDeck();
+   if(save.menagerieTapCount>=Number.MAX_SAFE_INTEGER-1000000)return {error:'The hangar is completely overrun!'};
+   const next={...save,menagerieTapCount:(save.menagerieTapCount||0)+1};
+   try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;}catch{return {error:'Could not save.'};}
+   save=next;return {ok:true};
+  };
+  if(navigator.locks?.request)return navigator.locks.request('plaque-menagerie-'+KEY,addNow);
+  return addNow();
+ },
+ async clear(){
+  const clearNow=()=>{
+   if(isAdult()||asleep()||gameWindowLocked||run||app.dataset.view!=='hangar')return {error:'Open the cadet Hangar first.'};
+   refreshSavedDeck();const day=brushSlot().day,plan=window.PlaqueMenagerie?.state(day,save.menagerieClearedDay,save.menagerieTapCount);
+   if(!plan?.due)return {error:'Pest control is not due yet.'};
+   if(save.gems!==undefined&&save.gems<50)return {error:'You need 50 crystals. The aliens can wait.'};
+   const next={...save,gems:save.gems-50,menagerieClearedDay:day,menagerieTapCount:0};
+   try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;}catch{return {error:'Could not save. No crystals deducted.'};}
+   save=next;deck();return {ok:true};
+  };
+  if(navigator.locks?.request)return navigator.locks.request('plaque-menagerie-'+KEY,clearNow);
+  return clearNow();
+ }
+};
