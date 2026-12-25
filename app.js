@@ -1678,15 +1678,24 @@ startOpening();
  document.body.append(dialog);
  const q=s=>dialog.querySelector(s), open=q("[data-open]"),later=q("[data-later]");
  const currentGift=()=>{const day=brushSlot().day;return {day,gift:gifts[day]}};
- const eligible=()=>!isAdult()&&!asleep()&&!gameWindowLocked&&!document.hidden&&["intro","home"].includes(app.dataset.view)&&!isParentAccess();
- function offer(){if(!eligible()||dialog.open||document.querySelector("dialog[open]"))return;refreshSavedDeck();const {day,gift}=currentGift();if(!gift||save.christmasRewards?.includes(day)||shownDay===day)return;shownDay=day;dialog.dataset.day=day;dialog.dataset.mega=day.endsWith("25")?"yes":"no";const name=pilotName()||"Cadet";q(".santa-line").textContent=gift.line+name+"!";q(".santa-sub").textContent=gift.sub;q(".santa-title").textContent=gift.title;q("[data-result]").textContent="";open.hidden=false;open.disabled=false;open.textContent="Open bonus box!";later.textContent="Later";dialog.showModal();}
- function claim(){const {day,gift}=currentGift();if(!gift||day!==dialog.dataset.day||!eligible()){dialog.close();return;}refreshSavedDeck();if(save.christmasRewards?.includes(day)){dialog.close();return;}const amount=Math.min(gift.amount,Number.MAX_SAFE_INTEGER-save.gems);const next={...save,gems:save.gems+amount,christmasRewards:[...(save.christmasRewards||[]),day]};try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;}catch{q("[data-result]").textContent="Could not save your gift. Please try again.";open.disabled=false;return;}save=next;deck();q("[data-result]").textContent="+"+amount.toLocaleString("en-GB")+" crystals delivered!";open.hidden=true;later.textContent="Continue";}
+ // A Christmas gift is not a brush mission: it remains claimable when the
+ // normal five-minute play window is closed, without granting extra playtime.
+ const eligible=()=>!isAdult()&&!asleep()&&!document.hidden&&["intro","home","sortie-lock"].includes(app.dataset.view);
+ const buttons=[$("christmas-bonus-home"),$("christmas-bonus-locked")].filter(Boolean);
+ function showButtons(){
+  const {day,gift}=currentGift(), available=!!gift&&!isAdult()&&!save.christmasRewards?.includes(day);
+  for(const button of buttons){button.hidden=!available;button.textContent=day==="2026-12-25"?"🎁 Open Christmas MEGA bonus box":"🎁 Open Christmas Eve bonus box";}
+ }
+ for(const button of buttons)button.addEventListener("click",()=>offer(true));
+ function offer(manual=false){refreshSavedDeck();showButtons();if(!eligible()||dialog.open||document.querySelector("dialog[open]"))return;const {day,gift}=currentGift();if(!gift||save.christmasRewards?.includes(day)||(!manual&&shownDay===day))return;shownDay=day;dialog.dataset.day=day;dialog.dataset.mega=day.endsWith("25")?"yes":"no";const name=pilotName()||"Cadet";q(".santa-line").textContent=gift.line+name+"!";q(".santa-sub").textContent=gift.sub;q(".santa-title").textContent=gift.title;q("[data-result]").textContent="";open.hidden=false;open.disabled=false;open.textContent="Open bonus box!";later.textContent="Later";dialog.showModal();}
+ function claim(){const {day,gift}=currentGift();if(!gift||day!==dialog.dataset.day||!eligible()){dialog.close();return;}refreshSavedDeck();if(save.christmasRewards?.includes(day)){dialog.close();return;}const amount=Math.min(gift.amount,Number.MAX_SAFE_INTEGER-save.gems);const next={...save,gems:save.gems+amount,christmasRewards:[...(save.christmasRewards||[]),day]};try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;}catch{q("[data-result]").textContent="Could not save your gift. Please try again.";open.disabled=false;return;}save=next;deck();showButtons();q("[data-result]").textContent="+"+amount.toLocaleString("en-GB")+" crystals delivered!";open.hidden=true;later.textContent="Continue";}
  open.addEventListener("click",()=>{open.disabled=true;if(navigator.locks?.request)navigator.locks.request("plaque-christmas-gift-2026",claim).catch(()=>{open.disabled=false;});else claim();});
  later.addEventListener("click",()=>dialog.close());
+ dialog.addEventListener("close",showButtons);
  dialog.addEventListener("cancel",()=>{shownDay=dialog.dataset.day;});
  for(const e of ["pageshow","focus"])window.addEventListener(e,()=>setTimeout(offer,100));
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(offer,100);});
- new MutationObserver(()=>setTimeout(offer,100)).observe(app,{attributes:true,attributeFilter:["data-view"]});
+ new MutationObserver(()=>setTimeout(offer,100)).observe(app,{attributes:true,attributeFilter:["data-view","data-pilot-profile"]});
  setTimeout(offer,250);
 })();
 
