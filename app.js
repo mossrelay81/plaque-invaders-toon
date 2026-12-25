@@ -686,7 +686,7 @@ function launch() {
  if(isEmily()){startEmily(slot);return;}
  mission.dataset.brushLight=film.dataset.brushLight=slot.light;
  unlock();if(!openingStarted)score?.pause();
- run={slot,mode:'count',until:performance.now()+LAUNCH_MS,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false,loadout:activeKit(),christmas:!isAdult()&&slot.day==='2026-12-25'};
+ run={slot,mode:'count',until:performance.now()+LAUNCH_MS,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false,loadout:activeKit(),christmas:!isEmily()&&slot.day==='2026-12-25'};
  film.toggleAttribute('data-christmas-flight',run.christmas);
  $('mission-serial').textContent=run.christmas?'SANTA · CHRISTMAS DELIVERY':'TOOTHRUSH';
  renderMissionMods(run.loadout);
@@ -1529,23 +1529,24 @@ if(window.PlaqueParentControls){
   const bit=shortCurrent?now.bit:missing&2?2:missing&1?1:0;
   return bit?{day:now.day,bit}:{error:'There’s no missed brushing window left today.'};
  }
- // This control always targets the cadet, even from an adult pilot's dashboard.
- const cadetMenagerie=()=>{
+ // Parent chooses one of the two independent space-pilot saves.
+ const spaceMenagerie=(pilot='cadet')=>{
   try{
-   const revision=localStorage.getItem(pilotKeys.cadet.save);
-   const data=isAdult()?JSON.parse(revision||'{}'):save;
+   if(!['cadet','ben'].includes(pilot))return {error:'Choose a space pilot.'};
+   const revision=localStorage.getItem(pilotKeys[pilot].save);
+   const data=activePilot===pilot?save:JSON.parse(revision||'{}');
    if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid save');
    const current=window.PlaqueMenagerie?.state(brushSlot().day,data.menagerieClearedDay,data.menagerieTapCount,data.menagerieRemoved);
    if(!current)return {error:'Alien controls are still loading. Reopen the dashboard.'};
    return {data,revision,count:current.count};
-  }catch{return {error:'the cadet’s save could not be read. Reopen the dashboard.'};}
+  }catch{return {error:'The selected pilot’s save could not be read. Reopen the dashboard.'};}
  };
  const snapshot=()=>{
   refreshSavedDeck();
-  const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0,aliens=cadetMenagerie();
+  const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0,aliens=spaceMenagerie('cadet'),benAliens=spaceMenagerie('ben');
   return {balance:save.gems,total:save.total,dayMask:mask,slot,
    excusedMask:save.excusedSlots[slot.day]||0,oldestDay:oldestExcuseDay(slot.day),
-   streak:visibleStreak(slot,mask,ledger),flatBrushReward:flatBrushReward(),items:paidOwned(),catchUp:previewCatchUp(),menagerieCount:aliens.count||0,menagerieRevision:aliens.revision,menagerieError:aliens.error};
+   streak:visibleStreak(slot,mask,ledger),flatBrushReward:flatBrushReward(),items:paidOwned(),catchUp:previewCatchUp(),menagerieCount:aliens.count||0,menagerieRevision:aliens.revision,menagerieError:aliens.error,menageriePilots:{cadet:{count:aliens.count||0,revision:aliens.revision,error:aliens.error},ben:{count:benAliens.count||0,revision:benAliens.revision,error:benAliens.error}}};
  };
  function parentApply(change){
   if(asleep()||run||document.hidden)return {error:'The dashboard is locked.'};
@@ -1567,15 +1568,16 @@ if(window.PlaqueParentControls){
    if(!Number.isSafeInteger(change.amount)||change.amount<0||save.gems!==change.before)return {error:'The balance changed. Review it again.'};
    next.gems=change.amount;message='Crystal balance updated.';
   }else if(change.kind==='menagerie'){
-   const current=cadetMenagerie();
+   const pilot=change.pilot??'cadet';
+   const current=spaceMenagerie(pilot);
    if(current.error||current.revision!==change.revision||current.count!==change.before||!Number.isSafeInteger(change.amount)||change.amount<1||change.amount>current.count)return {error:current.error||'The Hangar changed. Review the creature count again.'};
    const removed=safeInt(current.data.menagerieRemoved)+change.amount;
    if(!Number.isSafeInteger(removed))return {error:'The creature count is too large.'};
    message=change.amount+' extra alien'+(change.amount===1?'':'s')+' removed. Original four and crystals unchanged.';
-   if(isAdult()){
+   if(activePilot!==pilot){
     try{
-     if(localStorage.getItem(pilotKeys.cadet.save)!==current.revision)return {error:'The cadet save changed. Review the count again.'};
-     localStorage.setItem(pilotKeys.cadet.save,JSON.stringify({...current.data,menagerieRemoved:removed}));
+     if(localStorage.getItem(pilotKeys[pilot].save)!==current.revision)return {error:'The selected save changed. Review the count again.'};
+     localStorage.setItem(pilotKeys[pilot].save,JSON.stringify({...current.data,menagerieRemoved:removed}));
     }catch{return {error:'The device could not save that change. Nothing was changed.'};}
     return {message};
    }
@@ -1672,7 +1674,7 @@ startOpening();
 (() => {
  if(!document.body?.append)return;
  const gifts={"2026-12-24":{amount:100,title:"Christmas Eve Bonus Box",line:"Make sure you get to sleep early tonight ",sub:"A little Christmas Eve delivery just for you!"},"2026-12-25":{amount:1000,title:"Christmas Day MEGA Bonus Box",line:"Merry Christmas, ",sub:"A massive delivery from the North Pole!"}};
- let shownDay="";
+ const shownGifts=new Set();
  const dialog=document.createElement("dialog");dialog.className="christmas-gift-2026";dialog.setAttribute("aria-label","Father Christmas gift");
  dialog.innerHTML=`<style>.christmas-gift-2026{width:min(91vw,430px);max-height:91vh;overflow:auto;border:3px solid #ffde9c;border-radius:24px;padding:14px;color:#fff7df;background:linear-gradient(155deg,#172e5a,#0a152e 65%,#301c3f);box-shadow:0 0 32px #ffd88a55;text-align:center}.christmas-gift-2026::backdrop{background:#090e21e8}.christmas-gift-2026 svg{width:min(100%,320px);height:auto;max-height:32vh;margin:auto;display:block}.christmas-gift-2026 h2{color:#ffe0a0;font-size:clamp(20px,5vw,30px);margin:5px 0}.christmas-gift-2026 .santa-line{margin:7px 0;color:#fff;font-size:clamp(17px,4.5vw,22px);font-weight:bold}.christmas-gift-2026 .santa-sub{color:#c9dffb;margin:7px 0}.christmas-gift-2026 .gift-icon{font-size:46px;line-height:1.2;margin:4px}.christmas-gift-2026 button{font:inherit;font-size:16px;font-weight:bold;border:2px solid #ffdd9c;border-radius:12px;background:#bf3149;color:white;padding:11px 20px;cursor:pointer;margin:4px}.christmas-gift-2026 button:last-child{background:#183255}.christmas-gift-2026 [data-result]{color:#9bffc2;font-weight:bold;margin:5px 0}.christmas-gift-2026[data-mega="yes"] .gift-icon{font-size:62px;filter:drop-shadow(0 0 14px #ffd97b)}@media(prefers-reduced-motion:no-preference){.christmas-gift-2026[open]{animation:santa-enter .35s ease-out both}@keyframes santa-enter{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}}</style><svg viewBox="0 0 480 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Jolly Father Christmas, vintage cel anime portrait"><defs><linearGradient id="santaNight" x2="0" y2="1"><stop stop-color="#081634"/><stop offset="1" stop-color="#32538a"/></linearGradient><radialGradient id="santaGlow"><stop stop-color="#fee3ab" stop-opacity=".75"/><stop offset="1" stop-color="#fecb90" stop-opacity="0"/></radialGradient></defs><rect width="480" height="390" rx="20" fill="url(#santaNight)"/><circle cx="240" cy="180" r="175" fill="url(#santaGlow)"/><g fill="#ffe9ba"><circle cx="42" cy="46" r="3"/><circle cx="411" cy="77" r="2"/><circle cx="376" cy="25" r="3"/><circle cx="82" cy="117" r="2"/><path d="M421 142l4 12 12 4-12 4-4 12-4-12-12-4 12-4zM60 210l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g><g stroke="#221e35" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path fill="#b1193c" d="M73 387q6-71 62-108l79-37 81 3 84 43q44 34 47 99z"/><path fill="#ed3c53" d="M81 383q20-51 65-80l48-19-36 99zM326 283q58 24 86 100h-88l-26-95z" stroke="none"/><path fill="#f8e6cf" d="M142 275l62-38 82 0 60 39-28 35-45-17-20 89h-53l-20-91-38 19-28-23z"/><path fill="#d6b8b0" d="M145 285l48-25 19 38-13 16-16-21-42 21zM282 255l48 29-14 22-43-19-15 27-12-11z" stroke="none"/><path fill="#df3447" d="M135 145q-16-69 28-112 42-39 93-12 53-12 87 28 30 36 24 83l-32 35z"/><path fill="#9f1d38" d="M256 21q75 29 67 93l40 13q3-53-31-81-33-28-76-25z" stroke="none"/><path fill="#ff6570" d="M157 75q28-40 65-42 22 0 40 13-49-4-80 42z" stroke="none"/><circle fill="#fff4dc" cx="361" cy="84" r="23"/><path fill="#d5bdba" stroke="none" d="M343 89q13 17 33 5-10 15-27 7z"/><path fill="#fff3de" d="M125 126q8-35 38-24 79-30 149 2 29-8 42 27l-11 26q-91-27-210 0z"/><path fill="#d7bec0" stroke="none" d="M129 141q118-35 214 3l-2 13q-104-26-205 0z"/><path fill="#ffc69f" d="M141 153q-20-12-29 6-9 23 14 37l22 6 17 42 72 51 77-49 18-45 22-10q18-13 11-32-9-16-28-8l-14-3-24-8-124 2z"/><path fill="#df826d" stroke="none" d="M129 160q-13 3-7 15 5 9 19 10zM351 159q15 2 4 17l-16 6z"/><path fill="#fff4dc" d="M139 174l10 27 11-13q-7-34 0-47l-19 8zM339 173l-12 32-12-15q6-32-1-48l23 9z"/><path fill="none" d="M169 167q18-16 41-2M273 165q21-15 41 3" stroke-width="8" stroke="#fff4dc"/><path fill="none" d="M178 180q15-14 27 0M280 180q14-14 28-1" stroke-width="4"/><ellipse cx="180" cy="205" rx="24" ry="12" fill="#f48080" stroke="none"/><ellipse cx="302" cy="205" rx="24" ry="12" fill="#f48080" stroke="none"/><path fill="#f99981" d="M216 207q2-18 22-19 24-2 31 15 8 14-7 22-25 13-43-1-6-7-3-17z"/><path fill="#fff6df" d="M142 199q-26 4-20 33-15 24 6 43-2 32 38 40 14 31 44 22l30 33 31-31q34 8 48-22 42-10 40-40 22-25 5-49 3-27-25-34l-33 21-28-3-37 16-37-17-27 3z"/><g fill="#d8c1c7" stroke="none"><path d="M128 230q11 29 48 31-19 21-41 10l11 25q15 13 38 6 5 23 21 27l-17-49-31-30z"/><path d="M353 231q-16 25-43 30 25 17 40 0l-7 28q-19 18-35 14-9 23-22 31l12-48 25-38z"/><path d="M210 312l30 45 31-39-32 15z"/></g><path fill="#4c1b31" d="M204 240q37 18 74-1-6 39-36 39-32-1-38-38z"/><path fill="#f695a2" stroke="none" d="M223 265q19-10 37 0-8 11-19 11-12 0-18-11z"/><path stroke="#fff6df" stroke-width="3" d="M210 244q33 15 61 1"/><path fill="#fff6df" d="M238 220q-16-19-38-11-25 11-41 3 4 29 28 29 23 11 51-8 27 20 53 9 24-1 30-29-20 9-42-3-22-9-41 10z"/><path fill="none" stroke="#c8afb9" stroke-width="3" d="M191 225q20 8 37-2M251 223q20 11 38 3M197 304l10 11M285 304l-10 11"/><path fill="#f6e8d2" d="M199 383h54l11-38-26 20-24-19z"/><path fill="#ec3a51" stroke="#221e35" d="M369 302q-19-10-18-40l-6-50q-2-15 10-17 11-2 16 16l4 23-2-44q0-16 10-16 11 1 13 17l3 43 5-34q3-14 13-12 9 2 7 18l-3 37 9-18q7-10 15-6 11 6 4 20l-18 44q-12 26-38 29z"/><path fill="#fdf0d8" d="M366 304l64-15 9 27-65 21z"/><path fill="none" stroke="#a52341" stroke-width="3" d="M377 255q8 14 28 21"/></g></svg><h2>HO HO HO!</h2><p class="santa-line"></p><p class="santa-sub"></p><div class="gift-icon" aria-hidden="true">🎁</div><h2 class="santa-title"></h2><p data-result role="status"></p><button type="button" data-open>Open bonus box!</button><button type="button" data-later>Later</button>`;
  document.body.append(dialog);
@@ -1680,19 +1682,19 @@ startOpening();
  const currentGift=()=>{const day=brushSlot().day;return {day,gift:gifts[day]}};
  // A Christmas gift is not a brush mission: it remains claimable when the
  // normal five-minute play window is closed, without granting extra playtime.
- const eligible=()=>!isAdult()&&!asleep()&&!document.hidden&&["intro","home","sortie-lock"].includes(app.dataset.view);
+ const eligible=()=>!isEmily()&&!asleep()&&!document.hidden&&["intro","home","sortie-lock"].includes(app.dataset.view);
  const buttons=[$("christmas-bonus-home"),$("christmas-bonus-locked")].filter(Boolean);
  function showButtons(){
-  const {day,gift}=currentGift(), available=!!gift&&!isAdult()&&!save.christmasRewards?.includes(day);
+  const {day,gift}=currentGift(), available=!!gift&&!isEmily()&&!save.christmasRewards?.includes(day);
   for(const button of buttons){button.hidden=!available;button.textContent=day==="2026-12-25"?"🎁 Open Christmas MEGA bonus box":"🎁 Open Christmas Eve bonus box";}
  }
  for(const button of buttons)button.addEventListener("click",()=>offer(true));
- function offer(manual=false){refreshSavedDeck();showButtons();if(!eligible()||dialog.open||document.querySelector("dialog[open]"))return;const {day,gift}=currentGift();if(!gift||save.christmasRewards?.includes(day)||(!manual&&shownDay===day))return;shownDay=day;dialog.dataset.day=day;dialog.dataset.mega=day.endsWith("25")?"yes":"no";const name=pilotName()||"Cadet";q(".santa-line").textContent=gift.line+name+"!";q(".santa-sub").textContent=gift.sub;q(".santa-title").textContent=gift.title;q("[data-result]").textContent="";open.hidden=false;open.disabled=false;open.textContent="Open bonus box!";later.textContent="Later";dialog.showModal();}
- function claim(){const {day,gift}=currentGift();if(!gift||day!==dialog.dataset.day||!eligible()){dialog.close();return;}refreshSavedDeck();if(save.christmasRewards?.includes(day)){dialog.close();return;}const amount=Math.min(gift.amount,Number.MAX_SAFE_INTEGER-save.gems);const next={...save,gems:save.gems+amount,christmasRewards:[...(save.christmasRewards||[]),day]};try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;}catch{q("[data-result]").textContent="Could not save your gift. Please try again.";open.disabled=false;return;}save=next;deck();showButtons();q("[data-result]").textContent="+"+amount.toLocaleString("en-GB")+" crystals delivered!";open.hidden=true;later.textContent="Continue";}
- open.addEventListener("click",()=>{open.disabled=true;if(navigator.locks?.request)navigator.locks.request("plaque-christmas-gift-2026",claim).catch(()=>{open.disabled=false;});else claim();});
+ function offer(manual=false){refreshSavedDeck();showButtons();if(!eligible()||dialog.open||document.querySelector("dialog[open]"))return;const {day,gift}=currentGift();if(!gift||save.christmasRewards?.includes(day)||(!manual&&shownGifts.has(KEY+":"+day)))return;shownGifts.add(KEY+":"+day);dialog.dataset.pilot=activePilot;dialog.dataset.day=day;dialog.dataset.mega=day.endsWith("25")?"yes":"no";const name=pilotName()||"Cadet";q(".santa-line").textContent=gift.line+name+"!";q(".santa-sub").textContent=gift.sub;q(".santa-title").textContent=gift.title;q("[data-result]").textContent="";open.hidden=false;open.disabled=false;open.textContent="Open bonus box!";later.textContent="Later";dialog.showModal();}
+ function claim(){const {day,gift}=currentGift();if(!gift||day!==dialog.dataset.day||dialog.dataset.pilot!==activePilot||!eligible()){dialog.close();return;}refreshSavedDeck();if(save.christmasRewards?.includes(day)){dialog.close();return;}const amount=Math.min(gift.amount,Number.MAX_SAFE_INTEGER-save.gems);const next={...save,gems:save.gems+amount,christmasRewards:[...(save.christmasRewards||[]),day]};try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;}catch{q("[data-result]").textContent="Could not save your gift. Please try again.";open.disabled=false;return;}save=next;deck();showButtons();q("[data-result]").textContent="+"+amount.toLocaleString("en-GB")+" crystals delivered!";open.hidden=true;later.textContent="Continue";}
+ open.addEventListener("click",()=>{open.disabled=true;if(navigator.locks?.request)navigator.locks.request("plaque-christmas-gift-2026-"+KEY,claim).catch(()=>{open.disabled=false;});else claim();});
  later.addEventListener("click",()=>dialog.close());
  dialog.addEventListener("close",showButtons);
- dialog.addEventListener("cancel",()=>{shownDay=dialog.dataset.day;});
+ dialog.addEventListener("cancel",()=>{shownGifts.add(KEY+":"+dialog.dataset.day);});
  for(const e of ["pageshow","focus"])window.addEventListener(e,()=>setTimeout(offer,100));
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(offer,100);});
  new MutationObserver(()=>setTimeout(offer,100)).observe(app,{attributes:true,attributeFilter:["data-view","data-pilot-profile"]});
@@ -1702,7 +1704,7 @@ startOpening();
 // Daily alien pets: one clear per UK calendar month, only on intentional confirmation.
 window.PlaqueMenagerieSave={
  read(){
-  if(!isAdult()){
+  if(!isEmily()){
    refreshSavedDeck();
    if(!save.menagerieSeed){
     const seed=Math.floor(Math.random()*4294967295)+1;
@@ -1710,11 +1712,12 @@ window.PlaqueMenagerieSave={
     try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;save=next;}catch{}
    }
   }
-  return {cadet:!isAdult(),gems:save.gems,cleared:save.menagerieClearedDay||'',taps:save.menagerieTapCount||0,removed:save.menagerieRemoved||0,seed:save.menagerieSeed||1};
+  return {cadet:!isEmily(),pilot:activePilot,gems:save.gems,cleared:save.menagerieClearedDay||'',taps:save.menagerieTapCount||0,removed:save.menagerieRemoved||0,seed:save.menagerieSeed||1};
  },
  async add(){
+  const pilot=activePilot;
   const addNow=()=>{
-   if(isAdult()||asleep()||gameWindowLocked||run||app.dataset.view!=='hangar'||document.querySelector('dialog[open]'))return {error:'Open the cadet Hangar first.'};
+   if(activePilot!==pilot||isEmily()||asleep()||(!isAdult()&&gameWindowLocked)||run||app.dataset.view!=='hangar'||document.querySelector('dialog[open]'))return {error:'Open your space pilot Hangar first.'};
    refreshSavedDeck();
    if(save.menagerieTapCount>=Number.MAX_SAFE_INTEGER-1000000)return {error:'The hangar is completely overrun!'};
    const next={...save,menagerieTapCount:(save.menagerieTapCount||0)+1};
@@ -1725,8 +1728,9 @@ window.PlaqueMenagerieSave={
   return addNow();
  },
  async clear(){
+  const pilot=activePilot;
   const clearNow=()=>{
-   if(isAdult()||asleep()||gameWindowLocked||run||app.dataset.view!=='hangar')return {error:'Open the cadet Hangar first.'};
+   if(activePilot!==pilot||isEmily()||asleep()||(!isAdult()&&gameWindowLocked)||run||app.dataset.view!=='hangar')return {error:'Open your space pilot Hangar first.'};
    refreshSavedDeck();const day=brushSlot().day,plan=window.PlaqueMenagerie?.state(day,save.menagerieClearedDay,save.menagerieTapCount,save.menagerieRemoved);
    if(!plan?.due)return {error:'Pest control is not due yet.'};
    if(save.gems!==undefined&&save.gems<50)return {error:'You need 50 crystals. The aliens can wait.'};

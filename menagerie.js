@@ -81,7 +81,7 @@
   strip.hidden=!saved?.cadet;swarm.hidden=!saved?.cadet;
   if(!saved?.cadet)return;
   const current=state(day,saved.cleared,saved.taps,saved.removed),n=current.count,visible=Math.min(n,LIMIT);
-  const key=day+':'+saved.cleared+':'+saved.seed+':'+(saved.removed||0);
+  const key=(saved.pilot||'cadet')+':'+day+':'+saved.cleared+':'+saved.seed+':'+(saved.removed||0);
   count.textContent=(n+4)+' aliens in the Hangar'+(n>LIMIT?' · '+(n-LIMIT)+' hiding in the vents':'');
   if(lastRender!==key||rendered>visible){lastRender=key;notice='';reset();swarm.innerHTML='';rendered=0;}
   if(rendered<visible){
