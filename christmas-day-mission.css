@@ -3,7 +3,7 @@
 #cabinet .mission[data-christmas-flight][data-quarter="1"] .flight-back::before{background-image:linear-gradient(180deg,#07142e42,transparent 30%,transparent 70%,#130d2a52),url('./holiday-sydney.webp?v=1')}
 #cabinet .mission[data-christmas-flight][data-quarter="2"] .flight-back::before{background-image:linear-gradient(180deg,#07142e46,transparent 30%,transparent 70%,#130d2a59),url('./holiday-alps.webp?v=1')}
 #cabinet .mission[data-christmas-flight][data-quarter="3"] .flight-back::before{background-image:linear-gradient(180deg,#07142e46,transparent 30%,transparent 70%,#130d2a59),url('./holiday-america.webp?v=1')}
-#cabinet .mission[data-christmas-flight][data-quarter="4"] .flight-back::before{background-image:linear-gradient(180deg,#200a3155,transparent 25%,transparent 70%,#270d2a55),url('./holiday-pole.webp?v=1')}
+#cabinet .mission[data-christmas-flight][data-quarter="4"] .flight-back::before{background-image:linear-gradient(180deg,#200a3155,transparent 25%,transparent 70%,#270d2a55),url('./holiday-house-cel.png?v=1');background-position:70% center}
 #cabinet :is(.mission,.launch-film)[data-christmas-flight] .player .cel-player{display:block!important;visibility:visible!important;aspect-ratio:1!important;background:url('./holiday-sleigh.webp?v=1') center/contain no-repeat!important;filter:drop-shadow(0 1px 2px #0b0d27) drop-shadow(0 0 9px #ffc76d67)!important}
 #cabinet :is(.mission,.launch-film)[data-christmas-flight] .player>:not(.cel-player){display:none!important}
 #cabinet .mission[data-christmas-flight] .scout-live{background-image:url('./holiday-delivery.svg?v=1')!important;aspect-ratio:1.2!important}
@@ -24,3 +24,35 @@
 @keyframes holiday-flash{from{opacity:.9}to{opacity:0}}
 #cabinet.reduced #christmas-final-elf,#cabinet.reduced .mission[data-christmas-flight] .flight-stage::after{animation:none}
 @media(prefers-reduced-motion:reduce){#christmas-final-elf,#cabinet .mission[data-christmas-flight] .flight-stage::after{animation:none}}
+
+/* The finale is a proper full-screen letterboxed cel-anime cutaway. */
+#holiday-cinematic[hidden]{display:none!important}
+#cabinet .mission[data-christmas-flight] #holiday-cinematic:not([hidden]){position:absolute;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,30px);padding:16px;background:#050615;color:#fff7e6;overflow:hidden;text-align:center;pointer-events:none}
+#holiday-cinematic .holiday-cinema-kicker{font-weight:900;font-size:clamp(11px,3.3vw,18px);letter-spacing:.13em;color:#ffd982;text-shadow:0 0 12px #e3a62a}
+#holiday-cinematic .holiday-cinema-frame{position:relative;width:min(100%,900px);aspect-ratio:16/9;overflow:hidden;background:#090b21;border-block:3px solid #191931;box-shadow:0 10px 45px #000}
+#holiday-cinematic .holiday-cinema-art{position:absolute;inset:0;background:url('./holiday-cinema-atlas.png?v=1') 0 0/200% 200% no-repeat;transform-origin:center;animation:holiday-cinema-push 2s ease-out both}
+#holiday-cinematic[data-shot=elf] .holiday-cinema-art{background-position:100% 0;animation:holiday-cinema-elf 1.9s cubic-bezier(.18,.73,.15,1) both}
+#holiday-cinematic[data-shot=turkey] .holiday-cinema-art{background-position:0 100%;animation:holiday-cinema-turkey 1.6s ease-in both}
+#holiday-cinematic[data-shot=burst] .holiday-cinema-art{background-position:100% 100%;animation:holiday-cinema-burst 2.4s ease-out both}
+#holiday-cinematic[data-shot=victory] .holiday-cinema-art{background-position:0 0;animation:holiday-cinema-victory 1.9s ease-out both}
+#holiday-cinematic .holiday-cinema-bubble{position:relative;background:#fff9e8;color:#1b1b2d;border:3px solid #151627;border-radius:25px;padding:12px 18px;max-width:min(95%,640px);box-shadow:0 0 0 3px #e5bf76,0 8px 18px #0008;font:900 clamp(16px,5vw,31px)/1.18 system-ui}
+#holiday-cinematic .holiday-cinema-bubble::before{content:'';position:absolute;top:-15px;left:24%;width:20px;height:20px;transform:rotate(45deg);border-left:3px solid #151627;border-top:3px solid #151627;background:#fff9e8}
+#holiday-cinematic .holiday-cinema-speaker{display:block;color:#b83242;font-size:.58em;letter-spacing:.1em;margin-bottom:4px}
+#holiday-cinematic .holiday-cinema-dialogue{margin:0;font:inherit}
+#holiday-cinematic[data-shot=turkey] .holiday-cinema-bubble{background:#ffe5a2;border-style:double;transform:rotate(-2deg);color:#a62338}
+#holiday-cinematic[data-shot=burst] .holiday-cinema-bubble{background:#fff0a4;color:#a62338;font-size:clamp(24px,7vw,50px);transform:rotate(-4deg)}
+#holiday-cinematic .holiday-cinema-speed,#holiday-cinematic .holiday-cinema-peppermint,#holiday-cinematic .holiday-cinema-confetti{display:none;position:absolute;pointer-events:none}
+#holiday-cinematic[data-shot=elf] .holiday-cinema-speed,#holiday-cinematic[data-shot=turkey] .holiday-cinema-speed{display:block;inset:0;background:repeating-conic-gradient(from 15deg at 80% 33%,transparent 0 11deg,#fff0b324 11.3deg 12.5deg,transparent 13deg 25deg);mix-blend-mode:screen;animation:holiday-cinema-rush .8s ease-out both}
+#holiday-cinematic[data-shot=elf] .holiday-cinema-peppermint{display:block;z-index:2;left:78%;top:30%;font-size:clamp(28px,8vw,60px);filter:drop-shadow(0 0 12px #fff6b4);animation:holiday-cinema-candy .8s .88s ease-in both}
+#holiday-cinematic[data-shot=burst] .holiday-cinema-confetti{display:block;inset:0}
+#holiday-cinematic .holiday-cinema-confetti i{position:absolute;left:63%;top:44%;font:normal clamp(16px,4vw,40px) system-ui;animation:holiday-cinema-confetti 2.2s cubic-bezier(.12,.65,.25,1) both;animation-delay:calc(var(--i) * 10ms)}
+@keyframes holiday-cinema-push{from{transform:scale(1.02) translateX(-1%)}to{transform:scale(1.13) translateX(2%)}}
+@keyframes holiday-cinema-elf{0%{transform:scale(1.03)}65%{transform:scale(1.12) translate(-1%,1%)}70%{transform:scale(1.13) translate(1%,-1%)}100%{transform:scale(1.07)}}
+@keyframes holiday-cinema-turkey{from{transform:scale(1.02)}to{transform:scale(1.22) translate(-2%,1%)}}
+@keyframes holiday-cinema-burst{0%{transform:scale(1.15);filter:brightness(1.55)}15%{transform:scale(1.06) translate(1%,-1%);filter:brightness(1.15)}25%{transform:scale(1.08) translate(-1%,1%)}100%{transform:scale(1)}}
+@keyframes holiday-cinema-victory{from{transform:scale(1.12)}to{transform:scale(1.02)}}
+@keyframes holiday-cinema-rush{from{opacity:.15;transform:scale(1)}to{opacity:.8;transform:scale(1.2)}}
+@keyframes holiday-cinema-candy{0%{opacity:0;transform:translate(-20%,0) scale(.3) rotate(-25deg)}30%{opacity:1;transform:translate(15%,-15%) scale(.85) rotate(10deg)}100%{opacity:1;transform:translate(250%,-70%) scale(2.5) rotate(160deg)}}
+@keyframes holiday-cinema-confetti{from{opacity:1;transform:rotate(var(--angle)) translateX(0) rotate(0)}to{opacity:.15;transform:rotate(var(--angle)) translateX(clamp(90px,39vw,430px)) rotate(190deg)}}
+#cabinet.reduced #holiday-cinematic *,#cabinet.reduced #holiday-cinematic *::before{animation:none!important}
+@media(prefers-reduced-motion:reduce){#holiday-cinematic *,#holiday-cinematic *::before{animation:none!important}}

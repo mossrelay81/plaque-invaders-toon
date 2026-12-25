@@ -17,7 +17,26 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   const SECTION_MS=24000, BOSS_PHASE=4, PHASER_HIT=.38, AFTERSHOCK=2.35;
   let phaserBand=-1,christmas=false;
   const events=['TOP LEFT UNDER ATTACK','FANG INTERCEPTORS · TOP RIGHT','REAPER SQUADRON · BOTTOM RIGHT','REAPER ELITES · BOTTOM LEFT','MOTHERSHIP · FRONT TEETH'];
-  const holidayEvents=['TOKYO · PRESENT DELIVERY','SYDNEY · PRESENT DELIVERY','ALPS · PRESENT DELIVERY','AMERICA · PRESENT DELIVERY','NORTH POLE · GIANT LASER-EYED TURKEY'];
+  const holidayEvents=['TOKYO · PRESENT DELIVERY','SYDNEY · PRESENT DELIVERY','ALPS · PRESENT DELIVERY','AMERICA · PRESENT DELIVERY','CHRISTMAS HOUSE · GIANT LASER-EYED TURKEY'];
+  const cinema=mission.querySelector('#holiday-cinematic'),cinemaLine=cinema?.querySelector('.holiday-cinema-dialogue'),cinemaSpeaker=cinema?.querySelector('.holiday-cinema-speaker');
+  let eyeBeamUntil=-1;
+  const holidayShots=[
+    {at:0,key:'santa',speaker:'SANTA',line:"I've GOT to get these gifts to Oscar!"},
+    {at:1.9,key:'elf',speaker:'ELF',line:'Peppermint POWER!'},
+    {at:3.8,key:'turkey',speaker:'GIANT TURKEY',line:'NNOOOOOOOOOOOO'},
+    {at:5.4,key:'burst',speaker:'',line:'KA-BOOOOM!'},
+    {at:7.8,key:'victory',speaker:'SANTA',line:"You're lucky we're all vegetarian!"}
+  ];
+  function holidayCinema(age){
+    if(!cinema)return;
+    const shot=[...holidayShots].reverse().find(s=>age>=s.at)||holidayShots[0];
+    if(cinema.dataset.shot!==shot.key){
+      cinema.dataset.shot=shot.key;cinema.hidden=false;
+      if(cinemaLine)cinemaLine.textContent=shot.line;
+      if(cinemaSpeaker)cinemaSpeaker.textContent=shot.speaker;
+    }
+  }
+  function clearHolidayCinema(){if(cinema){cinema.hidden=true;delete cinema.dataset.shot;}eyeBeamUntil=-1;}
   const zones=[{label:'TOP LEFT',left:true,top:true},{label:'TOP RIGHT',left:false,top:true},{label:'BOTTOM RIGHT',left:false,top:false},{label:'BOTTOM LEFT',left:true,top:false}];
   const defence=scene.querySelector('#sector-shield'),defenceTag=scene.querySelector('#sector-tag');
   let lastSurface=-1;
@@ -27,6 +46,17 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   const playerGunY=()=>app.dataset?.muzzle?(Number(app.dataset.muzzle)/100-.5)/1.55:.041;
   const playerOffset=()=>app.dataset?.wing?(50-Number(app.dataset.wing))/100:app.dataset?.hull==='atlas'?.34:app.dataset?.hull==='razor'?.26:app.dataset?.hull==='eclipse'?.25:app.dataset?.hull==='8bit'?.26:.295;
   const bossGuns=(x,y,width)=>[-.128,0,.128].map(off=>({x:x+off*width,y:y+width*(off===0?-.015:-.051)}));
+  // Visible magical beams originate from the giant turkey's glowing eyes.
+  const turkeyEyes=(x,y,width)=>[.10,.19].map(off=>({x:x+off*width,y:y-width*.30}));
+  function paintTurkeyEyeBeams(x,y,width,targetX,targetY,alpha){
+    for(const eye of turkeyEyes(x,y,width)){
+      ctx.save();ctx.lineCap='round';
+      for(const [colour,size,opacity] of [['#f52052',19,.25],['#ff2543',10,.9],['#fff5cd',3.4,1]]){
+        ctx.globalAlpha=alpha*opacity;ctx.strokeStyle=colour;ctx.lineWidth=size;ctx.beginPath();ctx.moveTo(eye.x,eye.y);ctx.lineTo(targetX,targetY);ctx.stroke();
+      }
+      ctx.globalAlpha=alpha;ctx.fillStyle='#fff3c8';ctx.beginPath();ctx.arc(eye.x,eye.y,4,0,Math.PI*2);ctx.fill();ctx.restore();
+    }
+  }
   const enemyGuns=z=>{
     const set=z.section===1?[[ -.407,.091],[0,.139],[.407,.091]]:z.section>=2?[[-.148,.145],[0,.145],[.148,.145]]:[[-.32,.045],[0,.130],[.32,.045]];
     return set.map(([x,y])=>({x:z.x+x*z.width,y:z.y+y*z.width}));
@@ -250,7 +280,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     }
   }
   function enemyShot(x,y,tx,ty,speed,q=0){
-    bolt(x,y,tx,ty,speed,true,{paint:['#8fe856','#ff7552','#e47dff','#f07aff','#ffbd66'][q],core:['#e7ffab','#ffe4a5','#fbdeff','#ffdaff','#fff0bd'][q]});flash(x,y,'muzzle');
+    bolt(x,y,tx,ty,speed,true,christmas&&q===BOSS_PHASE?{paint:'#ff2446',core:'#fff1cf'}:{paint:['#8fe856','#ff7552','#e47dff','#f07aff','#ffbd66'][q],core:['#e7ffab','#ffe4a5','#fbdeff','#ffdaff','#fff0bd'][q]});flash(x,y,'muzzle');
     if(clock-nextEnemySound>.22){nextEnemySound=clock;fx('enemy');}
   }
   function collision(b,isBoss,bx,by){
@@ -455,7 +485,8 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       if(step>0 && !finale){
         updateAliens(step,q);
         if(q===BOSS_PHASE&&clock>=nextBossShot){
-          bossGuns(bx,by,bossWidth).forEach((g,i)=>enemyShot(g.x,g.y,zonePoint(q).x+(i-1)*shipSize*.13,y,392,BOSS_PHASE));
+          (christmas?turkeyEyes(bx,by,bossWidth):bossGuns(bx,by,bossWidth)).forEach((g,i)=>enemyShot(g.x,g.y,christmas?x:zonePoint(q).x+(i-1)*shipSize*.13,y,392,BOSS_PHASE));
+          if(christmas)eyeBeamUntil=clock+.63;
           nextBossShot=clock+rand(1.25,1.72);reaction(2,'MOTHERSHIP VOLLEY');
         }
         if(clock>=nextVolley){
@@ -479,19 +510,25 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       if(q<BOSS_PHASE){paintEnemyType(scout,q);scout.style.visibility='visible';place(scout,vanishing.x,vanishing.y,w*.25,0);}
       else scout.style.visibility='hidden';
     }
+    if(christmas&&q===BOSS_PHASE&&!finale&&emergence>.65&&!held){
+      const beam=calm?((progress%2200)<460?.75:0):clamp((eyeBeamUntil-clock)/.18,0,1);
+      if(beam>0)paintTurkeyEyeBeams(bx,by,bossWidth,x,y-shipSize*.08,beam);
+    }
     if(q===BOSS_PHASE&&ctx.arc){
       const px=x,py=y-shipSize*.176;
       if(!finale)drawCharge(px,py,shipSize,charge,calm);
       else{
         const age=clock-finale.at;
-        if(!finale.shot){finale.shot=true;mission.dataset.finale='firing';fx('finisher');}
-        const hitTime=christmas?1.04:PHASER_HIT;
-        if(age<hitTime){if(christmas)drawHolidayFinale(bx,by,age,calm);else drawBeam(px,py,bx,by,age,calm);}
-        if(age>=hitTime&&!finale.burst)explode(bx,by,calm);
-        if(finale.burst){
-          const t=clock-finale.burstAt;
-          if(!calm)drawBlast(bx,by,t);
-          if(t>=(calm?1.25:christmas?3.1:AFTERSHOCK)){const done=finale.done;finale=null;done();return;}
+        if(christmas){
+          holidayCinema(age);
+          if(age>=1.9&&!finale.shot){finale.shot=true;fx('finisher');}
+          if(age>=5.4&&!finale.burst)explode(bx,by,calm);
+          if(age>=9.7){const done=finale.done;finale=null;clearHolidayCinema();done();return;}
+        }else{
+          if(!finale.shot){finale.shot=true;mission.dataset.finale='firing';fx('finisher');}
+          if(age<PHASER_HIT)drawBeam(px,py,bx,by,age,calm);
+          if(age>=PHASER_HIT&&!finale.burst)explode(bx,by,calm);
+          if(finale.burst){const t=clock-finale.burstAt;if(!calm)drawBlast(bx,by,t);if(t>=(calm?1.25:AFTERSHOCK)){const done=finale.done;finale=null;done();return;}}
         }
       }
     }
@@ -580,7 +617,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   }
   function start(kit=stock,options={}){
     if(active)stop();
-    loadout=kit||stock;
+    clearHolidayCinema();loadout=kit||stock;
     christmas=options.christmas===true;mission.toggleAttribute?.('data-christmas-flight',christmas);
     defenceKit=options.deflector??null;deflections=defenceKit?.charges??0;
     finishSkin=christmas?{glow:'#ffb173',outer:'#e83c4a',main:'#f4ca66',inner:'#fff6da',hot:'#ee454d',rings:['#fff2a4','#f42b45','#60e5be']}:options.finisher?.finish??stockFinish;
@@ -593,7 +630,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     mission.classList.add('live-flight');seed();resize();frame=requestAnimationFrame(paint);
   }
   function stop(){
-    active=false;christmas=false;mission.removeAttribute?.('data-christmas-flight');bursts=[];cancelAnimationFrame(frame);ctx.clearRect(0,0,w,h);
+    clearHolidayCinema();active=false;christmas=false;mission.removeAttribute?.('data-christmas-flight');bursts=[];cancelAnimationFrame(frame);ctx.clearRect(0,0,w,h);
     for(const z of aliens)z.el.remove();aliens=[];
     if(cut)cut.dataset.visible='false';if(stageCard)stageCard.dataset.visible='false';
   }
@@ -601,6 +638,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     if(!active){done();return;}
     progress=SECTION_MS*(BOSS_PHASE+1);finale={done,at:clock,shot:false,burst:false};
     mission.dataset.finale='firing';
+    if(christmas)holidayCinema(0);
     for(const z of aliens)z.el.remove();aliens=[];lasers=[];
     if(stageCopy)stageCopy.textContent=christmas?'ELF PEPPERMINT FINALE!':'MEGA ULTRA PHASER';
     bannerUntil=clock+.43;

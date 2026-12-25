@@ -849,7 +849,7 @@ function tick() {
      $('scene-caption').textContent=finishingRun.christmas?'TURKEY SENT BACK TO THE NORTH POLE!':'MOTHERSHIP DESTROYED';
      playFx('explosion');finishingRun.backstop=setTimeout(done,1450);
    };
-   if(flight){finishingRun.backstop=setTimeout(legacyFallback,run.christmas?6500:4000);flight.finish(done);}
+   if(flight){finishingRun.backstop=setTimeout(legacyFallback,run.christmas?15500:4000);flight.finish(done);}
    else if(typeof setTimeout==='function')legacyFallback();
    else complete();
    return;
