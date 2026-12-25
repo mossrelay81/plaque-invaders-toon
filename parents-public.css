@@ -28,3 +28,6 @@
 #parents-confirm-row[hidden]{display:none}
 
 #parents-excuse-date{margin-bottom:9px;color-scheme:dark}#parents-excuse-form button{margin-top:5px;width:100%}
+#parents-menagerie-section{border:2px solid #a2fae9a6;border-radius:12px;background:#1f2546;padding:12px;margin:12px 0}
+#parents-menagerie-title{color:#a2fae9}#parents-menagerie-count{font-weight:850;font-size:1.12rem;color:var(--mint)}
+#parents-menagerie-clear{width:100%;margin-top:12px}#parents-menagerie-form{margin-top:12px}

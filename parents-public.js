@@ -79,6 +79,7 @@
   function keepOpen(){if(!authorized)return;clearTimeout(idle);idle=setTimeout(close,idleMs);}
   function refresh(){
    const state=snapshot();
+   const section=$('menagerie-section');if(section){section.hidden=false;$('menagerie-count').textContent=state.menagerieError||number.format(state.menagerieCount)+' extra aliens · 4 original pets';$('menagerie-number').max=String(state.menagerieCount);$('menagerie-number').value=state.menagerieCount?String(Math.min(5,state.menagerieCount)):'';$('menagerie-number').disabled=$('menagerie-clear').disabled=$('menagerie-review').disabled=!state.menagerieCount||!!state.menagerieError;}
    $('balance').textContent=number.format(state.balance);
    $('streak').textContent=state.flatBrushReward?'':number.format(state.streak);
    if($('streak').parentElement)$('streak').parentElement.hidden=state.flatBrushReward===true;
@@ -165,7 +166,7 @@
      auth.textContent='Incorrect passcode.';if(failures<maxAttempts)input.focus();return;
     }
     saveLimits({failures:0,until:0});authorized=true;gate.hidden=true;panel.hidden=false;
-    $('close').textContent='Lock & close';diskBaseline=readDisk();refresh();keepOpen();(snapshot().flatBrushReward?$('close'):$('excuse-title')).focus();
+    $('close').textContent='Lock & close';diskBaseline=readDisk();refresh();keepOpen();($('menagerie-title')||$('close')).focus();
    }catch{
     if(attempt===generation)auth.textContent='This browser could not save or verify the passcode. Check that browser storage is available.';
    }finally{
@@ -207,7 +208,17 @@
    if(!Number.isSafeInteger(before+item.cost)){message.textContent='Reduce the balance before issuing this refund.';return;}
    showReview({kind:'return',before,item},'Return '+item.name+'?','The item will be removed. New balance: '+crystals(before+item.cost)+'.','Confirm refund');
   });
-  $('cancel-change').addEventListener('click',()=>{const focus=changes?.kind==='return'?picker:changes?.kind==='excuse'?excuseDate:changes?.kind==='catch-up'?$('catch-up-review'):amount;resetReview();focus.focus();});
+  const menagerieForm=$('menagerie-form');
+  function reviewMenagerie(all){
+   if(!authorized||!active())return;
+   const state=snapshot(),before=state.menagerieCount,wanted=all?before:Number($('menagerie-number').value);
+   if(state.menagerieError||!Number.isSafeInteger(wanted)||wanted<1||wanted>before){message.textContent='Choose a valid number of extra creatures.';return;}
+   showReview({kind:'menagerie',before,amount:wanted,revision:state.menagerieRevision},all?'Clear all extra aliens?':'Relocate '+wanted+' extra aliens?','Extra creatures: '+before+' → '+(before-wanted)+'. No crystal cost. The original four pets stay.','Confirm removal');
+  }
+  menagerieForm?.addEventListener('submit',e=>{e.preventDefault();reviewMenagerie(false);});
+  $('menagerie-clear')?.addEventListener('click',()=>reviewMenagerie(true));
+  $('menagerie-number')?.addEventListener('input',resetReview);
+  $('cancel-change').addEventListener('click',()=>{const focus=changes?.kind==='return'?picker:changes?.kind==='excuse'?excuseDate:changes?.kind==='catch-up'?$('catch-up-review'):changes?.kind==='menagerie'?$('menagerie-title'):amount;resetReview();focus.focus();});
   $('save').addEventListener('click',()=>{
    if(!authorized||!active()||!changes)return;
    const change=changes;resetReview();
@@ -217,7 +228,7 @@
    const result=apply(change);
    if(result.error){message.textContent=result.error;return;}
    if(result.openedCatchUp){close();document.getElementById('launch')?.focus();return;}
-   diskBaseline=readDisk();refresh();message.textContent=result.message;(change.kind==='excuse'?message:amount).focus();
+   diskBaseline=readDisk();refresh();message.textContent=result.message;(change.kind==='menagerie'?$('menagerie-title'):change.kind==='excuse'?message:amount).focus();
   });
   let passcodeCheckPending=false;
   return async function verifyExistingPasscode(code){

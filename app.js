@@ -1529,12 +1529,23 @@ if(window.PlaqueParentControls){
   const bit=shortCurrent?now.bit:missing&2?2:missing&1?1:0;
   return bit?{day:now.day,bit}:{error:'There’s no missed brushing window left today.'};
  }
+ // This control always targets the cadet, even from an adult pilot's dashboard.
+ const cadetMenagerie=()=>{
+  try{
+   const revision=localStorage.getItem(pilotKeys.cadet.save);
+   const data=isAdult()?JSON.parse(revision||'{}'):save;
+   if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid save');
+   const current=window.PlaqueMenagerie?.state(brushSlot().day,data.menagerieClearedDay,data.menagerieTapCount,data.menagerieRemoved);
+   if(!current)return {error:'Alien controls are still loading. Reopen the dashboard.'};
+   return {data,revision,count:current.count};
+  }catch{return {error:'the cadet’s save could not be read. Reopen the dashboard.'};}
+ };
  const snapshot=()=>{
   refreshSavedDeck();
-  const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0;
+  const slot=brushSlot(),ledger=slotLedger(),mask=ledger[slot.day]||0,aliens=cadetMenagerie();
   return {balance:save.gems,total:save.total,dayMask:mask,slot,
    excusedMask:save.excusedSlots[slot.day]||0,oldestDay:oldestExcuseDay(slot.day),
-   streak:visibleStreak(slot,mask,ledger),flatBrushReward:flatBrushReward(),items:paidOwned(),catchUp:previewCatchUp(),menagerieCadet:!isAdult(),menagerieCount:window.PlaqueMenagerie?.state(slot.day,save.menagerieClearedDay,save.menagerieTapCount,save.menagerieRemoved).count||0};
+   streak:visibleStreak(slot,mask,ledger),flatBrushReward:flatBrushReward(),items:paidOwned(),catchUp:previewCatchUp(),menagerieCount:aliens.count||0,menagerieRevision:aliens.revision,menagerieError:aliens.error};
  };
  function parentApply(change){
   if(asleep()||run||document.hidden)return {error:'The dashboard is locked.'};
@@ -1556,11 +1567,19 @@ if(window.PlaqueParentControls){
    if(!Number.isSafeInteger(change.amount)||change.amount<0||save.gems!==change.before)return {error:'The balance changed. Review it again.'};
    next.gems=change.amount;message='Crystal balance updated.';
   }else if(change.kind==='menagerie'){
-   if(isAdult())return {error:'Switch to the cadet profile first.'};
-   const current=window.PlaqueMenagerie?.state(brushSlot().day,save.menagerieClearedDay,save.menagerieTapCount,save.menagerieRemoved);
-   if(!current||current.count!==change.before||!Number.isSafeInteger(change.amount)||change.amount<1||change.amount>current.count)return {error:'The Hangar changed. Review the creature count again.'};
-   next.menagerieRemoved=safeInt(save.menagerieRemoved)+change.amount;
-   message=change.amount+' extra alien'+(change.amount===1?'':'s')+' relocated. Original four and crystals unchanged.';
+   const current=cadetMenagerie();
+   if(current.error||current.revision!==change.revision||current.count!==change.before||!Number.isSafeInteger(change.amount)||change.amount<1||change.amount>current.count)return {error:current.error||'The Hangar changed. Review the creature count again.'};
+   const removed=safeInt(current.data.menagerieRemoved)+change.amount;
+   if(!Number.isSafeInteger(removed))return {error:'The creature count is too large.'};
+   message=change.amount+' extra alien'+(change.amount===1?'':'s')+' removed. Original four and crystals unchanged.';
+   if(isAdult()){
+    try{
+     if(localStorage.getItem(pilotKeys.cadet.save)!==current.revision)return {error:'The cadet save changed. Review the count again.'};
+     localStorage.setItem(pilotKeys.cadet.save,JSON.stringify({...current.data,menagerieRemoved:removed}));
+    }catch{return {error:'The device could not save that change. Nothing was changed.'};}
+    return {message};
+   }
+   next.menagerieRemoved=removed;
   }else if(change.kind==='return'){
    const item=paidOwned().find(x=>x.cat===change.item.cat&&x.id===change.item.id);
    if(!item||item.cost!==change.item.cost||save.gems!==change.before)return {error:'The item or balance changed. Review it again.'};
