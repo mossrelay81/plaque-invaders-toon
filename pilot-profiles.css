@@ -61,3 +61,8 @@
 .pilot-cadet-mark {color:#adf6ef;font-size:2.4rem}
 .pilot-profile-card[aria-pressed="true"] {border-color:#a6f8e7;box-shadow:inset 0 0 0 1px #a6f8e7}
 .pilot-profile-card:focus-visible,.pilot-profile-head button:focus-visible {outline:2px solid #ffdaac;outline-offset:2px}
+
+/* Illustrated portrait pair: equal left and right square art, cropped in-place. */
+#pilot-profiles [data-profile-choice="ben"] img,#emily-dialogue[data-voice="ben"] #emily-speaker-icon{object-fit:cover;object-position:left center}
+#pilot-profiles [data-profile-choice="driver"] img,#emily-speaker-icon{object-fit:cover;object-position:right center}
+#pilot-profiles .pilot-profile-card img{height:clamp(55px,18vw,84px);aspect-ratio:1}

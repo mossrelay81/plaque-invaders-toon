@@ -743,7 +743,7 @@ function tickEmily(){
  if(run.lastText!==said.text||run.lastVoice!==said.voice){
   run.lastText=said.text;run.lastVoice=said.voice;
   const caption=$('emily-dialogue'),icon=$('emily-speaker-icon');
-  const portrait='./emily-art/'+said.voice+'-dialogue.webp?v=1';
+  const portrait='./pilot-face-cel-pair.png?v=1';
   if(icon.getAttribute('src')!==portrait)icon.src=portrait;
   caption.dataset.voice=said.voice;
   $('emily-speaker').textContent=said.voice==='ben'?'Ben':'Hollie';

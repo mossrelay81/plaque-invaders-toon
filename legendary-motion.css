@@ -2,8 +2,9 @@
 .legendary-live-stage{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:3/2;background:#1b1535 url("./legendary-stage.webp?v=1") center/cover no-repeat}
 .legendary-actor,.robo-jennifer{position:absolute;display:block;background-position:left bottom;background-repeat:no-repeat}
 .legendary-actor{bottom:5%;width:26%;height:79%;background-size:200% 100%;transform-origin:center bottom;filter:drop-shadow(0 2px 2px #120e27a0)}
-.legendary-ben{left:43%;background-image:url("./legendary-ben.webp?v=1");animation:legendary-acting 7s steps(1,end) infinite,legendary-breathe 4.5s ease-in-out infinite}
-.legendary-hollie{left:63%;background-image:url("./legendary-hollie.webp?v=1");animation:legendary-acting 6.4s -2s steps(1,end) infinite,legendary-breathe 5s -1s ease-in-out infinite}
+.legendary-ben{left:43%;background-image:url("./legendary-ben-cel.png?v=1");animation:legendary-acting 7s steps(1,end) infinite,legendary-breathe 4.5s ease-in-out infinite}
+.legendary-hollie{left:63%;--hollie-frame-a:0%;--hollie-frame-b:33.333333%;--hollie-row:0%;background-image:url("./legendary-hollie-cel-atlas.png?v=1");background-size:400% 200%;background-position:var(--hollie-frame-a) var(--hollie-row);animation:legendary-hollie-acting 6.4s -2s steps(1,end) infinite,legendary-breathe 5s -1s ease-in-out infinite}
+@keyframes legendary-hollie-acting{0%,68%,100%{background-position:var(--hollie-frame-a) var(--hollie-row)}35%,58%{background-position:var(--hollie-frame-b) var(--hollie-row)}}
 @keyframes legendary-acting{0%,68%,100%{background-position:0 bottom}35%,58%{background-position:100% bottom}}
 @keyframes legendary-breathe{0%,100%{transform:none}50%{transform:translateY(-1.3%) rotate(.7deg)}}
 #legendary-scene .robo-jennifer{z-index:2;width:20%;height:33%;min-width:44px;min-height:44px;left:30%;bottom:2%;padding:0;border:0;box-shadow:none;background:transparent;touch-action:manipulation;cursor:pointer}
@@ -18,10 +19,10 @@
 #cabinet.reduced .legendary-live-stage *{animation:none!important}
 @media(prefers-reduced-motion:reduce){.legendary-live-stage *{animation:none!important}}
 /* Weekly cosmetic unlocks: separate illustrated flight outfits. */
-#cabinet[data-legendary-look="1"] .legendary-hollie {background-image:url("./legendary-hollie-1.webp?v=1")}
-#cabinet[data-legendary-look="2"] .legendary-hollie {background-image:url("./legendary-hollie-2.webp?v=1")}
-#cabinet[data-legendary-look="3"] .legendary-hollie {background-image:url("./legendary-hollie-3.webp?v=1")}
-#cabinet[data-legendary-look="4"] .legendary-hollie {background-image:url("./legendary-hollie-4.webp?v=1")}
+#cabinet[data-legendary-look="1"] .legendary-hollie{--hollie-frame-a:0%;--hollie-frame-b:33.333333%;--hollie-row:0%}
+#cabinet[data-legendary-look="2"] .legendary-hollie{--hollie-frame-a:66.666667%;--hollie-frame-b:100%;--hollie-row:0%}
+#cabinet[data-legendary-look="3"] .legendary-hollie{--hollie-frame-a:0%;--hollie-frame-b:33.333333%;--hollie-row:100%}
+#cabinet[data-legendary-look="4"] .legendary-hollie{--hollie-frame-a:66.666667%;--hollie-frame-b:100%;--hollie-row:100%}
 .legendary-live-stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 60% 75%,#a380f628,transparent 55%);animation:legendary-dock-light 6.2s ease-in-out infinite alternate}
 @keyframes legendary-dock-light{to{opacity:.26}}
 #cabinet.reduced .legendary-live-stage::after{animation:none}
