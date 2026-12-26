@@ -1,14 +1,16 @@
 /* Shared bedtime gate. The UK clock, including BST, applies in every game. */
 (()=>{
  'use strict';
- const format=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',weekday:'short',hour:'2-digit',hourCycle:'h23'});
+ const format=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'});
  let stamp=-1,val=false,view=null,locked=false,before=new Map(),timer=0,options=null,priorFocus=null;
  function scheduled(time){
   const ms=time===undefined?Date.now():+time,key=Math.floor(ms/1000);
   if(key===stamp)return val;
-  const {weekday,hour}=Object.fromEntries(format.formatToParts(new Date(ms)).map(({type,value})=>[type,value]));
+  const {weekday,year,month,day,hour}=Object.fromEntries(format.formatToParts(new Date(ms)).map(({type,value})=>[type,value]));
   const h=Number(hour),weekend=weekday==='Sat'||weekday==='Sun';
-  stamp=key;return val=h>=(weekend?20:23)||h<7;
+  const date=year+'-'+month+'-'+day;
+  const holiday=(window.PlaqueBrushHolidays||[]).some(([first,last])=>date>=first&&date<=last);
+  stamp=key;return val=h>=(weekend&&!holiday?20:23)||h<7;
  }
 
  let parentUntil=0,promptOpen=false,session=0,exit=null,alternateTarget=null;
@@ -69,7 +71,7 @@
  };
  function install(input){
   if(options)return;
-  options=input||{};
+  options=input||{};stamp=-1;
   view=document.createElement('dialog');view.id='night-shift';view.hidden=true;view.tabIndex=-1;
   view.dataset.theme=options.theme||'poppy';view.setAttribute('aria-labelledby','night-shift-title');view.setAttribute('aria-describedby','night-shift-copy');
   const image=document.createElement('img');image.className='night-shift-art';image.src=options.image||'';image.alt='';image.decoding='async';
