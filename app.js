@@ -125,19 +125,20 @@ function isWeekend(day){
 }
 // Budget the interval hand-off as well as the uninterrupted five-second reel and two-minute brush.
 const MIN_LAUNCH_REMAIN=LAUNCH_MS+MISSION_MS+250;
+function isBrushHoliday(day){return HOLIDAY_RANGES.some(([first,last])=>day>=first&&day<=last);}
 function brushWindowEnd(day,bit){
- const weekend=isWeekend(day),relaxed=weekend||HOLIDAY_RANGES.some(([first,last])=>day>=first&&day<=last);
- return bit===2?(relaxed&&!weekend?FREE_EVENING_END:EVENING_END):(relaxed?FREE_MORNING_END:MORNING_END);
+ const holiday=isBrushHoliday(day),relaxed=isWeekend(day)||holiday;
+ return bit===2?(holiday?FREE_EVENING_END:EVENING_END):(relaxed?FREE_MORNING_END:MORNING_END);
 }
 function brushSlot(now=new Date()){
  const p=Object.fromEntries(UK_CLOCK.formatToParts(now).map(({type,value})=>[type,value]));
  const day=p.year+'-'+p.month+'-'+p.day;
  const time=((+p.hour*60+ +p.minute)*60+ +p.second)*1000+now.getUTCMilliseconds();
  const evening=time>=EVENING_START,weekend=isWeekend(day);
- const relaxed=weekend||HOLIDAY_RANGES.some(([first,last])=>day>=first&&day<=last);
+ const holiday=isBrushHoliday(day),relaxed=weekend||holiday;
  const end=brushWindowEnd(day,evening?2:1);
  const cutoffLabel=evening?(end===EVENING_END?'8:00 pm':'11:00 pm'):(relaxed?'noon':'8:00 am');
- const showCutoff=!relaxed||(weekend&&evening);
+ const showCutoff=!relaxed||(weekend&&!holiday&&evening);
  return {day,cutoffLabel,showCutoff,bit:evening?2:1,available:time>=(evening?EVENING_START:MORNING_START)&&time<end,time,end,remaining:Math.max(0,end-time),light:evening?'night':'day'};
 }
 // Oscar's timer starts on first entry to his profile, not when an adult opens the app.
