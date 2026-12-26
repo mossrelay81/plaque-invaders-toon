@@ -9,8 +9,9 @@
  function seasonForDate(now=new Date()){
   const y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
   if(m===9)return 'halloween';
-  if(m===11)return 'christmas';
-  if(m===0&&d<=5)return 'newyear';
+  // Twelve Days extend through Twelfth Night (5 January); New Year takes priority.
+  if((m===11&&d===31)||(m===0&&d===1))return 'newyear';
+  if(m===11||(m===0&&d>=2&&d<=5))return 'christmas';
   if(m===2||m===3){
    const days=Date.UTC(y,m,d)/86400000-easterDay(y);
    if(days>=-7&&days<=1)return 'easter';
