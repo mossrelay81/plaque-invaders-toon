@@ -85,3 +85,23 @@
 #hangar .daily-pest-strip .daily-pest-actions button{flex:0 1 auto;min-height:32px;font-size:.67rem}
 #cabinet.reduced #hangar .fluffy-spot :is(.daily-pet,.fluffy-pet){animation:none!important}
 @media(prefers-reduced-motion:reduce){#hangar .fluffy-spot :is(.daily-pet,.fluffy-pet){animation:none!important}}
+
+/* Cute little aliens: SVG cels are part of the scene, not the old monster atlas.
+   Speech bubbles sit above their moving button; reactions stay below controls. */
+#hangar .daily-pet .cute-alien-art{display:block;width:100%;height:100%;filter:hue-rotate(var(--pet-hue,0deg));}
+#hangar .daily-pet{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#hangar .daily-pet:focus-visible{outline:2px dashed #e4ffd0!important;outline-offset:2px;border-radius:9px}
+#hangar .daily-pet:is(:focus-visible,.pet-boing){animation-play-state:paused}
+#hangar .daily-pet.pet-boing .daily-pet-body{animation:pet-happy-hop .76s cubic-bezier(.24,.7,.3,1) both}
+#hangar .daily-pet.pet-boing[data-play=wiggle] .daily-pet-body{animation:pet-happy-wiggle .76s ease both}
+#hangar .daily-pet.pet-boing[data-play=spin] .daily-pet-body{animation:pet-happy-spin .76s ease-in-out both}
+#hangar .daily-pet.pet-boing .daily-pet-shadow{animation:fluffy-pad-shadow .76s ease both}
+.daily-pet-bubble{position:absolute;bottom:96%;left:50%;transform:translateX(-50%);display:none;white-space:nowrap;padding:.16rem .34rem;border-radius:8px;background:#1b2140e8;border:1px solid #b3fbd9aa;color:#efffda;font:800 clamp(.63rem,2.4vw,.78rem)/1.15 system-ui;text-shadow:0 1px 1px #161832;pointer-events:none;z-index:9}
+.daily-pet-bubble:not(:empty){display:block}
+#hangar .daily-pet.pet-boing{z-index:6!important}
+#cabinet[data-xmas-hats] .daily-pet .alien-head-hat{--hat-left:28%;--hat-top:0%;--hat-width:53%}
+@keyframes pet-happy-hop{0%,100%{transform:none}15%{transform:scale(1.13,.85)}48%{transform:translateY(-48%) rotate(-7deg) scale(.91,1.12)}72%{transform:translateY(-8%) scale(1.14,.82)}88%{transform:translateY(-17%) scale(.99,1.05)}}
+@keyframes pet-happy-wiggle{0%,100%{transform:none}25%{transform:translateY(-14%) rotate(12deg) scale(.92,1.10)}48%{transform:rotate(-11deg) scale(1.10,.88)}70%{transform:translateY(-12%) rotate(6deg)}}
+@keyframes pet-happy-spin{0%,100%{transform:none}15%{transform:scale(1.12,.86)}46%{transform:translateY(-28%) scaleX(-.1) rotate(-9deg)}70%{transform:translateY(-12%) scaleX(-1)}}
+#cabinet.reduced #hangar .daily-pet.pet-boing .daily-pet-body,#cabinet.reduced #hangar .daily-pet.pet-boing .daily-pet-shadow{animation:none!important}
+@media (prefers-reduced-motion:reduce){#hangar .daily-pet.pet-boing .daily-pet-body,#hangar .daily-pet.pet-boing .daily-pet-shadow{animation:none!important}}

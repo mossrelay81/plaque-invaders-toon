@@ -1715,19 +1715,9 @@ window.PlaqueMenagerieSave={
   }
   return {cadet:!isEmily(),pilot:activePilot,gems:save.gems,cleared:save.menagerieClearedDay||'',taps:save.menagerieTapCount||0,removed:save.menagerieRemoved||0,seed:save.menagerieSeed||1};
  },
- async add(){
-  const pilot=activePilot;
-  const addNow=()=>{
-   if(activePilot!==pilot||isEmily()||asleep()||(!isAdult()&&gameWindowLocked)||run||app.dataset.view!=='hangar'||document.querySelector('dialog[open]'))return {error:'Open your space pilot Hangar first.'};
-   refreshSavedDeck();
-   if(save.menagerieTapCount>=Number.MAX_SAFE_INTEGER-1000000)return {error:'The hangar is completely overrun!'};
-   const next={...save,menagerieTapCount:(save.menagerieTapCount||0)+1};
-   try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;}catch{return {error:'Could not save.'};}
-   save=next;return {ok:true};
-  };
-  if(navigator.locks?.request)return navigator.locks.request('plaque-menagerie-'+KEY,addNow);
-  return addNow();
- },
+ // Compatibility for cached older clients. Playing no longer adds pets.
+ // Keep menagerieTapCount in the saved totals: previously earned pets are never lost.
+ async add(){return {ok:false,error:'Tap to play! New aliens arrive once each day.'};},
  async clear(){
   const pilot=activePilot;
   const clearNow=()=>{
