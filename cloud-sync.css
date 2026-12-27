@@ -1,0 +1,13 @@
+#family-save-section{border:1px solid #7996b8;background:#172641;border-radius:12px;padding:14px;margin:15px 0;color:#e2edf8}
+#family-save-section h3{color:#8ee3ff;margin:0 0 6px;font-size:1.08rem}
+#family-save-section p{line-height:1.45;font-size:.92rem;color:#e2edf8;margin:.35rem 0 .65rem}
+#family-save-section small{display:block;color:#becfe1;font-size:.82rem;line-height:1.35}
+#family-save-section input{display:block;width:100%;font:inherit;min-height:44px;box-sizing:border-box;margin:.5rem 0;padding:9px;color:#fff;background:#0e172c;border:1px solid #6caec8;border-radius:7px}
+#family-save-section button{font-size:.88rem;min-height:44px;white-space:normal;margin:.25rem 0}
+#family-save-section [hidden]{display:none!important}
+#family-save-section .parents-row{display:flex;flex-wrap:wrap;gap:8px}
+#family-save-section .parents-row button{flex:1 1 125px}
+#cloud-sync-status{font-weight:700;color:#a0e7f8!important}
+.cloud-conflict{border:1px solid #e4ba78;border-radius:10px;padding:12px;margin-top:8px;background:#302a35}
+#cloud-sync-deck{display:block;color:#c9d7ed;font-size:.85rem;line-height:1.3;margin:.35em 0}
+#cloud-sync-deck[data-synced=yes]{color:#8aefc4}

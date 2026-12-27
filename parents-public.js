@@ -72,7 +72,7 @@
   function resetReview(){changes=null;review.hidden=true;}
   function reset(){
    authorized=false;verifying=false;generation++;clearTimeout(idle);clearTimeout(lockDisplay);
-   resetReview();gate.hidden=false;panel.hidden=true;input.value='';confirmField.value='';amount.value='';excuseDate.value='';
+   resetReview();gate.hidden=false;panel.hidden=true;input.value='';const cloudCode=document.getElementById('cloud-sync-code');if(cloudCode)cloudCode.value='';confirmField.value='';amount.value='';excuseDate.value='';
    message.textContent='';auth.textContent='';$('close').textContent='Close';
   }
   function close(){reset();if(dialog.open)dialog.close();}
@@ -238,6 +238,7 @@
    if(result.openedCatchUp){close();document.getElementById('launch')?.focus();return;}
    diskBaseline=readDisk();refresh();message.textContent=result.message;(change.kind==='menagerie'?$('menagerie-title'):change.kind==='excuse'?message:amount).focus();
   });
+  window.addEventListener?.('plaque-family-save-applied',()=>{if(authorized&&dialog.open&&!changes){diskBaseline=readDisk();refresh();}});
   let passcodeCheckPending=false;
   return async function verifyExistingPasscode(code){
    if(!/^\d{6}$/.test(code)||passcodeCheckPending||verifying)return 'Enter your existing six-digit passcode.';

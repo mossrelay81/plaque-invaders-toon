@@ -340,7 +340,7 @@ function renderShipPaint(el,craft,palette=pickedPalette(craft),custom=mixFor(cra
  el.style.setProperty('--fleet-sprite',image);
  el.dataset.repaint='svg';
 }
-const persist = () => {try { const stored=JSON.stringify(save);localStorage.setItem(KEY,stored);localSaveRevision=stored; } catch { $('notice').textContent='Progress can only be kept while this page is open.'; }};
+const persist = () => {try { const stored=JSON.stringify(save);localStorage.setItem(KEY,stored);localSaveRevision=stored;window.PlaqueFamilySync?.changed(); } catch { $('notice').textContent='Progress can only be kept while this page is open.'; }};
 if(Array.isArray(raw.inventory?.pixel))persist();
 const BASE_CRYSTALS=8;
 const flatBrushReward=()=>activePilot==='ben';
@@ -377,6 +377,7 @@ function rankView(){
  }
 }
 function applyWeeklyRank(now=Date.now()){
+ if(window.PlaqueFamilySync?.shouldDeferRank?.())return;
  if(isParentAccess()||isEmily())return;
  // Use the latest saved revision, and commit the rank and its crystal grant together.
  const first=!save.rank, before=save.rank, {state,prizes}=rankEngine.advance(before,now);
@@ -1276,14 +1277,14 @@ function renderPilotProfile(){
  if(guide)guide.textContent=isEmily()?'Steer Emily left and right to dodge animals.':'Brush for two minutes. We’ll fly the ship.';
  mission.setAttribute('aria-label',isEmily()?'Emily’s driving run':'Brushing mission');
  $('hangar-open').textContent=isEmily()?'Emily’s garage':'Hangar';
- $('settings-progress-info').textContent=isEmily()?'coastal runs completed. Progress stays on this device.':'missions completed. The game doesn’t detect or record brushing. Progress stays on this device.';
+ $('settings-progress-info').textContent=isEmily()?'coastal runs completed. Progress stays on this device until family sync is linked.':'missions completed. The game doesn’t detect or record brushing. Progress stays on this device until family sync is linked.';
  $('mission-serial').textContent=isEmily()?'EMILY • COASTAL RUN':'TOOTHRUSH';
  $('abort').textContent=isEmily()?'← Back to Emily':'End mission';
  $('main-mast').hidden=isEmily(); $('emily-mast').hidden=!isEmily();
  if(isEmily())$('emily-pass-count').textContent=String(save.emilyPasses);
  $('pilot-active').textContent=name;
  $('hangar-pilot').textContent=name;
- $('parents-active-pilot').textContent='Managing '+name+'’s save on this browser.';
+ $('parents-active-pilot').textContent='Managing '+name+'’s save on this device (shared when linked).';
  for(const choice of profileDialog.querySelectorAll('[data-profile-choice]')){
   choice.setAttribute('aria-pressed',String(choice.dataset.profileChoice===activePilot));
  }
@@ -1578,7 +1579,7 @@ if(window.PlaqueParentControls){
    if(activePilot!==pilot){
     try{
      if(localStorage.getItem(pilotKeys[pilot].save)!==current.revision)return {error:'The selected save changed. Review the count again.'};
-     localStorage.setItem(pilotKeys[pilot].save,JSON.stringify({...current.data,menagerieRemoved:removed}));
+     localStorage.setItem(pilotKeys[pilot].save,JSON.stringify({...current.data,menagerieRemoved:removed}));window.PlaqueFamilySync?.changed();
     }catch{return {error:'The device could not save that change. Nothing was changed.'};}
     return {message};
    }
@@ -1612,7 +1613,7 @@ if(window.PlaqueParentControls){
   }else return {error:'Unknown change.'};
   try{
    if(localStorage.getItem(KEY)!==localSaveRevision)return {error:'Your save changed in another tab. Reload the game before editing.'};
-   const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;
+   const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;window.PlaqueFamilySync?.changed();
   }catch{return {error:'The device could not save that change. Nothing was changed.'};}
   next.shipPaints=Object.assign(Object.create(null),next.shipPaints);
   next.shipMixes=Object.assign(Object.create(null),next.shipMixes);
@@ -1691,7 +1692,7 @@ startOpening();
  }
  for(const button of buttons)button.addEventListener("click",()=>offer(true));
  function offer(manual=false){refreshSavedDeck();showButtons();if(!eligible()||dialog.open||document.querySelector("dialog[open]"))return;const {day,gift}=currentGift();if(!gift||save.christmasRewards?.includes(day)||(!manual&&shownGifts.has(KEY+":"+day)))return;shownGifts.add(KEY+":"+day);dialog.dataset.pilot=activePilot;dialog.dataset.day=day;dialog.dataset.mega=day.endsWith("25")?"yes":"no";const name=pilotName()||"Cadet";q(".santa-line").textContent=gift.line+name+"!";q(".santa-sub").textContent=gift.sub;q(".santa-title").textContent=gift.title;q("[data-result]").textContent="";open.hidden=false;open.disabled=false;open.textContent="Open bonus box!";later.textContent="Later";dialog.showModal();}
- function claim(){const {day,gift}=currentGift();if(!gift||day!==dialog.dataset.day||dialog.dataset.pilot!==activePilot||!eligible()){dialog.close();return;}refreshSavedDeck();if(save.christmasRewards?.includes(day)){dialog.close();return;}const amount=Math.min(gift.amount,Number.MAX_SAFE_INTEGER-save.gems);const next={...save,gems:save.gems+amount,christmasRewards:[...(save.christmasRewards||[]),day]};try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;}catch{q("[data-result]").textContent="Could not save your gift. Please try again.";open.disabled=false;return;}save=next;deck();showButtons();q("[data-result]").textContent="+"+amount.toLocaleString("en-GB")+" crystals delivered!";open.hidden=true;later.textContent="Continue";}
+ function claim(){const {day,gift}=currentGift();if(!gift||day!==dialog.dataset.day||dialog.dataset.pilot!==activePilot||!eligible()){dialog.close();return;}refreshSavedDeck();if(save.christmasRewards?.includes(day)){dialog.close();return;}const amount=Math.min(gift.amount,Number.MAX_SAFE_INTEGER-save.gems);const next={...save,gems:save.gems+amount,christmasRewards:[...(save.christmasRewards||[]),day]};try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;window.PlaqueFamilySync?.changed();}catch{q("[data-result]").textContent="Could not save your gift. Please try again.";open.disabled=false;return;}save=next;deck();showButtons();q("[data-result]").textContent="+"+amount.toLocaleString("en-GB")+" crystals delivered!";open.hidden=true;later.textContent="Continue";}
  open.addEventListener("click",()=>{open.disabled=true;if(navigator.locks?.request)navigator.locks.request("plaque-christmas-gift-2026-"+KEY,claim).catch(()=>{open.disabled=false;});else claim();});
  later.addEventListener("click",()=>dialog.close());
  dialog.addEventListener("close",showButtons);
@@ -1710,7 +1711,7 @@ window.PlaqueMenagerieSave={
    if(!save.menagerieSeed){
     const seed=Math.floor(Math.random()*4294967295)+1;
     const next={...save,menagerieSeed:seed};
-    try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;save=next;}catch{}
+    try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;window.PlaqueFamilySync?.changed();save=next;}catch{}
    }
   }
   return {cadet:activePilot==='ben',pilot:activePilot,gems:save.gems,cleared:save.menagerieClearedDay||'',taps:save.menagerieTapCount||0,removed:save.menagerieRemoved||0,seed:save.menagerieSeed||1};
@@ -1726,10 +1727,26 @@ window.PlaqueMenagerieSave={
    if(!plan?.due)return {error:'Pest control is not due yet.'};
    if(save.gems!==undefined&&save.gems<50)return {error:'You need 50 crystals. The aliens can wait.'};
    const next={...save,gems:save.gems-50,menagerieClearedDay:day,menagerieTapCount:0,menagerieRemoved:0};
-   try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;}catch{return {error:'Could not save. No crystals deducted.'};}
+   try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;window.PlaqueFamilySync?.changed();}catch{return {error:'Could not save. No crystals deducted.'};}
    save=next;deck();return {ok:true};
   };
   if(navigator.locks?.request)return navigator.locks.request('plaque-menagerie-'+KEY,clearNow);
   return clearNow();
  }
 };
+
+
+// Optional encrypted family save transport; all device-only behaviour remains unchanged when unlinked.
+window.PlaqueFamilySync?.start({
+ canApply(pilot){return pilot!==activePilot||(!run&&!purchaseDialog.open&&!fitting.open&&$('parents-review')?.hidden!==false);},
+ applied(pilot){
+  slotMemories[pilot]=Object.create(null);
+  if(pilot===activePilot){
+   save=normaliseSave(readPilotSave());deck();syncAudio();
+   $('motion').checked=save.motion;app.classList.toggle('reduced',save.motion);
+   updateBrushDeck();rankView();
+  }
+  if(typeof CustomEvent==='function')window.dispatchEvent?.(new CustomEvent('plaque-family-save-applied'));
+ },
+ synced(){if(!run&&!purchaseDialog.open&&!fitting.open&&!asleep()&&!isParentAccess())applyWeeklyRank();}
+});

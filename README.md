@@ -4,7 +4,7 @@ An original cel-anime space adventure and hands-free, two-minute toothbrushing t
 ## Play on iPhone
 Open the published HTTPS page in Safari and tap **Share → Add to Home Screen**. Enable **Open as Web App** if it appears. Launch the installed app online once so it can cache the game.
 
-Progress stays on the device. There's no account or tracking. Clearing website data removes saves; a different browser or installed copy may have separate progress.
+Progress stays on the device unless you explicitly link family sync. In Parent Dashboard, start the family save from the original GitHub device, then link other devices with the same private pairing code. The relay stores encrypted pilot progress and uses revision checks to prevent silent overwrites; original/differing saves are backed up locally. Offline or conflicting progress stays on the device until safely reconciled. Device audio and motion preferences remain local.
 
 ## Host
 The site is static. For GitHub Pages, publish the root of the main branch. No build step or secrets are required. Use HTTPS for the service worker. For local development: `python3 -m http.server 8080`.
