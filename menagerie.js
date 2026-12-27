@@ -45,7 +45,7 @@
  if(!cabinet||!floor)return;
  const panel=document.createElement('section');panel.className='daily-menagerie';panel.setAttribute('aria-label','The daily alien infestation');
  panel.innerHTML='<div class="daily-pet-heading"><b>ALIEN INFESTATION</b> <span class="daily-pet-count" aria-live="polite"></span></div><div class="daily-swarm" aria-label="New alien pets"></div><p class="daily-pest-status" role="status"></p><div class="daily-pest-actions"><button type="button" class="secondary daily-pest-clear">Call pest control · 50 ◆</button><button type="button" class="secondary daily-pest-cancel" hidden>Cancel</button></div><span class="sr daily-pet-live" aria-live="polite"></span>';
- floor.after(panel);
+ // Mount only for Ben's separate extra-pet mode. Oscar has the original four.
  const count=panel.querySelector('.daily-pet-count'),swarm=panel.querySelector('.daily-swarm'),status=panel.querySelector('.daily-pest-status'),clear=panel.querySelector('.daily-pest-clear'),cancel=panel.querySelector('.daily-pest-cancel'),live=panel.querySelector('.daily-pet-live');
  let lastRender='',armed=false,pending=false,notice='',rendered=0;
  // Playing is cosmetic: retained tap totals belong to already collected pets.
@@ -54,8 +54,11 @@
   const day=dayOf();cabinet.toggleAttribute('data-xmas-hats',hasHats(day));
   if(document.hidden||hangar.hidden)return;
   const saved=window.PlaqueMenagerieSave?.read();
-  panel.hidden=!saved?.cadet;
-  if(!saved?.cadet)return;
+  if(!saved?.cadet||saved.pilot!=='ben'){
+   panel.hidden=true;panel.remove();swarm.innerHTML='';rendered=0;lastRender='';reset();return;
+  }
+  if(!panel.isConnected)floor.after(panel);
+  panel.hidden=false;
   const current=state(day,saved.cleared,saved.taps,saved.removed),n=current.count,visible=Math.min(n,LIMIT);
   const key=(saved.pilot||'cadet')+':'+day+':'+saved.cleared+':'+saved.seed+':'+(saved.removed||0);
   count.textContent=n+' extra alien'+(n===1?'':'s')+' · '+(n+4)+' total';

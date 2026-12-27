@@ -72,15 +72,15 @@
   function resetReview(){changes=null;review.hidden=true;}
   function reset(){
    authorized=false;verifying=false;generation++;clearTimeout(idle);clearTimeout(lockDisplay);
-   resetReview();if($('menagerie-pilot'))$('menagerie-pilot').value='cadet';gate.hidden=false;panel.hidden=true;input.value='';confirmField.value='';amount.value='';excuseDate.value='';
+   resetReview();gate.hidden=false;panel.hidden=true;input.value='';confirmField.value='';amount.value='';excuseDate.value='';
    message.textContent='';auth.textContent='';$('close').textContent='Close';
   }
   function close(){reset();if(dialog.open)dialog.close();}
   function keepOpen(){if(!authorized)return;clearTimeout(idle);idle=setTimeout(close,idleMs);}
-  const pickedPilot=()=>$('menagerie-pilot')?.value==='ben'?'ben':'cadet';
-  const selectedMenagerie=(state)=>state.menageriePilots?.[pickedPilot()]||{count:state.menagerieCount,revision:state.menagerieRevision,error:state.menagerieError};
+  const pickedPilot=()=> 'ben';
+  const selectedMenagerie=(state)=>state.menageriePilots?.ben||{count:0,error:'Ben’s extra pets are unavailable.'};
   function refreshMenagerie(state=snapshot()){
-   const selected=selectedMenagerie(state),label=pickedPilot()==='ben'?'Ben':'Cadet';
+   const selected=selectedMenagerie(state),label='Ben';
    $('menagerie-count').textContent=selected.error||label+': '+number.format(selected.count)+' extra aliens · 4 original pets';
    $('menagerie-number').max=String(selected.count);$('menagerie-number').value=selected.count?String(Math.min(5,selected.count)):'';
    $('menagerie-number').disabled=$('menagerie-clear').disabled=$('menagerie-review').disabled=!selected.count||!!selected.error;
@@ -221,12 +221,11 @@
    if(!authorized||!active())return;
    const pilot=pickedPilot(),selected=selectedMenagerie(snapshot()),before=selected.count,wanted=all?before:Number($('menagerie-number').value);
    if(selected.error||!Number.isSafeInteger(wanted)||wanted<1||wanted>before){message.textContent='Choose a valid number of extra creatures.';return;}
-   showReview({kind:'menagerie',pilot,before,amount:wanted,revision:selected.revision},all?'Clear all extra aliens?':'Relocate '+wanted+' extra aliens?',(pilot==='ben'?'Ben':'Cadet')+' extra creatures: '+before+' → '+(before-wanted)+'. No crystal cost. The original four pets stay.','Confirm removal');
+   showReview({kind:'menagerie',pilot,before,amount:wanted,revision:selected.revision},all?'Clear all extra aliens?':'Relocate '+wanted+' extra aliens?','Ben’s extra creatures: '+before+' → '+(before-wanted)+'. No crystal cost. The original four pets stay.','Confirm removal');
   }
   menagerieForm?.addEventListener('submit',e=>{e.preventDefault();reviewMenagerie(false);});
   $('menagerie-clear')?.addEventListener('click',()=>reviewMenagerie(true));
   $('menagerie-number')?.addEventListener('input',resetReview);
-  $('menagerie-pilot')?.addEventListener('change',()=>{resetReview();refreshMenagerie();});
   $('cancel-change').addEventListener('click',()=>{const focus=changes?.kind==='return'?picker:changes?.kind==='excuse'?excuseDate:changes?.kind==='catch-up'?$('catch-up-review'):changes?.kind==='menagerie'?$('menagerie-title'):amount;resetReview();focus.focus();});
   $('save').addEventListener('click',()=>{
    if(!authorized||!active()||!changes)return;

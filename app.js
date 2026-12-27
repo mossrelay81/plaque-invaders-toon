@@ -1530,10 +1530,10 @@ if(window.PlaqueParentControls){
   const bit=shortCurrent?now.bit:missing&2?2:missing&1?1:0;
   return bit?{day:now.day,bit}:{error:'There’s no missed brushing window left today.'};
  }
- // Parent chooses one of the two independent space-pilot saves.
+ // Only Ben still has extra daily creatures. Oscar's historical counters stay archived in his save.
  const spaceMenagerie=(pilot='cadet')=>{
   try{
-   if(!['cadet','ben'].includes(pilot))return {error:'Choose a space pilot.'};
+   if(pilot!=='ben')return {count:0,error:'Oscar’s Hangar has only the original four pets.'};
    const revision=localStorage.getItem(pilotKeys[pilot].save);
    const data=activePilot===pilot?save:JSON.parse(revision||'{}');
    if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid save');
@@ -1705,7 +1705,7 @@ startOpening();
 // Daily alien pets: one clear per UK calendar month, only on intentional confirmation.
 window.PlaqueMenagerieSave={
  read(){
-  if(!isEmily()){
+  if(activePilot==='ben'){
    refreshSavedDeck();
    if(!save.menagerieSeed){
     const seed=Math.floor(Math.random()*4294967295)+1;
@@ -1713,7 +1713,7 @@ window.PlaqueMenagerieSave={
     try{const stored=JSON.stringify(next);localStorage.setItem(KEY,stored);localSaveRevision=stored;save=next;}catch{}
    }
   }
-  return {cadet:!isEmily(),pilot:activePilot,gems:save.gems,cleared:save.menagerieClearedDay||'',taps:save.menagerieTapCount||0,removed:save.menagerieRemoved||0,seed:save.menagerieSeed||1};
+  return {cadet:activePilot==='ben',pilot:activePilot,gems:save.gems,cleared:save.menagerieClearedDay||'',taps:save.menagerieTapCount||0,removed:save.menagerieRemoved||0,seed:save.menagerieSeed||1};
  },
  // Compatibility for cached older clients. Playing no longer adds pets.
  // Keep menagerieTapCount in the saved totals: previously earned pets are never lost.
@@ -1721,7 +1721,7 @@ window.PlaqueMenagerieSave={
  async clear(){
   const pilot=activePilot;
   const clearNow=()=>{
-   if(activePilot!==pilot||isEmily()||asleep()||(!isAdult()&&gameWindowLocked)||run||app.dataset.view!=='hangar')return {error:'Open your space pilot Hangar first.'};
+   if(activePilot!==pilot||pilot!=='ben'||asleep()||run||app.dataset.view!=='hangar')return {error:'Extra alien controls are only available in Ben’s Hangar.'};
    refreshSavedDeck();const day=brushSlot().day,plan=window.PlaqueMenagerie?.state(day,save.menagerieClearedDay,save.menagerieTapCount,save.menagerieRemoved);
    if(!plan?.due)return {error:'Pest control is not due yet.'};
    if(save.gems!==undefined&&save.gems<50)return {error:'You need 50 crystals. The aliens can wait.'};
