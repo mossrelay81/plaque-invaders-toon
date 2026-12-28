@@ -1750,3 +1750,16 @@ window.PlaqueFamilySync?.start({
  },
  synced(){if(!run&&!purchaseDialog.open&&!fitting.open&&!asleep()&&!isParentAccess())applyWeeklyRank();}
 });
+
+// Refresh current data without reloading or interrupting a mission.
+window.PlaquePullRefresh?.install({
+ safe:()=>!run&&!purchaseDialog.open&&!fitting.open&&!asleep()&&!gameWindowLocked,
+ async refresh(){
+  refreshFlightDeck();
+  const result=await window.PlaqueFamilySync?.refresh?.();
+  if(!run&&!purchaseDialog.open&&!fitting.open&&!asleep()&&!gameWindowLocked)refreshFlightDeck();
+  // Check for a newer app version without forcing a reload, which can discard unsaved progress.
+  if(navigator.serviceWorker?.getRegistration)void navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).catch(()=>{});
+  return result||'Device refreshed';
+ }
+});

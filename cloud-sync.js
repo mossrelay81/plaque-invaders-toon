@@ -211,7 +211,7 @@
   else render();
   setInterval(()=>{if(cfg&&!document.hidden)schedule(0)},6500);
  }
- window.PlaqueFamilySync={start,changed:()=>schedule(100),linked:()=>!!cfg,shouldDeferRank:()=>{try{return !!getConfig()&&!connected;}catch{return false;}}};
+ window.PlaqueFamilySync={start,changed:()=>schedule(100),linked:()=>!!cfg,refresh:async()=>{if(!cfg)return 'Device refreshed';if(!credentials)return 'Pairing key not ready · progress retained';if(busy){dirty=true;return 'Sync in progress';}await tick();return connected?'Family save synced':lastStatus;},shouldDeferRank:()=>{try{return !!getConfig()&&!connected;}catch{return false;}}};
  // Lightweight deterministic unit testing without hitting the live service.
  if(typeof module!=='undefined')module.exports={canonical,valid,hasProgress,validCode,derive,encrypt,decrypt};
 })();
