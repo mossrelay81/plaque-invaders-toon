@@ -149,3 +149,17 @@
 @media(prefers-reduced-motion:reduce) {
  #hangar.front-bay .fluffy-lane .fluffy-pet,#hangar.front-bay .fluffy-lane .fluffy-pet * {animation:none}
 }
+
+/* Cel-animation paint pass: preserve the original poses, floor routes and touch
+   targets. A consistent restrained ink edge and cool bounce-light separate the
+   hand-painted Fluffy frames and the three layered cels from the dim bay. */
+#hangar.front-bay .fluffy-lane .fluffy-pose {
+ filter:drop-shadow(0 1px 0 #14182dbd) drop-shadow(0 2px 2px #080c21c9) drop-shadow(0 -1px .4px #a6e1e731);
+}
+#hangar.front-bay .fluffy-lane[data-alien=fluffy] .fluffy-frame {
+ filter:saturate(1.10) contrast(1.06);
+}
+#hangar.front-bay .fluffy-lane .fluffy-alien-art {
+ overflow:visible;
+ shape-rendering:geometricPrecision;
+}

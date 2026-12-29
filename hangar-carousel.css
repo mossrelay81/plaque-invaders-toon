@@ -273,3 +273,16 @@
   mask:var(--painted-ship) center / contain no-repeat;
   mix-blend-mode:color;opacity:.89;
 }
+
+/* Register hardware with the exact rear-view sprite.  Both the artwork and
+   its SVG layers use the same 540:348 contain box, even on a narrow iPhone. */
+:is(#hangar.front-bay,#preview-bay .mini-flight-render) .fighter-front.fighter-painted {
+ aspect-ratio:540 / 348; overflow:visible;
+}
+:is(#hangar.front-bay,#preview-bay .mini-flight-render) .fighter-hardware {
+ position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:none;
+}
+:is(#hangar.front-bay,#preview-bay .mini-flight-render) .fighter-hardware-behind {z-index:0}
+:is(#hangar.front-bay,#preview-bay .mini-flight-render) .hangar-flight-cel {z-index:1}
+:is(#hangar.front-bay,#preview-bay .mini-flight-render) .fighter-hardware-front {z-index:2}
+:is(#hangar.front-bay,#preview-bay .mini-flight-render) .engine-exhaust {filter:drop-shadow(0 0 4px var(--signal))}
