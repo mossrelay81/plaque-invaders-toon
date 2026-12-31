@@ -24,20 +24,24 @@
    ['signal','GROUND CONTROL','The galaxy is a big place. Keep your ship ready for our next adventure.','CHAPTER TWO COMPLETE · TO BE CONTINUED']
   ]}
  };
- const forSlot=slot=>slot?.day===EVE?(slot.bit===2?'eve-evening':slot.bit===1?'eve-morning':null):slot?.day===DAY&&[1,2].includes(slot.bit)?'day':null;
- const replaySlot=(today,ledger={})=>{
-  // Only actual completed brushing bits permit replay. Keep previous chapter
-  // available through Twelfth Night if the pilot wants to see it again.
-  if(today<EVE||today>'2027-01-05')return null;
-  for(const day of [DAY,EVE]){
-   if(day>today)continue;
-   const mask=ledger[day]||0;
-   if(mask&2)return {day,bit:2};
-   if(mask&1)return {day,bit:1};
-  }
-  return null;
+ const forSlot=slot=>slot?.day===EVE?(slot.bit===2?'eve-evening':slot.bit===1?'eve-morning':null):slot?.day>=DAY&&[1,2].includes(slot.bit)?'day':null;
+ // A chapter ending plays automatically for its first real brush. Subsequent
+ // normal missions keep that chapter's battle and rewards, with replay available.
+ const autoStory=(slot,ledger={})=>{
+  const key=forSlot(slot);if(!key)return false;
+  if(key!=='day')return true;
+  return !Object.entries(ledger).some(([d,m])=>d>=DAY&&d<=slot.day&&(d<slot.day?m>0:!!(m&(slot.bit===2?1:0))));
  };
- if(typeof module!=='undefined'&&typeof document==='undefined'){module.exports={forSlot,replaySlot,stories};return;}
+ const replaySlot=(today,ledger={})=>{
+  if(today<EVE)return null;
+  const days=Object.keys(ledger).filter(d=>d>=EVE&&d<=today).sort().reverse();
+  for(const day of days){const mask=ledger[day]||0;if(mask&2)return {day,bit:2};if(mask&1)return {day,bit:1};}
+  // Story archive is read-only. After the New Year, never make the old
+  // cinematic depend on a recent ledger entry or on finishing a new brush.
+  return today>=DAY?{day:EVE,bit:2}:null;
+ };
+ const chapterOneArchive=today=>today>=DAY?{day:EVE,bit:2}:null;
+ if(typeof module!=='undefined'&&typeof document==='undefined'){module.exports={forSlot,replaySlot,autoStory,chapterOneArchive,stories};return;}
  let timer=0,active=null;
  const el=id=>document.getElementById(id);
  const stop=()=>{clearTimeout(timer);timer=0;active=null};
@@ -67,5 +71,5 @@
   el('story-skip').onclick=()=>{if(!active)return;if(active.index===active.story.steps.length-1){show(0);return}const done=active.onDone;stop();done?.();};
   show(0);return true;
  }
- window.PlaqueStory={forSlot,replaySlot,play,stop};
+ window.PlaqueStory={forSlot,replaySlot,autoStory,chapterOneArchive,play,stop};
 })();

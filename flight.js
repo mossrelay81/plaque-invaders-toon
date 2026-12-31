@@ -168,7 +168,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       const x=vanishX+aX/s.z,y=vanishY+aY/s.z;
       const trail=Math.max(s.z+.035,old+(.016+(q>=2&&q<BOSS_PHASE?.12:.04)));
       const lastX=vanishX+aX/trail,lastY=vanishY+aY/trail;
-      ctx.globalAlpha=Math.min(.76,s.bright*(1.2/s.z+.25));ctx.strokeStyle=app.dataset?.plaqueNewYear==='day'?'#ffdb86':q===BOSS_PHASE?'#ffcc96':q>=2&&q<BOSS_PHASE?'#94f5ff':'#ffe8c4';
+      ctx.globalAlpha=Math.min(.76,s.bright*(1.2/s.z+.25));ctx.strokeStyle=newYearBoss?'#ffdb86':q===BOSS_PHASE?'#ffcc96':q>=2&&q<BOSS_PHASE?'#94f5ff':'#ffe8c4';
       ctx.lineWidth=Math.min(2.1,.52+1/s.z);ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(x,y);ctx.stroke();
     });
     ctx.globalAlpha=1;
@@ -660,7 +660,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     if(active)stop();
     clearHolidayCinema();loadout=kit||stock;fittedRig=options.rig??null;bank=0;ship.dataset.bank="level";
     christmas=options.christmas===true;mission.toggleAttribute?.('data-christmas-flight',christmas);
-    newYearBoss=!christmas&&app.dataset?.plaqueNewYear==='day';newYearEve=!christmas&&app.dataset?.plaqueNewYear==='eve';mission.toggleAttribute?.('data-newyear-battle',newYearBoss);mission.toggleAttribute?.('data-newyear-eve',newYearEve);
+    newYearBoss=!christmas&&(options.chapter===2||app.dataset?.plaqueChapter==='2'||app.dataset?.plaqueNewYear==='day');newYearEve=!christmas&&app.dataset?.plaqueNewYear==='eve';mission.toggleAttribute?.('data-newyear-battle',newYearBoss);mission.toggleAttribute?.('data-newyear-eve',newYearEve);
     playerHull=100;ship.dataset.damage='0';boss.dataset.damage='0';
     defenceKit=options.deflector??null;deflections=defenceKit?.charges??0;
     finishSkin=christmas?{glow:'#ffb173',outer:'#e83c4a',main:'#f4ca66',inner:'#fff6da',hot:'#ee454d',rings:['#fff2a4','#f42b45','#60e5be']}:options.finisher?.finish??stockFinish;

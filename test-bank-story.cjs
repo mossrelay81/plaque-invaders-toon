@@ -3,7 +3,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const root=fs.existsSync(path.join(__dirname,'dist/app.js'))?'dist':'.',read=f=>fs.readFileSync(path.join(__dirname,root,f),'utf8'),noop=()=>{};
 const math=require(path.join(__dirname,root,'story-finale.js')),kits=require(path.join(__dirname,root,'toothrush-kits.js')),ranks=require(path.join(__dirname,root,'pilot-ranks.js'));
 assert.equal(math.forSlot({day:'2026-12-31',bit:1}),'eve-morning');assert.equal(math.forSlot({day:'2026-12-31',bit:2}),'eve-evening');
-assert.equal(math.forSlot({day:'2027-01-01',bit:1}),'day');assert.equal(math.forSlot({day:'2027-01-02',bit:2}),null);
+assert.equal(math.forSlot({day:'2027-01-01',bit:1}),'day');assert.equal(math.forSlot({day:'2027-01-02',bit:2}),'day');
+assert.equal(math.autoStory({day:'2027-01-01',bit:1},{'2026-12-31':3,'2027-01-01':1}),true);assert.equal(math.autoStory({day:'2027-01-01',bit:2},{'2027-01-01':3}),false);assert.equal(math.autoStory({day:'2027-02-01',bit:1},{'2027-01-31':2,'2027-02-01':1}),false);assert.deepEqual(math.chapterOneArchive('2027-06-01'),{day:'2026-12-31',bit:2});
 assert.deepEqual(math.replaySlot('2026-12-31',{'2026-12-31':1}),{day:'2026-12-31',bit:1});assert.deepEqual(math.replaySlot('2027-01-01',{'2026-12-31':3}),{day:'2026-12-31',bit:2});assert.equal(math.replaySlot('2026-12-31',{}),null);
 assert.match(math.stories['eve-evening'].steps[4][2],/Chronostar/);
 const win={};vm.runInNewContext(read('hangar-front.js'),{window:win});vm.runInNewContext(read('flight.js'),{window:win});
@@ -47,4 +48,9 @@ evening.get('story-replay-debrief').onclick();assert.equal(evening.story().slot.
 const morning=boot(Date.parse('2027-01-01T07:02:00Z'),{'2026-12-31':3});
 morning.get('story-replay').onclick();assert.equal(morning.story().slot.bit,2);assert.equal(morning.story().slot.day,'2026-12-31');morning.story().opts.onDone();
 morning.get('launch').onclick();morning.step(5100);morning.step(120100);assert.equal(morning.story().slot.day,'2027-01-01');assert.equal(morning.js('app.dataset.view'),'story-film');
-console.log('PASS 28 hulls × 4 weapon counts, shared projection, left/right/neutral, evening after existing AM completion, one cargo claim, read-only replay and New Year chapter handoff');
+const later=boot(Date.parse('2027-01-02T07:02:00Z'),{'2027-01-01':3});
+assert.equal(later.get('story-replay-chapter-one').hidden,false);
+later.get('story-replay-chapter-one').onclick();assert.equal(later.story().slot.day,'2026-12-31');assert.equal(later.story().slot.bit,2);later.story().opts.onDone();
+later.get('launch').onclick();assert.equal(later.js('run.loadout.chapter'),2);assert.match(later.get('mission-serial').textContent,/FIRST LIGHT/);
+later.step(5100);later.step(120100);assert.equal(later.js('app.dataset.view'),'debrief');assert.equal(later.js('save.total'),8);
+console.log('PASS 28 hulls × 4 weapon counts, shared projection, left/right/neutral, evening after existing AM completion, one cargo claim, permanent Chapter Two, read-only archive replay and New Year chapter handoff');

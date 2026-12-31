@@ -4,9 +4,10 @@
  const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'});
  const dayOf=(now=new Date())=>{const p=Object.fromEntries(clock.formatToParts(now).map(({type,value})=>[type,value]));return p.year+'-'+p.month+'-'+p.day;};
  const target=Date.parse('2027-01-01T00:00:00Z');
+ const chapterForDate=(now=new Date())=>dayOf(now)>='2027-01-01'?2:1;
  const eventForDate=(now=new Date())=>dayOf(now)==='2026-12-31'?'eve':dayOf(now)==='2027-01-01'?'day':'';
  const countdown=(now=new Date())=>{const sec=Math.max(0,Math.ceil((target-Number(now))/1000));return [Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(n=>String(n).padStart(2,'0')).join(':');};
- const math={dayOf,eventForDate,countdown};
+ const math={dayOf,eventForDate,countdown,chapterForDate};
  if(typeof module!=='undefined'&&typeof document==='undefined'){module.exports=math;return;}
  window.PlaqueNewYear=math;
  const cabinet=document.getElementById('cabinet'),bay=document.querySelector('#hangar .paper'),debrief=document.querySelector('#debrief .paper');
@@ -19,9 +20,18 @@
  const finale=document.createElement('div');finale.className='newyear-story-finale';finale.setAttribute('aria-hidden','true');finale.innerHTML='<div class="ny-film-debris"></div><div class="ny-film-signal"></div><div class="ny-film-title">THE MOTHERSHIP<br><b>DEFEATED FOR THE FINAL TIME</b></div><div class="ny-film-cliffhanger"><b>INCOMING SIGNAL…</b><span>Tomorrow: FIRST LIGHT 2027</span></div>';document.querySelector('#mission .flight-stage')?.append(finale);
  const swan='<img src="./painted-fx/swan.webp" alt="" aria-hidden="true">';
  const milk='<img src="./painted-fx/milk.webp" alt="" aria-hidden="true">';
- let previous=null;
+ let previous=null,previousChapter=null;
  function refresh(now=new Date()){
-  const event=eventForDate(now);
+  const event=eventForDate(now),chapter=chapterForDate(now);
+  if(chapter!==previousChapter){
+   previousChapter=chapter;cabinet.dataset.plaqueChapter=String(chapter);
+   if(chapter===2){
+    const heading=document.getElementById('episode-title'),copy=document.querySelector('.episode-copy');
+    if(heading)heading.innerHTML='First Light<br>2027';
+    if(copy){const kicker=copy.querySelector('.episode-kicker'),lines=copy.querySelectorAll('p:not(.episode-kicker)');if(kicker)kicker.textContent='MISSION FILE // 02';if(lines[0])lines[0].textContent='The Mothership has fallen. But a new signal has arrived from the edge of the galaxy: the Chronostar Dreadnought has stolen the dawn.';if(lines[1])lines[1].textContent='Pilot, fly into the First Light sectors. Your ship, your crew and all your upgrades are ready. Bring the light back with your brush!';}
+    const channel=document.querySelector('.episode-channel');if(channel)channel.textContent='CH 02';
+   }
+  }
   if(event!==previous){
    previous=event; sign.hidden=!event;accolade.hidden=!event;
    if(!event){delete cabinet.dataset.plaqueNewYear;return;}

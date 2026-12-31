@@ -616,9 +616,10 @@ const setMouth=(zone,front=-1)=>{
  $('mouth')?.querySelectorAll?.('[data-mouth]').forEach((el,index)=>{el.classList.toggle('lit',index===zone);el.classList.toggle('finished',index<zone);});
  $('mouth')?.querySelectorAll?.('[data-front-mouth]').forEach((el,index)=>{el.classList.toggle('lit',zone===BOSS_PHASE&&index===front);});
 };
+const chapterTwo=(slot=run?.slot)=>((slot?.day||brushSlot().day)>='2027-01-01');
 function phaseCard(q,lower=false){
  const card=$('phase-card');
- $('phase-index').textContent=q===BOSS_PHASE?(run?.christmas?'FINAL PHASE · GIANT TURKEY':(app.dataset.plaqueNewYear==='day'?'FINAL PHASE · CHRONOSTAR DREADNOUGHT':'FINAL PHASE · MOTHERSHIP')):'BRUSHING ZONE '+(q+1)+' OF 4';
+ $('phase-index').textContent=q===BOSS_PHASE?(run?.christmas?'FINAL PHASE · GIANT TURKEY':(chapterTwo()?'FINAL PHASE · CHRONOSTAR DREADNOUGHT':'FINAL PHASE · MOTHERSHIP')):'BRUSHING ZONE '+(q+1)+' OF 4';
  $('phase-title').textContent=q===BOSS_PHASE?(lower?'BOTTOM FRONT':'FRONT TEETH'):cues[q].toUpperCase();
  $('phase-instruction').textContent=q===BOSS_PHASE?(lower?'Brush the front and behind':'TOP FRONT, THEN BOTTOM FRONT'):'Switch to this part of your mouth';
  card.hidden=false;card.classList.remove?.('arrive');void card.offsetWidth;card.classList.add('arrive');
@@ -705,9 +706,10 @@ function launch() {
  mission.dataset.brushLight=film.dataset.brushLight=slot.light;
  unlock();if(!openingStarted)score?.pause();
  run={slot,mode:'count',until:performance.now()+LAUNCH_MS,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false,loadout:activeKit(),christmas:!isEmily()&&slot.day==='2026-12-25'};
+ run.loadout.chapter=chapterTwo(run.slot)?2:1;
  installFlightRig(run);
  film.toggleAttribute('data-christmas-flight',run.christmas);
- $('mission-serial').textContent=run.christmas?'SANTA · CHRISTMAS DELIVERY':app.dataset.plaqueNewYear==='day'?'FIRST LIGHT 2027':app.dataset.plaqueNewYear==='eve'?'MIDNIGHT MISSION':'TOOTHRUSH';
+ $('mission-serial').textContent=run.christmas?'SANTA · CHRISTMAS DELIVERY':chapterTwo()?'FIRST LIGHT 2027':app.dataset.plaqueNewYear==='eve'?'MIDNIGHT MISSION':'TOOTHRUSH';
  renderMissionMods(run.loadout);
  delete mission.dataset.quarter;delete mission.dataset.final;delete mission.dataset.front;delete mission.dataset.finale;delete mission.dataset.frontRow;delete mission.dataset.surface;
  mission.dataset.held='true';
@@ -865,7 +867,7 @@ function tick() {
      flight?.stop();
      mission.style?.setProperty('--blast-x','50%');mission.style?.setProperty('--blast-y','39%');
      mission.dataset.finale='detonated';
-     $('scene-caption').textContent=finishingRun.christmas?'TURKEY SENT BACK TO THE NORTH POLE!':(app.dataset.plaqueNewYear==='day'?'CHRONOSTAR DREADNOUGHT DEFEATED!':app.dataset.plaqueNewYear==='eve'?'MOTHERSHIP DESTROYED FOR THE FINAL TIME!':'MOTHERSHIP DESTROYED');
+     $('scene-caption').textContent=finishingRun.christmas?'TURKEY SENT BACK TO THE NORTH POLE!':(chapterTwo()?'CHRONOSTAR DREADNOUGHT DEFEATED!':app.dataset.plaqueNewYear==='eve'?'MOTHERSHIP DESTROYED FOR THE FINAL TIME!':'MOTHERSHIP DESTROYED');
      playFx('explosion');finishingRun.backstop=setTimeout(done,1450);
    };
    if(flight){finishingRun.backstop=setTimeout(legacyFallback,run.christmas?15500:app.dataset.plaqueNewYear==='eve'?6900:4000);flight.finish(done);}
@@ -895,7 +897,7 @@ function tick() {
    mission.dataset.surface=String(surface);
    mission.dataset.frontRow=front?(surface===0?'top':'bottom'):'';
    setMouth(q,front?surface:-1);
-   $('call-sign').textContent=front?(run.christmas?'GIANT TURKEY · FRONT TEETH':(app.dataset.plaqueNewYear==='day'?'CHRONOSTAR · FRONT TEETH':'MOTHERSHIP · FRONT TEETH')):'ZONE '+(q+1)+' OF 4 · '+surfaces[surface].toUpperCase();
+   $('call-sign').textContent=front?(run.christmas?'GIANT TURKEY · FRONT TEETH':(chapterTwo()?'CHRONOSTAR · FRONT TEETH':'MOTHERSHIP · FRONT TEETH')):'ZONE '+(q+1)+' OF 4 · '+surfaces[surface].toUpperCase();
    $('cue').textContent=front?(surface===0?'Brush your top front teeth':'Brush your bottom front teeth'):'Brush '+cues[q].charAt(0).toLowerCase()+cues[q].slice(1);
    $('cue-detail').textContent=front?frontHints[surface]:brushHints[surface];
    if(front&&surface===1){run.cardUntil=ms+CARD_MS;phaseCard(q,true);playFx('front');}
@@ -947,7 +949,7 @@ function complete() {
  resetClock();run=null;flight?.stop();score?.pause();
  playFx('win');
  const reward=()=>{if(save.cargo)debrief(false);else go('home','launch');};
- if(!isAdult()&&!isEmily()&&finished&&(realSlotLedger()[finished.day]&finished.bit)&&window.PlaqueStory?.forSlot(finished)){
+ if(!isAdult()&&!isEmily()&&finished&&(realSlotLedger()[finished.day]&finished.bit)&&window.PlaqueStory?.forSlot(finished)&&window.PlaqueStory?.autoStory(finished,realSlotLedger())){
   if(openStory(finished,reward,rig))return;
  }
  reward();
@@ -963,6 +965,9 @@ function refreshStoryReplay(){
  const home=$('story-replay'),debriefButton=$('story-replay-debrief');
  if(home)home.hidden=!available;
  if(debriefButton)debriefButton.hidden=!available;
+ const archive=$('story-replay-chapter-one');
+ if(archive)archive.hidden=!available||!window.PlaqueStory?.chapterOneArchive?.(brushSlot().day)||storySlot()?.day<'2027-01-01';
+
 }
 function openStory(slot,onDone,rig=null){
  if(!window.PlaqueStory?.forSlot(slot)||asleep()||gameWindowLocked||isParentAccess())return false;
@@ -983,8 +988,13 @@ function replayStory(){
 function checkStoryTime(){return !asleep()&&!checkGameWindow();}
 $('story-replay').onclick=replayStory;
 $('story-replay-debrief').onclick=replayStory;
+$('story-replay-chapter-one').onclick=()=>{
+ const slot=window.PlaqueStory?.chapterOneArchive?.(brushSlot().day);
+ if(slot&&!run&&checkStoryTime())openStory(slot,()=>go('home','launch'));
+};
 function debrief(opened) {
  refreshStoryReplay();
+ const summary=$('debrief').querySelector?.('.paper > p');if(summary)summary.textContent=chapterTwo()?'Two full minutes. The Chronostar Dreadnought never stood a chance.':'Two full minutes. That mothership never stood a chance.';
  $('debrief').classList.toggle('cargo-opened',opened);
  $('claim').hidden=opened;
  $('chest-art').disabled=opened;
