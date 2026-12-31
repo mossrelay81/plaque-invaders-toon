@@ -136,6 +136,51 @@
   const layer=(part,kind)=>'<svg class="fighter-hardware fighter-hardware-'+kind+'" viewBox="0 0 540 348" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+part+'</svg>';
   return '<span class="fighter-front fighter-painted" data-hull="'+id+'" data-hangar-film="false" data-hangar-repaint="'+Boolean(custom)+'" style="--signal:'+effect+';'+paint+'">'+(behind?layer(behind,'behind'):'')+'<span class="hangar-flight-cel"></span>'+(extra?layer(extra,'front'):'')+'</span>';
  };
+ // Shared, immutable fitted-flight rig. Exactly the same rear-view mount table
+ // and illustrated attachments as the hangar. No save/inventory mutation.
+ window.PlaqueFlightHardware=(hull,load={},pilot={},trail={})=>{
+  const layout=mounts[Object.hasOwn(mounts,hull)?hull:'comet'];
+  const [px,py,pw]=layout.pilot,[cx,cy]=layout.core,[sx,sy]=layout.cargo;
+  let markup='';
+  const weapon=load.weapon||{},tag=String(weapon.id??''),heavy=weapon.missile||weapon.spread;
+  const role=heavy?'missile':weapon.beam||weapon.count===1?'lance':'cannon';
+  const count=Math.max(1,Math.min(7,weapon.count??2)),hash=[...tag].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0);
+  const size=layout.compact?20:heavy?46:35+hash%9;
+  const wc=palette(weapon.paint,'#ff8b70');
+  const pods=(count===1?[[cx,Math.max(45,cy-55)]]:layout.gun).map(([x,y])=>({x,y,size,role}));
+  if(count===3)pods.push({x:cx,y:cy-35,size:27,role:'lance'});
+  // Ordered from port to starboard; extra shots reuse actual mounted launchers.
+  pods.sort((a,b)=>a.x-b.x||a.y-b.y);
+  for(const pod of pods)markup+=rearPod(pod.x,pod.y,pod.size,pod.role,wc);
+  const muzzles=Array.from({length:count},(_,i)=>{
+   const n=count===1?0:Math.round(i*(pods.length-1)/(count-1)),pod=pods[n];
+   return [pod.x,pod.y-34*pod.size/44];
+  });
+  if(pilot.cost){
+   const tag=String(pilot.id??''),h=[...tag].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0);
+   const role=/bubble|dome|rosy/.test(tag)?'dome':/star|dragon|hydra|void|supernova|sunny/.test(tag)?'ace':['helmet','dome','ace'][h%3];
+   markup+=helmet(px,py,pw*.64,role,palette(pilot.paint,'#9de9f2'));
+  }
+  const tc=palette(trail.paint,'#83eadd'),tt=String(trail.id??''); 
+  layout.eng.forEach((engine,i)=>{
+   markup+=exhaust(engine,tt,tc,layout,i);
+   const [x,y,w]=engine;
+   markup+=group('engine-lip',x,y,1,image('nozzle',-w*.34,-w*.13,w*.68,w*.25,tc,true));
+  });
+  const reactor=load.reactor||{},salvage=load.salvager||{},finisher=load.finisher||{};
+  if(reactor.cost){
+   const w=reactor.id==='reactor-volt'?35:reactor.id==='reactor-forge'?46:39,rc=palette(reactor.paint,'#95dcff');
+   markup+=component('core',cx,cy,layout.compact?w*.62:w,rc);
+   if(reactor.id==='reactor-quantum'&&!layout.compact)markup+=component('core',cx-36,cy+18,23,rc)+component('core',cx+36,cy+18,23,rc);
+  }
+  if(salvage.cost){
+   const role=salvage.id==='salvage-magnet'?'grabber':salvage.id==='salvage-drone'?'drone':'vault';
+   markup+=component(role,sx,sy,layout.compact?25:45,palette(salvage.paint,'#99ffe0'));
+  }
+  const phaser=[cx,Math.max(65,cy-50)-26];
+  if(finisher.cost)markup+=rearPod(cx,Math.max(65,cy-50),34,'lance',palette(finisher.paint,'#52eaff'));
+  return {markup,muzzles,phaser,engine:layout.eng[0].slice(0,2),engineCount:layout.eng.length};
+ };
  // Exposed for deterministic regression tests and coordinates audits only.
  window.HangarMounts=mounts;
 })();

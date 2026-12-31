@@ -467,6 +467,7 @@ function renderCrystalBalance(){
 }
 const deck = () => {
  renderCrystalBalance();
+ refreshStoryReplay();
  $('total').textContent=save.total;
  updateBrushDeck();
  const defined=ships.find(p=>p.id===save.craft);
@@ -497,6 +498,7 @@ const runOpening=()=>{
 const go = (view, focus) => {
  if(!isAdult()&&!isParentAccess()&&gameWindowLocked&&view!=='sortie-lock')return;
  const previous=app.dataset.view;
+ if(previous==='story-film'&&view!=='story-film')window.PlaqueStory?.stop();
  for (const section of document.querySelectorAll('.screen')) section.hidden=section.id!==view;
  app.dataset.view=view;
  if(isEmily()&&!['mission','emily-camp'].includes(view))window.EmilyChase?.stop();
@@ -668,7 +670,7 @@ function startCels(){
  const remain=run.until-performance.now(),calm=save.motion||episodeMotion?.matches;
  paintFilm(remain);
  if(calm)return;
- if(filmVideo?.play){
+ if(filmVideo?.play&&!run?.liveFilm){
   const align=()=>{if(run?.mode==='count'&&!run.paused){const seek=(LAUNCH_MS-(run.until-performance.now()))/1000;if(Math.abs(filmVideo.currentTime-seek)>.18&&seek>=0&&seek<5)try{filmVideo.currentTime=seek;}catch{}}};
   try{
    if(Number.isFinite(filmVideo.duration))filmVideo.currentTime=Math.max(0,(LAUNCH_MS-remain)/1000);
@@ -677,6 +679,20 @@ function startCels(){
   }catch{}
  }
  filmFrame=requestAnimationFrame(animate);
+}
+function installFlightRig(run){
+ const craft=currentCraft(),pilot=gear.find(p=>p.id===gearKey(craft))||gear[0],trail=trails.find(p=>p.id===trailKey(craft))||trails[0];
+ const fitted=window.PlaqueFlightHardware?.(craft.frame||'comet',run.loadout,pilot,trail);
+ if(fitted&&!run.christmas){
+  run.loadout.rig=fitted;
+  for(const ship of [mission.querySelector('.player'),$('film-starship')]){
+   const layer=ship?.querySelector('.flight-fittings');
+   if(layer){layer.innerHTML=fitted.markup;ship.dataset.fitted='true';ship.style.setProperty('--damage-x',(fitted.engine[0]/540*100).toFixed(2)+'%');ship.style.setProperty('--damage-y',(fitted.engine[1]/348*100).toFixed(2)+'%');}
+  }
+ }else for(const ship of [mission.querySelector('.player'),$('film-starship')])if(ship)delete ship.dataset.fitted;
+ // The pre-rendered film features the stock Comet. A fitted ship uses the
+ // existing moving cinematic rig so the craft never changes out from under Oscar.
+ run.liveFilm=craft.id!=='comet'||!pickedPalette(craft).stock||pilot.cost>0||trail.cost>0||run.loadout.weapon.cost>0||run.loadout.reactor.cost>0||run.loadout.deflector.cost>0||run.loadout.salvager.cost>0||run.loadout.finisher.cost>0||run.christmas;
 }
 function launch() {
  if(isParentAccess()||asleep()||checkGameWindow()||run)return;
@@ -689,6 +705,7 @@ function launch() {
  mission.dataset.brushLight=film.dataset.brushLight=slot.light;
  unlock();if(!openingStarted)score?.pause();
  run={slot,mode:'count',until:performance.now()+LAUNCH_MS,remain:0,paused:false,q:-1,surface:-1,digit:-1,front:false,loadout:activeKit(),christmas:!isEmily()&&slot.day==='2026-12-25'};
+ installFlightRig(run);
  film.toggleAttribute('data-christmas-flight',run.christmas);
  $('mission-serial').textContent=run.christmas?'SANTA · CHRISTMAS DELIVERY':app.dataset.plaqueNewYear==='day'?'FIRST LIGHT 2027':app.dataset.plaqueNewYear==='eve'?'MIDNIGHT MISSION':'TOOTHRUSH';
  renderMissionMods(run.loadout);
@@ -926,11 +943,48 @@ function recordBrush() {
  persist();deck();
 }
 function complete() {
+ const finished=run?.slot,rig=run?.loadout?.rig;
  resetClock();run=null;flight?.stop();score?.pause();
  playFx('win');
- if(save.cargo)debrief(false);else go('home','launch');
+ const reward=()=>{if(save.cargo)debrief(false);else go('home','launch');};
+ if(!isAdult()&&!isEmily()&&finished&&(realSlotLedger()[finished.day]&finished.bit)&&window.PlaqueStory?.forSlot(finished)){
+  if(openStory(finished,reward,rig))return;
+ }
+ reward();
 }
+// Story viewing is deliberately read-only: no call to recordBrush(), finishSlot(),
+// claim(), persist() or rank logic. The already-saved brush owns any cargo reward.
+function storySlot(){
+ if(isAdult()||isEmily()||!window.PlaqueStory)return null;
+ return window.PlaqueStory.replaySlot(brushSlot().day,realSlotLedger());
+}
+function refreshStoryReplay(){
+ const available=!!storySlot();
+ const home=$('story-replay'),debriefButton=$('story-replay-debrief');
+ if(home)home.hidden=!available;
+ if(debriefButton)debriefButton.hidden=!available;
+}
+function openStory(slot,onDone,rig=null){
+ if(!window.PlaqueStory?.forSlot(slot)||asleep()||gameWindowLocked||isParentAccess())return false;
+ if(!rig){
+  const craft=currentCraft(),pilot=gear.find(p=>p.id===gearKey(craft))||gear[0],trail=trails.find(p=>p.id===trailKey(craft))||trails[0];
+  rig=window.PlaqueFlightHardware?.(craft.frame||'comet',activeKit(),pilot,trail);
+ }
+ score?.pause();
+ go('story-film','story-title');
+ window.PlaqueStory.play(slot,{rig,calm:!!save.motion,onDone,fx:playFx});
+ return true;
+}
+function replayStory(){
+ const slot=storySlot();if(!slot||run||!checkStoryTime())return;
+ const previous=app.dataset.view;
+ openStory(slot,()=>previous==='debrief'?debrief(!save.cargo):go('home','launch'));
+}
+function checkStoryTime(){return !asleep()&&!checkGameWindow();}
+$('story-replay').onclick=replayStory;
+$('story-replay-debrief').onclick=replayStory;
 function debrief(opened) {
+ refreshStoryReplay();
  $('debrief').classList.toggle('cargo-opened',opened);
  $('claim').hidden=opened;
  $('chest-art').disabled=opened;
@@ -1377,7 +1431,7 @@ for(const event of ['focus','pageshow'])window.addEventListener(event,()=>{
 });
 window.addEventListener('storage',e=>{
  if(e.key===KEY)refreshSavedDeck();
- else if(e.key===SLOT_KEY)updateBrushDeck();
+ else if(e.key===SLOT_KEY){updateBrushDeck();refreshStoryReplay();}
 });
 function closeGameWindow(){
  if(gameWindowLocked)return;

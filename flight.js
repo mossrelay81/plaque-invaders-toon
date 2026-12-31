@@ -1,6 +1,20 @@
 'use strict';
 /* A small, frame-rate independent forward-flight scene. All sprites remain purely
    decorative; the real clock and rewards are owned by app.js, not the renderer. */
+// A single bank pose transforms the entire fitted ship, including every point
+// that emits a projectile. Enemy movement never receives this bank pose.
+window.PlaqueBank={
+ step(previous,velocity,width,dt,neutral=false){
+  const goal=neutral?0:Math.max(-.39,Math.min(.39,velocity/Math.max(1,width)*.49));
+  const angle=previous+(goal-previous)*(1-Math.exp(-Math.max(0,dt)*9.5));
+  return Math.abs(angle)<.001?0:angle;
+ },
+ scale(angle){return 1-Math.min(.17,Math.abs(angle)*.40)},
+ point(x,y,width,angle,scale,point){
+  const dx=(point[0]-270)*width/540*scale,dy=(point[1]-174)*width/540;
+  return {x:x+Math.cos(angle)*dx-Math.sin(angle)*dy,y:y+Math.sin(angle)*dx+Math.cos(angle)*dy};
+ }
+};
 window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   const ctx=canvas.getContext('2d');
   if(!ctx)return null;
@@ -78,6 +92,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   }
   let lasers=[], sparks=[], aliens=[], nextWave=.12, nextImpact=-5, nextEnemySound=-5, nextBossShot=0, lastCut=-8, cutUntil=0, shownQ=-1, bannerUntil=0, dodges=0;
   let livePilot={x:0,y:0,angle:0,width:0};
+  let bank=0, fittedRig=null;
   let pilotX=null, pilotTarget=null, targetAt=0, kind='scout', turn=0, bossHP=100, lastBossImpact=-4, finale=null;
   const chargeBar=scene.querySelector('#boss-bar'), chargeStatus=scene.querySelector('#boss-status');
   const chargeMeter=chargeBar?.parentElement;
@@ -260,7 +275,8 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     for(let i=0;i<kit.count;i++){
       const mix=kit.count===1?0:2*i/(kit.count-1)-1;
       const mx=(kit.spread?Math.sign(mix):mix)*shipWidth*port,my=shipWidth*playerGunY();
-      const fromX=x+ca*mx-sa*my,fromY=y+sa*mx+ca*my;
+      const projected=fittedRig?.muzzles?.[i]?window.PlaqueBank.point(x,y,shipWidth,angle,window.PlaqueBank.scale(angle),fittedRig.muzzles[i]):{x:x+ca*mx*window.PlaqueBank.scale(angle)-sa*my,y:y+sa*mx*window.PlaqueBank.scale(angle)+ca*my};
+      const fromX=projected.x,fromY=projected.y;
       if(kit.spread){
         // Screen-space fan relative to the cockpit heading. Full Spread still covers ±45°.
         const direction=angle+mix*(kit.arc??45)*Math.PI/180;
@@ -433,7 +449,12 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     pilotX=clamp(pilotX+strafe*dt,edge,w-edge);
     const thrust=held?.33:Math.min(1.65,.84+Math.abs(strafe)/Math.max(1,w)*.5+(q>=2&&q<BOSS_PHASE?.43:0)+(finale?.35:0));
     ship.style.setProperty('--thrust',thrust.toFixed(2));
-    const x=pilotX,y=Math.min(h*(q===BOSS_PHASE?.81:.76),h-shipSize*.153-Math.min(34,h*.12)),angle=0;
+    // Bank follows the actual velocity, smoothly levelling as the ship settles.
+    // Pausing freezes that pose; reduced-motion is intentionally level.
+    bank=calm?0:held?bank:window.PlaqueBank.step(bank,strafe,w,dt,!!finale?.burst);
+    const angle=bank,bankScale=window.PlaqueBank.scale(angle);
+    const x=pilotX,y=Math.min(h*(q===BOSS_PHASE?.81:.76),h-shipSize*.153-Math.min(34,h*.12));
+    ship.dataset.bank=angle<-.035?'left':angle>.035?'right':'level';
     livePilot={x,y,angle,width:shipSize};
     boss.style.opacity=finale&&finale.burst?'0':String(Math.min(1,.22+enter*4));
     if(clock-lastBossImpact>.12)boss.dataset.hit='false';
@@ -475,6 +496,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     if(cut&&clock>=cutUntil)cut.dataset.visible='false';
     ship.dataset.muzzle=String(!held&&!calm&&clock<muzzleHeat);
     place(ship,x,y,shipSize,angle);
+    ship.style.transform+=' scaleX('+bankScale.toFixed(4)+')';
     place(boss,bx,by,bossWidth,0);
     hp.style.opacity=q===BOSS_PHASE?String(Math.min(1,enter*1.75)):'1';
     hp.style.top=(q===BOSS_PHASE?Math.min(h*.61,by+bossWidth*.32):h*.48)+'px';
@@ -497,7 +519,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
           if(loadout.spread||(hasTarget&&Math.abs(aimX-x)<w*.067)){
             const tx=kind==='boss'?targetCoreX:pilotTarget?.x??x;
             const ty=kind==='boss'?by:pilotTarget?pilotTarget.y+12:y-200;
-            fire(x,y,0,shipSize,tx,ty);nextVolley=clock+[.44,.38,.31,.29,.42][q]*loadout.rate;
+            fire(x,y,angle,shipSize,tx,ty);nextVolley=clock+[.44,.38,.31,.29,.42][q]*loadout.rate;
           }
         }
       }
@@ -505,10 +527,11 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
         ctx.save();ctx.strokeStyle=defenceKit.paint;ctx.lineWidth=1.6;
         ctx.globalAlpha=.22+Math.min(.34,deflections*.05);
         const radius=Math.max(13,shipSize*defenceKit.reach);
-        ctx.beginPath();ctx.ellipse(x,y,radius,radius*.84,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+        ctx.beginPath();ctx.ellipse(x,y,radius*bankScale,radius*.84,angle,0,Math.PI*2);ctx.stroke();ctx.restore();
       }
       drawFire(step,q===BOSS_PHASE,bx,by);drawScoutBlasts();
-      damageEffects(x,y,shipSize,damageBand(playerHull),clock,true);
+      const engine=fittedRig?.engine?window.PlaqueBank.point(x,y,shipSize,angle,bankScale,fittedRig.engine):{x,y};
+      damageEffects(engine.x,engine.y,shipSize,damageBand(playerHull),clock,true);
       if(q===BOSS_PHASE&&!finale?.burst)damageEffects(bx,by,bossWidth,damageBand(bossHP),clock);
       for(const z of aliens)if(!z.destroyed&&z.t>.40)damageEffects(z.x,z.y,z.width,damageBand(z.hp,z.maxHP),clock);
     }else{
@@ -521,7 +544,8 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       if(beam>0)paintTurkeyEyeBeams(bx,by,bossWidth,x,y-shipSize*.08,beam);
     }
     if(q===BOSS_PHASE&&ctx.arc){
-      const px=x,py=y-shipSize*.176;
+      const phaser=fittedRig?.phaser?window.PlaqueBank.point(x,y,shipSize,angle,bankScale,fittedRig.phaser):{x,y:y-shipSize*.176};
+      const px=phaser.x,py=phaser.y;
       if(!finale)drawCharge(px,py,shipSize,charge,calm);
       else{
         const age=clock-finale.at;
@@ -634,7 +658,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   }
   function start(kit=stock,options={}){
     if(active)stop();
-    clearHolidayCinema();loadout=kit||stock;
+    clearHolidayCinema();loadout=kit||stock;fittedRig=options.rig??null;bank=0;ship.dataset.bank="level";
     christmas=options.christmas===true;mission.toggleAttribute?.('data-christmas-flight',christmas);
     newYearBoss=!christmas&&app.dataset?.plaqueNewYear==='day';newYearEve=!christmas&&app.dataset?.plaqueNewYear==='eve';mission.toggleAttribute?.('data-newyear-battle',newYearBoss);mission.toggleAttribute?.('data-newyear-eve',newYearEve);
     playerHull=100;ship.dataset.damage='0';boss.dataset.damage='0';
@@ -649,7 +673,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     mission.classList.add('live-flight');seed();resize();frame=requestAnimationFrame(paint);
   }
   function stop(){
-    clearHolidayCinema();active=false;christmas=false;newYearBoss=false;newYearEve=false;mission.removeAttribute?.('data-newyear-eve');mission.removeAttribute?.('data-newyear-battle');ship.dataset.damage='0';boss.dataset.damage='0';mission.removeAttribute?.('data-christmas-flight');bursts=[];cancelAnimationFrame(frame);ctx.clearRect(0,0,w,h);
+    clearHolidayCinema();active=false;christmas=false;newYearBoss=false;newYearEve=false;mission.removeAttribute?.('data-newyear-eve');mission.removeAttribute?.('data-newyear-battle');ship.dataset.damage='0';boss.dataset.damage='0';bank=0;fittedRig=null;ship.dataset.bank='level';mission.removeAttribute?.('data-christmas-flight');bursts=[];cancelAnimationFrame(frame);ctx.clearRect(0,0,w,h);
     for(const z of aliens)z.el.remove();aliens=[];
     if(cut)cut.dataset.visible='false';if(stageCard)stageCard.dataset.visible='false';
   }

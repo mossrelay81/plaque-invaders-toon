@@ -1,0 +1,88 @@
+/* Self-contained, persistent story sequence: existing original painted cels and
+   the actual equipped player hull, without altering brush timing or rewards. */
+#cabinet .story-film{
+ display:flex;flex-direction:column;gap:.55rem;min-height:calc(100svh - 42px);
+ padding:clamp(12px,3.2vw,24px);background:#10132c;overflow:hidden;isolation:isolate;
+}
+#cabinet .story-film[hidden]{display:none!important}
+.story-header{display:flex;justify-content:space-between;gap:.4rem;color:#ffd597;font:800 .73rem ui-monospace,monospace;letter-spacing:.08em}
+#story-title{font:900 italic clamp(1.45rem,6.1vw,2.4rem)/1.02 system-ui;margin:0;color:#fff1cc;text-shadow:0 2px #854d76}
+.story-stage{isolation:isolate;position:relative;flex:1;min-height:240px;max-height:56svh;aspect-ratio:4/5;overflow:hidden;border-radius:14px;border:1px solid #c89a82;background:#121328}
+.story-stage>*{position:absolute;pointer-events:none}
+.story-space{inset:-15%;background:var(--cel-mothership) center/cover no-repeat;transform:scale(1.05)}
+.story-film[data-story=day] .story-space{background-image:url("./newyear-sector.webp")}
+.story-stars{inset:0;background:radial-gradient(ellipse at 49% 43%,#ecba8d2c,transparent 64%);mix-blend-mode:screen}
+.story-boss{left:6%;top:15%;width:88%;height:45%;background:var(--cel-boss-sprite) center/contain no-repeat;filter:drop-shadow(0 4px 5px #070a20);transform-origin:center}
+.story-film[data-story=day] .story-boss{background-image:url("./newyear-chronostar.webp")}
+.story-boss.boss-left{clip-path:polygon(0 0,54% 0,48% 39%,56% 60%,48% 100%,0 100%)}
+.story-boss.boss-right{clip-path:polygon(54% 0,100% 0,100% 100%,48% 100%,56% 60%,48% 39%)}
+.story-ship{left:27%;top:64%;width:46%;aspect-ratio:540/348;filter:drop-shadow(0 6px 9px #03071c);transform-origin:center}
+.story-player-hull{position:absolute;inset:0;background:var(--painted-ship,var(--cel-hero)) center/contain no-repeat}
+.story-fittings{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.story-beam{left:46%;top:17%;width:8%;height:52%;background:url("./painted-fx/beam.webp") center/100% 100% no-repeat;opacity:0;transform-origin:bottom center}
+.story-explosion{left:8%;top:11%;width:84%;height:61%;background:url("./painted-fx/explosion.webp") center/contain no-repeat;opacity:0;transform-origin:center}
+.story-shock{left:7%;top:9%;width:86%;height:57%;background:url("./painted-fx/fireworks-overlay.webp") center/cover no-repeat;opacity:0}
+.story-signal{left:6%;top:8%;width:88%;height:66%;background:url("./newyear-chronostar.webp") center/contain no-repeat;opacity:0}
+.story-transmission{position:relative;padding:.72rem .85rem;background:#282042;border:1px solid #b98ba4;border-radius:10px;min-height:6.5rem}
+#story-speaker{font:900 .8rem ui-monospace,monospace;letter-spacing:.08em;color:#ffcf9a}
+#story-line{font:700 clamp(1.01rem,4.6vw,1.25rem)/1.36 system-ui;margin:.35rem 0 0;color:#fff3df}
+.story-subtitle{font:800 .72rem/1.4 ui-monospace,monospace;letter-spacing:.035em;color:#b2f2e7;text-align:center;margin:.15rem 0}
+.story-controls{display:flex;gap:.5rem;margin-top:auto}
+.story-controls button{flex:1}
+.story-replay{font-size:.83rem;width:100%;margin:.45rem 0 .05rem;min-height:38px}
+.story-replay[hidden]{display:none!important}
+.story-film[data-scene=boss] .story-boss{filter:drop-shadow(0 0 7px #ffae8069)}
+.story-film.story-animate[data-scene=boss] .story-boss{animation:story-boss-push 4.8s both}
+@keyframes story-boss-push{from{transform:scale(.68) translateY(-12%)}to{transform:scale(1.18)}}
+.story-film.story-animate[data-scene=boss] .story-space{animation:story-camera-drift 5s both}
+@keyframes story-camera-drift{from{transform:scale(1)}to{transform:scale(1.24) translate(-2%,2%)}}
+.story-film.story-animate[data-scene=charge] .story-beam{animation:story-phaser 4.5s both}
+@keyframes story-phaser{0%,14%{opacity:0;transform:scaleY(.1)}22%{opacity:.8;transform:scaleY(.99)}85%{opacity:.8;transform:scaleY(1)}100%{opacity:.45}}
+.story-film.story-animate[data-scene=charge] .story-ship{animation:story-ship-charge 4.5s both}
+@keyframes story-ship-charge{from{transform:scale(.9)}to{transform:scale(1.08) translateY(-4%)}}
+.story-film[data-scene=burst] .story-explosion{opacity:.84}
+.story-film[data-scene=burst] .story-shock{opacity:.5}
+.story-film.story-animate[data-scene=burst] .story-explosion{animation:story-breakup 5s both}
+.story-film.story-animate[data-scene=burst] .story-shock{animation:story-particles 5s both}
+.story-film.story-animate[data-scene=burst] .boss-left{animation:story-wreck-left 5s both}
+.story-film.story-animate[data-scene=burst] .boss-right{animation:story-wreck-right 5s both}
+@keyframes story-breakup{0%{opacity:.22;transform:scale(.35)}28%{opacity:.9;transform:scale(1.05)}65%{opacity:.58;transform:scale(1.3)}100%{opacity:.12;transform:scale(1.5)}}
+@keyframes story-particles{0%{opacity:0;transform:scale(.55)}35%{opacity:.72;transform:scale(1.05)}100%{opacity:.12;transform:scale(1.4)}}
+@keyframes story-wreck-left{0%,15%{opacity:1;transform:none}100%{opacity:0;transform:translate(-75%,24%) rotate(-32deg) scale(.68)}}
+@keyframes story-wreck-right{0%,15%{opacity:1;transform:none}100%{opacity:0;transform:translate(82%,-12%) rotate(28deg) scale(.74)}}
+.story-film[data-scene=escape] .story-boss,.story-film[data-scene=signal] .story-boss{opacity:0}
+.story-film[data-scene=escape] .story-space{background-image:url("./newyear-sector.webp")}
+.story-film.story-animate[data-scene=escape] .story-ship{animation:story-escape 4.6s ease-in-out both}
+@keyframes story-escape{0%{transform:translate(-27%,18%) rotate(-18deg) scale(1.25)}40%{transform:translate(20%,-30%) rotate(16deg) scale(.91)}100%{transform:translate(0,-150%) rotate(0) scale(.26)}}
+.story-film[data-scene=signal] .story-signal{opacity:.95;filter:drop-shadow(0 0 22px #e4a2fa70)}
+.story-film[data-scene=signal] .story-ship{opacity:.65;transform:scale(.52) translateY(15%)}
+.story-film.story-animate[data-scene=signal] .story-signal{animation:story-signal 2.6s both}
+@keyframes story-signal{from{opacity:.1;transform:scale(.64);filter:brightness(.18)}to{opacity:.95;transform:scale(1);filter:brightness(.72)}}
+.story-film[data-story=day][data-scene=signal] .story-signal{background:url("./painted-fx/firstlight-overlay.webp") center/cover no-repeat;filter:none}
+.story-film[data-calm=true] *{animation:none!important;transition:none!important}
+.story-film[data-calm=true][data-scene=burst] .story-boss{opacity:.28}
+@media(prefers-reduced-motion:reduce){.story-film *{animation:none!important;transition:none!important}.story-film[data-scene=burst] .story-boss{opacity:.28}}
+@media(max-height:670px){.story-stage{min-height:170px;max-height:39svh}.story-transmission{min-height:5rem;padding:.48rem .65rem}.story-film{gap:.35rem}}
+
+/* Separate impact cels expand from the wings: a dramatic but non-flashing,
+   multi-layer breakup, with a controlled camera push and a real escape beat. */
+.story-film[data-scene=burst] .story-stage::before,
+.story-film[data-scene=burst] .story-stage::after{
+ content:"";position:absolute;pointer-events:none;width:40%;height:44%;top:17%;
+ background:url("./painted-fx/explosion.webp") center/contain no-repeat;opacity:0;z-index:4;
+}
+.story-film[data-scene=burst] .story-stage::before{left:4%;animation:story-wingburst-left 4.4s .32s both}
+.story-film[data-scene=burst] .story-stage::after{right:4%;animation:story-wingburst-right 4.2s .68s both}
+@keyframes story-wingburst-left{0%{opacity:0;transform:scale(.16)}21%{opacity:.78;transform:scale(.85)}70%{opacity:.36;transform:translate(-34%,19%) rotate(-25deg) scale(1.25)}100%{opacity:0;transform:translate(-48%,22%) scale(1.42)}}
+@keyframes story-wingburst-right{0%{opacity:0;transform:scale(.14)}23%{opacity:.78;transform:scale(.85)}68%{opacity:.32;transform:translate(31%,-16%) rotate(24deg) scale(1.28)}100%{opacity:0;transform:translate(45%,-25%) scale(1.4)}}
+.story-film.story-animate[data-scene=burst] .story-space{animation:story-impact-camera 5s both}
+@keyframes story-impact-camera{0%{transform:scale(1.05)}30%{transform:scale(1.20) translate(-1.4%,1.2%)}65%{transform:scale(1.15) translate(1.1%,-.8%)}100%{transform:scale(1.05)}}
+.story-film.story-animate[data-scene=escape] .story-space{animation:story-escape-camera 4.6s ease-in-out both}
+@keyframes story-escape-camera{from{transform:scale(1.28) translateY(-4%)}to{transform:scale(1.02) translateY(4%)}}
+#cabinet[data-repaint=cel] .story-player-hull::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse 24% 21% at 50% 31%,var(--cel-glass-colour) 0 36%,transparent 75%),linear-gradient(115deg,var(--cel-trim-colour) 0 22%,var(--cel-hull-colour) 36% 64%,var(--cel-trim-colour) 78% 100%);
+ -webkit-mask:var(--painted-ship) center/contain no-repeat;mask:var(--painted-ship) center/contain no-repeat;mix-blend-mode:color;opacity:.89
+}
+.story-film[data-calm=true] .story-stage::before,.story-film[data-calm=true] .story-stage::after{animation:none!important;opacity:0}
+@media(prefers-reduced-motion:reduce){.story-film .story-stage::before,.story-film .story-stage::after{animation:none!important;opacity:0}}
