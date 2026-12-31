@@ -9,8 +9,8 @@ window.PlaqueScore = function (announce) {
   const motif=[0,74,77,81,0,84,81,79,77,0,74,77,72,0,73,0];
   const hz=(n)=>440*2**((n-69)/12);
   const christmas=()=>document.getElementById('cabinet')?.dataset.plaSeason==='christmas';
-  const ukTitleMonth=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',month:'2-digit'});
-  const christmasTitleNow=()=>ukTitleMonth.format(new Date())==='12';
+  const ukTitleMonth=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',month:'2-digit',day:'2-digit'});
+  const christmasTitleNow=()=>{const p=Object.fromEntries(ukTitleMonth.formatToParts(new Date()).map(({type,value})=>[type,value]));return p.month==='12'||(p.month==='01'&&Number(p.day)<=5);};
   let titleSeason=null;
   function reportState(){
     if(!ac)return;
@@ -201,6 +201,45 @@ window.PlaqueScore = function (announce) {
       for(const n of chord)play(t+.016,hz(n),0,.49,.048,'triangle',musicBus,true);
     }
   }
+
+  // Traditional Auld Lang Syne: melody transcribed from page 3 of W.C. Peters & Sons,
+  // Selection of Scotch Songs no.10 (1858 imprint, 1871 edition), Johns Hopkins Levy Collection:
+  // https://levysheetmusic.mse.jhu.edu/sites/default/files/collection-pdfs/levy-098-010.pdf
+  // Original 8-bit synthesis and accompanying rhythm; no external recording or edition artwork.
+  // MIDI F-major vocal line, lengths in sixteenth notes (the original 2/4 phrasing).
+  const auldSequence=[
+    [60,2],[65,3],[65,1],[65,2],[69,2],
+    [67,3],[65,1],[67,2],[69,2],
+    [65,1],[65,3],[69,2],[72,2],
+    [74,6],[74,2],
+    [72,3],[69,1],[69,2],[65,2],
+    [67,3],[65,1],[67,2],[69,2],
+    [65,3],[62,1],[62,2],[60,2],
+    [65,6],[0,2],
+    [72,2],[72,3],[69,1],[69,2],[65,2],
+    [67,3],[65,1],[67,2],[74,2],
+    [72,3],[69,1],[69,2],[72,2],
+    [74,6],[74,2],
+    [72,3],[69,1],[69,2],[65,2],
+    [67,3],[65,1],[67,2],[69,2],
+    [65,3],[62,1],[62,2],[60,2],
+    [65,6],[0,2]
+  ];
+  let auldStep=0;
+  const auldHits=new Map(auldSequence.map(([n,len])=>{const at=auldStep;auldStep+=len;return [at,[n,len]];}));
+  const auldHarmony=[[53,57,60],[53,57,60],[60,64,67],[53,57,60],[58,62,65],[53,57,60],[60,64,67],[53,57,60],
+   [53,57,60],[53,57,60],[60,64,67],[53,57,60],[58,62,65],[53,57,60],[60,64,67],[53,57,60]];
+  function newYearArrange(t,i,boss=false){
+    const p=i%8,b=Math.floor(i/8)%16, chord=auldHarmony[b],hit=auldHits.get(i%auldStep),step=60/(boss?156:138)/4;
+    if(hit&&hit[0]){const [n,d]=hit;play(t,hz(n+12),0,Math.max(.06,d*step*.92),.125,'square',musicBus,true);
+      play(t+.008,hz(n),0,Math.max(.055,d*step*.85),.055,'triangle',musicBus,true);
+      if(d>=3)play(t+.012,hz(n+24),0,.085,.033,'triangle',musicBus,true);}
+    if(p===0||p===4){play(t,142,37,.14,.24,'sine',musicBus,true);
+      play(t,hz(chord[0]-12+(p===4?7:0)),0,.22,.15,'triangle',musicBus,true);sleigh(t,.038,p===0);}
+    if(p===2||p===6)grit(t,.085,boss?.10:.065,'bandpass',1400,musicBus,true);
+    if(p%2===1)play(t,hz(chord[Math.floor(p/2)%3]+12),0,.084,.032,'square',musicBus,true);
+    if(p===0||p===4)for(const n of chord)play(t+.012,hz(n),0,.19,.026,'triangle',musicBus,true);
+  }
   // Separate boss composition: a low minor ostinato, dissonant stabs,
   // progressively faster drums, and a rising alarm that cuts at impact.
   let threat=0;
@@ -237,20 +276,20 @@ window.PlaqueScore = function (announce) {
   function pump(){
     if(!active||!musicOn||!ac||ac.state!=='running')return;
     if(next<ac.currentTime)next=ac.currentTime+(mode==='title'?.012:.025);
-    const festive=christmas(), bells=mode==='title'&&christmasTitleNow();
-    if(mode==='title'){
-      if(titleSeason!==null&&titleSeason!==bells){
-        for(const v of scheduled){try{v.stop();}catch{}}
-        scheduled.clear();next=ac.currentTime+.012;note=0;
-      }
-      titleSeason=bells;
+    const festive=christmas(), bells=mode==='title'&&christmasTitleNow(), holiday=window.PlaqueNewYear?.eventForDate?.()||'';
+    const season=holiday?'auld':bells?'christmas':'regular';
+    if(titleSeason!==null&&titleSeason!==season){
+      for(const v of scheduled){try{v.stop();}catch{}}
+      scheduled.clear();next=ac.currentTime+.012;note=0;
     }
+    titleSeason=season;
     while(next<ac.currentTime+.135){
-      if(mode==='title')(bells?christmasTitle:titleArrange)(next,note);
+      if(holiday)newYearArrange(next,note,mode==='boss');
+      else if(mode==='title')(bells?christmasTitle:titleArrange)(next,note);
       else if(mode==='boss'){bossArrange(next,note);if(festive&&note%16===4)sleigh(next,.023);}
       else{arrange(next,note);if(festive&&note%4===2)sleigh(next,.033,note%16===10);}
       note++;
-      next+=(mode==='title'?60/152:mode==='boss'?60/(112+threat*65):beat)/4;
+      next+=(holiday?60/(mode==='boss'?156:138):mode==='title'?60/152:mode==='boss'?60/(112+threat*65):beat)/4;
     }
   }
   function freeze(){

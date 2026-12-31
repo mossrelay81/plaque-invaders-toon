@@ -15,7 +15,9 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   const stageCard=scene.querySelector('.scene-event');
   const stageCopy=scene.querySelector('#scene-caption');
   const SECTION_MS=24000, BOSS_PHASE=4, PHASER_HIT=.38, AFTERSHOCK=2.35;
-  let phaserBand=-1,christmas=false;
+  let phaserBand=-1,christmas=false,newYearBoss=false,newYearEve=false,playerHull=100;
+  const damageBand=(value,max=100)=>value/max<=.30?3:value/max<=.58?2:value/max<=.82?1:0;
+  const newYearEvents=["GOLDEN COMET SCOUTS · TOP LEFT","CLOCKWORK INTERCEPTORS · TOP RIGHT","STARFALL SQUADRON · BOTTOM RIGHT","AURORA ELITES · BOTTOM LEFT","CHRONOSTAR DREADNOUGHT · FRONT TEETH"];
   const events=['TOP LEFT UNDER ATTACK','FANG INTERCEPTORS · TOP RIGHT','REAPER SQUADRON · BOTTOM RIGHT','REAPER ELITES · BOTTOM LEFT','MOTHERSHIP · FRONT TEETH'];
   const holidayEvents=['TOKYO · PRESENT DELIVERY','SYDNEY · PRESENT DELIVERY','ALPS · PRESENT DELIVERY','AMERICA · PRESENT DELIVERY','CHRISTMAS HOUSE · GIANT LASER-EYED TURKEY'];
   const cinema=mission.querySelector('#holiday-cinematic'),cinemaLine=cinema?.querySelector('.holiday-cinema-dialogue'),cinemaSpeaker=cinema?.querySelector('.holiday-cinema-speaker');
@@ -151,7 +153,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       const x=vanishX+aX/s.z,y=vanishY+aY/s.z;
       const trail=Math.max(s.z+.035,old+(.016+(q>=2&&q<BOSS_PHASE?.12:.04)));
       const lastX=vanishX+aX/trail,lastY=vanishY+aY/trail;
-      ctx.globalAlpha=Math.min(.76,s.bright*(1.2/s.z+.25));ctx.strokeStyle=q===BOSS_PHASE?'#ffcc96':q>=2&&q<BOSS_PHASE?'#94f5ff':'#ffe8c4';
+      ctx.globalAlpha=Math.min(.76,s.bright*(1.2/s.z+.25));ctx.strokeStyle=app.dataset?.plaqueNewYear==='day'?'#ffdb86':q===BOSS_PHASE?'#ffcc96':q>=2&&q<BOSS_PHASE?'#94f5ff':'#ffe8c4';
       ctx.lineWidth=Math.min(2.1,.52+1/s.z);ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(x,y);ctx.stroke();
     });
     ctx.globalAlpha=1;
@@ -192,9 +194,9 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   function spawn(lane,index,q){
     if(!Number.isFinite(lane))return;
     const el=scout.cloneNode(false);el.removeAttribute('id');el.className='scout-live';
-    paintEnemyType(el,q);scout.parentElement.append(el);
+    paintEnemyType(el,q);if(newYearBoss&&q>=2&&index%2===1)el.dataset.type='aurora';scout.parentElement.append(el);
     const z={el,lane,section:q,surface:moment(),spawn:clock+index*.20,t:0,x:vanishing.x,y:vanishing.y,angle:0,width:8,
-      travel:rand(3,4.1)-[0,.25,.54,.70,0][q],shotAt:rand(1.17,1.53)+index*.09-(q>=2?.20:0),shot2At:rand(1.94,2.45),hp:[2,3,4,5,3][q],destroyed:false,hitUntil:0};
+      travel:rand(3,4.1)-[0,.25,.54,.70,0][q],shotAt:rand(1.17,1.53)+index*.09-(q>=2?.20:0),shot2At:rand(1.94,2.45),hp:[2,3,4,5,3][q],maxHP:[2,3,4,5,3][q],destroyed:false,hitUntil:0};
     aliens.push(z);
   }
   function updateAliens(dt,q){
@@ -233,6 +235,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       z.angle=0;
       z.el.style.opacity=String(Math.min(1,.27+t*7,Math.max(.08,(1-t)*8)));
       z.el.dataset.hit=String(clock<z.hitUntil);
+      z.el.dataset.damage=String(damageBand(z.hp,z.maxHP));
       z.el.dataset.firing=String(age>=z.shotAt-.22&&(age<z.shotAt+.16)||age>=z.shot2At-.22&&age<z.shot2At+.16);
       place(z.el,z.x,z.y,z.width,z.angle);
       if(z.y>h*.1){
@@ -295,7 +298,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
         return true;
       }
       if(hit==='hull'){
-        flash(b.x,b.y,'shield');dodges++;
+        flash(b.x,b.y,'shield');dodges++;playerHull=Math.max(18,playerHull-7);ship.dataset.damage=String(damageBand(playerHull));
         ship.style.setProperty('--shield',String(clock));
         ship.dataset.shield='true';
         if(clock-nextImpact>.38){fx('roll');nextImpact=clock;}
@@ -313,7 +316,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     if(isBoss&&Math.hypot(b.x-bx,(b.y-by)*1.2)<Math.min(w*.245,99)){
       if(bossHP<=13){flash(b.x,b.y,'shield','#ffc278');return true;}
       flash(b.x,b.y,b.kit.missile?'burst':'hit',b.kit.paint);
-      bossHP=Math.max(13,bossHP-4.7*b.kit.damage);
+      bossHP=Math.max(13,bossHP-4.7*b.kit.damage);boss.dataset.damage=String(damageBand(bossHP));
       boss.dataset.hit='true';lastBossImpact=clock;
       if(clock-nextImpact>.28){fx('bossHit');nextImpact=clock;}
       return true;
@@ -455,7 +458,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     }
     if(q!==shownQ&&progress>0){
       shownQ=q;lastSurface=-1;bannerUntil=clock+1.28;deflections=defenceKit?.charges??0;showDeflections();
-      if(stageCopy)stageCopy.textContent=(christmas?holidayEvents:events)[q];
+      if(stageCopy)stageCopy.textContent=(christmas?holidayEvents:newYearBoss?newYearEvents:events)[q];
       if(defenceTag&&q!==BOSS_PHASE)defenceTag.textContent=zones[q].label;
       if(q>0){
         for(const z of aliens){z.destroyed=true;z.el.remove();}aliens=[];
@@ -485,9 +488,9 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       if(step>0 && !finale){
         updateAliens(step,q);
         if(q===BOSS_PHASE&&clock>=nextBossShot){
-          (christmas?turkeyEyes(bx,by,bossWidth):bossGuns(bx,by,bossWidth)).forEach((g,i)=>enemyShot(g.x,g.y,christmas?x:zonePoint(q).x+(i-1)*shipSize*.13,y,392,BOSS_PHASE));
+          if(newYearBoss){bossGuns(bx,by,bossWidth).forEach((g,i)=>{enemyShot(g.x,g.y,zonePoint(q).x+(i-1)*shipSize*.22,y,340,BOSS_PHASE);enemyShot(g.x,g.y,zonePoint(q).x+(i-1)*shipSize*.37+Math.sin(clock)*shipSize*.12,y,280,BOSS_PHASE);});}else (christmas?turkeyEyes(bx,by,bossWidth):bossGuns(bx,by,bossWidth)).forEach((g,i)=>enemyShot(g.x,g.y,christmas?x:zonePoint(q).x+(i-1)*shipSize*.13,y,392,BOSS_PHASE));
           if(christmas)eyeBeamUntil=clock+.63;
-          nextBossShot=clock+rand(1.25,1.72);reaction(2,'MOTHERSHIP VOLLEY');
+          nextBossShot=clock+(newYearBoss?rand(1.10,1.45):rand(1.25,1.72));reaction(2,newYearBoss?'CHRONOSTAR STARBURST':'MOTHERSHIP VOLLEY');
         }
         if(clock>=nextVolley){
           const hasTarget=kind==='boss'?emergence>.65:pilotTarget && !pilotTarget.destroyed && pilotTarget.y<y-h*.065;
@@ -505,6 +508,9 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
         ctx.beginPath();ctx.ellipse(x,y,radius,radius*.84,0,0,Math.PI*2);ctx.stroke();ctx.restore();
       }
       drawFire(step,q===BOSS_PHASE,bx,by);drawScoutBlasts();
+      damageEffects(x,y,shipSize,damageBand(playerHull),clock,true);
+      if(q===BOSS_PHASE&&!finale?.burst)damageEffects(bx,by,bossWidth,damageBand(bossHP),clock);
+      for(const z of aliens)if(!z.destroyed&&z.t>.40)damageEffects(z.x,z.y,z.width,damageBand(z.hp,z.maxHP),clock);
     }else{
       for(const z of aliens)z.el.remove();aliens=[];
       if(q<BOSS_PHASE){paintEnemyType(scout,q);scout.style.visibility='visible';place(scout,vanishing.x,vanishing.y,w*.25,0);}
@@ -528,11 +534,22 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
           if(!finale.shot){finale.shot=true;mission.dataset.finale='firing';fx('finisher');}
           if(age<PHASER_HIT)drawBeam(px,py,bx,by,age,calm);
           if(age>=PHASER_HIT&&!finale.burst)explode(bx,by,calm);
-          if(finale.burst){const t=clock-finale.burstAt;if(!calm)drawBlast(bx,by,t);if(t>=(calm?1.25:AFTERSHOCK)){const done=finale.done;finale=null;done();return;}}
+          if(finale.burst){const t=clock-finale.burstAt;if(!calm)drawBlast(bx,by,t);if(t>=(calm?1.25:newYearEve?4.9:AFTERSHOCK)){const done=finale.done;finale=null;done();return;}}
         }
       }
     }
     frame=requestAnimationFrame(paint);
+  }
+  function damageEffects(x,y,size,band,time,engine=false){
+    if(!band)return;
+    ctx.save();
+    for(let i=0;i<band*2;i++){
+      const t=(time*.42+i*.19)%1, drift=(i%2?1:-1)*size*.09*t;
+      ctx.globalAlpha=(1-t)*(.13+band*.045);ctx.fillStyle='#342b42';
+      ctx.beginPath();ctx.arc(x+drift+(i%3-1)*size*.065,y+(engine?size*.07:-size*.03)+(engine?1:-1)*size*.18*t,Math.max(1,size*(.015+t*.041)),0,Math.PI*2);ctx.fill();
+    }
+    if(band>=2){for(let i=0;i<3;i++){const t=(time*.62+i*.29)%1;ctx.globalAlpha=(1-t)*.65;ctx.strokeStyle=i%2?'#f5bd7c':'#ffc998';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+(i-1)*size*.09,y+size*.04);ctx.lineTo(x+(i-1)*size*.13+(i%2?1:-1)*size*.08*t,y+size*.04+size*.11*t);ctx.stroke();}}
+    ctx.restore();
   }
   function drawCharge(x,y,shipWidth,amount,calm){
     const r=Math.max(4,shipWidth*(.018+.049*amount));
@@ -581,11 +598,11 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     });
   }
   function explode(x,y,calm){
-    bossHP=0;finale.burst=true;finale.burstAt=clock;boss.style.opacity='0';
+    bossHP=0;boss.dataset.damage='3';finale.burst=true;finale.burstAt=clock;boss.style.opacity='0';
     mission.dataset.finale='detonated';
     mission.style?.setProperty('--blast-x',x+'px');mission.style?.setProperty('--blast-y',y+'px');
     if(!calm)for(let i=0;i<10;i++)flash(x+rand(-74,74),y+rand(-39,39),'burst',i%2?finishSkin.rings[0]:finishSkin.hot);
-    fx('explosion');if(stageCopy)stageCopy.textContent=christmas?'TURKEY SENT BACK TO THE NORTH POLE!':'MOTHERSHIP DESTROYED';
+    fx('explosion');if(stageCopy)stageCopy.textContent=christmas?'TURKEY SENT BACK TO THE NORTH POLE!':newYearBoss?'CHRONOSTAR DREADNOUGHT DEFEATED!':newYearEve?'MOTHERSHIP DESTROYED FOR THE FINAL TIME!':'MOTHERSHIP DESTROYED';
     bannerUntil=clock+1.44;
   }
   function drawBlast(x,y,t){
@@ -609,7 +626,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       const px=x+Math.cos(a)*d,py=y+Math.sin(a)*d*.72+t*t*16;
       const length=unit*(.009+e*.045)*fade;
       ctx.globalAlpha=fade*(.48+e*.50);
-      ctx.strokeStyle=['#fff0af','#ffb45b','#eb665a','#9d648e'][i%4];ctx.lineWidth=1+e*4.8;
+      ctx.strokeStyle=(app.dataset?.plaqueNewYear?['#fff0af','#ffd071','#e395ff','#9ddfff']:['#fff0af','#ffb45b','#eb665a','#9d648e'])[i%4];ctx.lineWidth=1+e*4.8;
       ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-Math.cos(a)*length,py-Math.sin(a)*length*.7);ctx.stroke();
       if(i%7===0){ctx.save();ctx.translate(px,py);ctx.rotate(a+t*(i%3-1)*2);ctx.fillStyle=i%2?'#f89166':'#ffc574';ctx.fillRect(-length*.25,-length*.16,length*.5,length*.32);ctx.restore();}
     }
@@ -619,6 +636,8 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     if(active)stop();
     clearHolidayCinema();loadout=kit||stock;
     christmas=options.christmas===true;mission.toggleAttribute?.('data-christmas-flight',christmas);
+    newYearBoss=!christmas&&app.dataset?.plaqueNewYear==='day';newYearEve=!christmas&&app.dataset?.plaqueNewYear==='eve';mission.toggleAttribute?.('data-newyear-battle',newYearBoss);mission.toggleAttribute?.('data-newyear-eve',newYearEve);
+    playerHull=100;ship.dataset.damage='0';boss.dataset.damage='0';
     defenceKit=options.deflector??null;deflections=defenceKit?.charges??0;
     finishSkin=christmas?{glow:'#ffb173',outer:'#e83c4a',main:'#f4ca66',inner:'#fff6da',hot:'#ee454d',rings:['#fff2a4','#f42b45','#60e5be']}:options.finisher?.finish??stockFinish;
     showDeflections();
@@ -630,7 +649,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     mission.classList.add('live-flight');seed();resize();frame=requestAnimationFrame(paint);
   }
   function stop(){
-    clearHolidayCinema();active=false;christmas=false;mission.removeAttribute?.('data-christmas-flight');bursts=[];cancelAnimationFrame(frame);ctx.clearRect(0,0,w,h);
+    clearHolidayCinema();active=false;christmas=false;newYearBoss=false;newYearEve=false;mission.removeAttribute?.('data-newyear-eve');mission.removeAttribute?.('data-newyear-battle');ship.dataset.damage='0';boss.dataset.damage='0';mission.removeAttribute?.('data-christmas-flight');bursts=[];cancelAnimationFrame(frame);ctx.clearRect(0,0,w,h);
     for(const z of aliens)z.el.remove();aliens=[];
     if(cut)cut.dataset.visible='false';if(stageCard)stageCard.dataset.visible='false';
   }

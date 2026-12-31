@@ -1,0 +1,86 @@
+/* The original Christmas decorations, controls and flight layers remain underneath. */
+#cabinet[data-plaque-new-year]{--ny-gold:#ffde91;--ny-violet:#c69dff;--ny-night:#292043;--ny-ink:#fff6e4;
+ --ny-fireworks:url("./newyear-fireworks.svg");--ny-firstlight:url("./newyear-firstlight.svg");
+ --ny-hat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 66'%3E%3Cpath d='M12 58L44 5l25 53z' fill='%23a86be0' stroke='%23332b4a' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M33 24l24 13M23 42l41 9' stroke='%23f9d288' stroke-width='7'/%3E%3Cpath d='M10 55q33-6 61 0v7H10z' fill='%23ffda82' stroke='%23332b4a' stroke-width='2'/%3E%3Ccircle cx='44' cy='6' r='5' fill='%23fff0b7' stroke='%23332b4a' stroke-width='2'/%3E%3C/svg%3E");
+}
+#cabinet[data-plaque-new-year] #hangar .paper{border-color:var(--ny-gold);background:var(--xmas-cap) top center/168px 10px repeat-x,linear-gradient(150deg,#4d3168f7 0,#482435f5 62%,#261d3afa 100%);box-shadow:0 2px 0 #ffda9dc2,0 6px 24px #2a113b80}
+#cabinet[data-plaque-new-year] :is(#home .cover,#hangar .hangar-art)::after{background:var(--xmas-cap) top center/168px 15px repeat-x,var(--xmas-decoration) top 9px center/160px 47px repeat-x,var(--ny-fireworks) center/100% 100% no-repeat,linear-gradient(180deg,#4523535a 0,transparent 41%,#71394444 100%);opacity:.94}
+#cabinet[data-plaque-new-year="day"] :is(#home .cover,#hangar .hangar-art)::after{background:var(--xmas-cap) top center/168px 15px repeat-x,var(--xmas-decoration) top 9px center/160px 47px repeat-x,var(--ny-firstlight) center/100% 100% no-repeat,linear-gradient(180deg,transparent 35%,#a8624f55)}
+#cabinet[data-plaque-new-year] #hangar .fluffy-pose::after{content:"";position:absolute;pointer-events:none;z-index:9;width:49%;aspect-ratio:88/66;left:27%;top:-9%;transform:rotate(-10deg);background:var(--ny-hat) center / contain no-repeat;filter:drop-shadow(0 1px 1px #231639)}
+#cabinet[data-plaque-new-year] #hangar .fluffy-lane:is([data-alien="bloop"],[data-alien="zip"]) .fluffy-pose::after{transform:rotate(12deg)}
+#cabinet[data-plaque-new-year] #hangar .fluffy-spot{overflow:visible}
+.newyear-sign[hidden],.newyear-clock[hidden],.newyear-accolade[hidden]{display:none!important}
+.newyear-sign{display:grid;gap:.2rem;margin:0 0 .65rem;padding:.65rem .8rem;border:1px solid #ffeea0;border-radius:12px;background:linear-gradient(110deg,#362555,#63375b 60%,#3c264d);color:#fff6e4;box-shadow:inset 0 0 15px #b679e32a;text-align:center}
+.newyear-sign .newyear-title{font-size:.95rem;letter-spacing:.06em;color:#ffdf99}
+.newyear-clock{font:800 clamp(1.85rem,7vw,3rem)/1.1 ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#fff1be;text-shadow:0 2px #4a2c62}
+.newyear-copy,.newyear-days{font-size:.78rem;line-height:1.35}
+.newyear-days{color:#ffe8a4;font-weight:800}
+.newyear-icons{display:flex;gap:3px;justify-content:center;margin:auto;width:min(100%,390px)}
+.newyear-icons svg{width:min(11%,42px);height:auto;flex:0 1 auto}
+.newyear-accolade{position:relative;background:linear-gradient(120deg,#392450,#673e67);padding:.5rem;border:1px solid #ffe39c;border-radius:8px;margin:.4rem 0;font-size:.84rem;font-weight:800;color:#fff0bc;text-align:center}
+#cabinet[data-plaque-new-year] #mission[data-finale="detonated"] .flight-stage::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:var(--ny-fireworks) center/100% 100% no-repeat;opacity:.86}
+#cabinet[data-plaque-new-year="day"] #mission .flight-back::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--ny-firstlight) center/100% 100% no-repeat;opacity:.45}
+#cabinet[data-plaque-new-year] #debrief .paper{background:var(--xmas-cap) top center/168px 10px repeat-x,var(--ny-fireworks) top center/100% 190px no-repeat,linear-gradient(150deg,#6d274df7,#3c2248f5 72%,#211b32);border-color:#ffda91}
+#cabinet[data-plaque-new-year="day"] #debrief .paper{background:var(--xmas-cap) top center/168px 10px repeat-x,var(--ny-firstlight) top center/100% 190px no-repeat,linear-gradient(150deg,#633c54f7,#43283df5 72%,#211b32)}
+
+/* Permanent, cosmetic, health-driven ship wear. No hit points can end a brush. */
+#cabinet .live-flight .player[data-damage]:not([data-damage="0"])::before,
+#cabinet .live-flight .scout-live[data-damage]:not([data-damage="0"])::after,
+#cabinet .live-flight #mothership-live[data-damage]:not([data-damage="0"])::after {
+ content:"";position:absolute;inset:10% 14% 14%;pointer-events:none;z-index:5;
+ background:radial-gradient(ellipse at 29% 36%,#2a2333cb 0 4%,#512b3c72 6%,transparent 16%),linear-gradient(138deg,transparent 28%,#2e2235a0 29% 30%,#7a536042 31% 33%,transparent 35%);
+ clip-path:polygon(11% 40%,27% 18%,47% 27%,75% 18%,88% 43%,68% 72%,48% 84%,23% 70%);
+}
+#cabinet .live-flight .player[data-damage="2"]::before,
+#cabinet .live-flight :is(.scout-live,#mothership-live)[data-damage="2"]::after,
+#cabinet .live-flight .player[data-damage="3"]::before,
+#cabinet .live-flight :is(.scout-live,#mothership-live)[data-damage="3"]::after{
+ background:radial-gradient(ellipse at 29% 36%,#2a2333e6 0 8%,#6d382c9c 12%,transparent 26%),radial-gradient(ellipse at 66% 45%,#1e172bde 3%,#6b334685 11%,transparent 24%),linear-gradient(138deg,transparent 28%,#342036d0 29% 31%,#df6a434d 32% 33%,transparent 35%);
+}
+#cabinet .live-flight .player[data-damage="3"]::before,
+#cabinet .live-flight :is(.scout-live,#mothership-live)[data-damage="3"]::after {
+ background:radial-gradient(ellipse at 29% 36%,#251c2bed 0 12%,#824830b0 18%,transparent 32%),radial-gradient(ellipse at 66% 45%,#1e172bec 7%,#9d483191 14%,transparent 28%),radial-gradient(ellipse at 52% 65%,#df924286 1%,#2d2138b3 8%,transparent 22%),linear-gradient(138deg,transparent 28%,#342036e0 29% 32%,#df6a4380 33% 34%,transparent 36%);
+}
+#cabinet .live-flight[data-newyear-battle] #mothership-live {background-image:url("./newyear-chronostar.svg");aspect-ratio:420/196}
+#cabinet .live-flight[data-newyear-battle] #mothership-live[data-hit=true]{filter:drop-shadow(0 0 7px #ffd68a)}
+@media(prefers-reduced-motion:reduce){#cabinet .live-flight :is(.player,.scout-live,#mothership-live)[data-damage]::after{animation:none}}
+
+#cabinet .live-flight[data-newyear-battle] .flight-back::before {
+ background:linear-gradient(180deg,#1f17497a,transparent 28% 72%,#0b183b83),url("./newyear-sector.svg") center 49%/cover no-repeat;
+ box-shadow:inset 0 12px 24px #ae7c8130,inset 0 -12px 32px #ad8be333;
+}
+#cabinet .live-flight[data-newyear-battle][data-quarter="1"] .flight-back::before{filter:hue-rotate(16deg) saturate(1.24)}
+#cabinet .live-flight[data-newyear-battle][data-quarter="2"] .flight-back::before{filter:hue-rotate(57deg) saturate(1.28)}
+#cabinet .live-flight[data-newyear-battle][data-quarter="3"] .flight-back::before{filter:hue-rotate(-23deg) saturate(1.32)}
+#cabinet .live-flight[data-newyear-battle][data-quarter="4"] .flight-back::before{filter:hue-rotate(-54deg) saturate(1.30)}
+#cabinet .live-flight[data-newyear-battle] .scout-live[data-type="aurora"]{background-image:url("./newyear-aurora.svg");aspect-ratio:190/108;--enemy-glow:#bcefe7}
+#cabinet .newyear-brief[hidden]{display:none!important}
+#cabinet .newyear-brief{margin:0 auto .35rem;padding:.35rem .6rem;width:min(100%,570px);background:linear-gradient(105deg,#362653e8,#5e325ce8);border:1px solid #edcf92;border-radius:10px;color:#fff5d7;font:600 .76rem/1.35 system-ui;text-align:center}
+#cabinet .newyear-brief b{font-size:.83rem;letter-spacing:.04em;color:#ffe39c}
+
+ /* Non-interactive moving cinematic: existing phaser explosion first, signal reveal last. */
+ .newyear-story-finale{display:none;position:absolute;inset:0;z-index:9;overflow:hidden;pointer-events:none}
+ #mission[data-newyear-eve][data-finale="detonated"] .newyear-story-finale{display:block;animation:ny-film-frame 4.8s both}
+ .ny-film-debris,.ny-film-signal,.ny-film-title,.ny-film-cliffhanger{position:absolute;pointer-events:none}
+ .ny-film-debris{inset:0;background:url("./newyear-fireworks.svg") center/100% 100% no-repeat;animation:ny-film-debris 4.8s both}
+ .ny-film-signal{left:12%;right:12%;top:16%;height:48%;background:url("./newyear-chronostar.svg") center/contain no-repeat;animation:ny-film-signal 4.8s both;filter:brightness(.32) saturate(.9) drop-shadow(0 0 11px #f5b6ff)}
+ .ny-film-title,.ny-film-cliffhanger{left:3%;right:3%;bottom:13%;padding:.48rem .18rem;border-block:1px solid #e6c17b;background:linear-gradient(90deg,#231a3c33,#251c40e8 18% 82%,#231a3c33);text-align:center;color:#fff5d4;letter-spacing:.06em;font:800 clamp(.7rem,3vw,1.12rem)/1.24 system-ui;text-shadow:0 2px #221a35}
+ .ny-film-title b,.ny-film-cliffhanger b{display:block;color:#ffdf91;font-size:1.12em}
+ .ny-film-cliffhanger span{display:block}
+ .ny-film-title{animation:ny-film-caption 4.8s both}
+ .ny-film-cliffhanger{animation:ny-film-cliffhanger 4.8s both}
+ @keyframes ny-film-frame{0%,20%{background:transparent}46%{background:#130f2c44}65%,100%{background:#150e29a3}}
+ @keyframes ny-film-debris{0%{opacity:0;transform:scale(.72)}20%{opacity:.86;transform:scale(1)}54%{opacity:.35;transform:scale(1.06)}78%,100%{opacity:0;transform:scale(1.18)}}
+ @keyframes ny-film-signal{0%,53%{opacity:0;transform:translateY(-18%) scale(.72)}70%{opacity:.6;transform:translateY(0) scale(.86)}100%{opacity:.98;transform:translateY(2%) scale(1)}}
+ @keyframes ny-film-caption{0%{opacity:0;transform:translateY(8px)}17%,53%{opacity:1;transform:none}64%,100%{opacity:0;transform:translateY(-5px)}}
+ @keyframes ny-film-cliffhanger{0%,54%{opacity:0;transform:translateY(8px)}72%,100%{opacity:1;transform:none}}
+ #cabinet.reduced .newyear-story-finale *,#cabinet.reduced .newyear-story-finale{animation:none!important}
+ #cabinet.reduced .newyear-story-finale :is(.ny-film-signal,.ny-film-cliffhanger){display:none}
+ @media(prefers-reduced-motion:reduce){.newyear-story-finale *,.newyear-story-finale{animation:none!important}.newyear-story-finale :is(.ny-film-signal,.ny-film-cliffhanger){display:none}}
+ 
+ #cabinet .live-flight .player[data-damage="3"] .engine-flame {animation:ny-engine-wear 1.75s ease-in-out infinite alternate}
+ #cabinet .live-flight .player[data-damage="3"] .engine-flame.starboard{animation-delay:-.8s}
+ @keyframes ny-engine-wear{from{opacity:.72}to{opacity:.42}}
+ #cabinet.reduced .live-flight .player[data-damage] .engine-flame{animation:none}
+ @media(prefers-reduced-motion:reduce){#cabinet .live-flight .player[data-damage] .engine-flame{animation:none}}
+ 

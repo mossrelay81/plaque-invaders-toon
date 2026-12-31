@@ -7,11 +7,9 @@
   return Date.UTC(year,Math.floor(n/31)-1,n%31+1)/86400000;
  };
  function seasonForDate(now=new Date()){
-  const y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(now).map(({type,value})=>[type,value]));const y=Number(p.year),m=Number(p.month)-1,d=Number(p.day);
   if(m===9)return 'halloween';
-  // Twelve Days extend through Twelfth Night (5 January); New Year takes priority.
-  if((m===11&&d===31)||(m===0&&d===1))return 'newyear';
-  if(m===11||(m===0&&d>=2&&d<=5))return 'christmas';
+  if(m===11||(m===0&&d<=5))return 'christmas';
   if(m===2||m===3){
    const days=Date.UTC(y,m,d)/86400000-easterDay(y);
    if(days>=-7&&days<=1)return 'easter';
@@ -27,7 +25,7 @@
   if(season)cabinet.dataset.plaSeason=season;else delete cabinet.dataset.plaSeason;
   clearTimeout(timer);
   const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,0,50);
-  timer=setTimeout(refresh,Math.max(100,midnight-now));
+  timer=setTimeout(refresh,Math.min(30000,Math.max(100,midnight-now)));
  }
  window.addEventListener('pageshow',refresh);
  window.addEventListener('focus',refresh);
