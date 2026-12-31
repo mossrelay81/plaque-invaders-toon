@@ -16,7 +16,7 @@
 .newyear-copy,.newyear-days{font-size:.78rem;line-height:1.35}
 .newyear-days{color:#ffe8a4;font-weight:800}
 .newyear-icons{display:flex;gap:3px;justify-content:center;margin:auto;width:min(100%,390px)}
-.newyear-icons img{width:min(11%,42px);height:auto;flex:0 1 auto}
+.newyear-icons img{width:min(11%,42px);height:auto;aspect-ratio:48/32;object-fit:contain;flex:0 1 auto}
 .newyear-accolade{position:relative;background:linear-gradient(120deg,#392450,#673e67);padding:.5rem;border:1px solid #ffe39c;border-radius:8px;margin:.4rem 0;font-size:.84rem;font-weight:800;color:#fff0bc;text-align:center}
 #cabinet[data-plaque-new-year] #mission[data-finale="detonated"] .flight-stage::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:var(--ny-fireworks) center/100% 100% no-repeat;opacity:.66}
 #cabinet[data-plaque-new-year="day"] #mission .flight-back::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--ny-firstlight) center/100% 100% no-repeat;opacity:.45}
