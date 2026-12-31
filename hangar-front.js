@@ -37,21 +37,27 @@
  const ink='#20243b',metal='#9aaac0',shade='#47536b',highlight='#edf5fb';
  const anim=(name,values,dur,begin=0)=>'<animate attributeName="'+name+'" values="'+values+'" dur="'+dur+'s" begin="'+begin+'s" repeatCount="indefinite"/>';
  const group=(kind,x,y,s,inside,cls='')=>'<g data-fitting="'+kind+'" data-mount-x="'+x+'" data-mount-y="'+y+'" class="'+cls+'" transform="translate('+x+' '+y+') scale('+s+')">'+inside+'</g>';
+ // Painted art is anchored to the same calibrated hull coordinates.
+ const hueTurn=hex=>{
+  const n=parseInt(hex.slice(1),16),v=[n>>16&255,n>>8&255,n&255].map(v=>v/255),max=Math.max(...v),min=Math.min(...v),delta=max-min;
+  if(!delta)return 0;
+  let h=max===v[0]?(v[1]-v[2])/delta:max===v[1]?2+(v[2]-v[0])/delta:4+(v[0]-v[1])/delta;
+  return Math.round((h*60+360)%360-35);
+ };
+ const image=(name,x,y,w,h,color='',stretch=false)=>'<image href="./painted-fx/'+name+'.webp" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="'+(stretch?'none':'xMidYMid meet')+'"'+(color?' style="filter:hue-rotate('+hueTurn(color)+'deg)"':'')+'/>';
+ const reflect=(color,x,y,rx,ry)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+color+'" fill-opacity=".27"/>';
  const rearPod=(x,y,w,role,color)=>group(role,x,y,w/44,
-   '<g stroke="'+ink+'" stroke-width="2" stroke-linejoin="round"><path d="M-20 10L-17-12-12-23H12L17-12 20 10 15 22H-15Z" fill="'+shade+'"/><path d="M-16 8L-13-12 13-12 16 8 11 17H-11Z" fill="'+metal+'"/><path d="M-11-12L-9-30H-3L-2-12M3-12L4-30H10L12-12" fill="'+metal+'"/><path d="M-12-16H12M-11 12H11" stroke="'+highlight+'"/><path d="M-10 15H10V20H-10Z" fill="'+color+'"/>'+(role==='missile'?'<path d="M-15-7L-10-15-5-7V6H-15ZM5-7L10-15 15-7V6H5Z" fill="'+color+'"/>':role==='lance'?'<path d="M-4-35H4L6-10H-6Z" fill="'+highlight+'"/>':'<path d="M-13-1H13M-13 4H13" stroke="'+shade+'" stroke-width="1.5"/>')+'</g>');
+  image(role,-22,-34,44,58)+reflect(color,0,17,10,3));
  const helmet=(x,y,w,role,color)=>group('pilot-'+role,x,y,w/44,
-   '<g stroke="'+ink+'" stroke-width="2" stroke-linejoin="round"><path d="M-21 13Q-22-3-15-16Q0-30 15-16Q22-3 21 13L15 21H-15Z" fill="'+shade+'"/><path d="M-17 9Q-18-8-12-17Q0-24 12-17Q18-8 17 9L10 15H-10Z" fill="'+color+'"/><path d="M-12-12Q0-21 12-12L9-7Q0-13-9-7Z" fill="'+highlight+'"/><path d="M-4-19H4L7 10H-7Z" fill="'+metal+'"/><path d="M-12 15H12V22H-12Z" fill="'+ink+'"/><path d="M-5 15H5" stroke="'+highlight+'"/>'+(role==='dome'?'<path d="M-18 1Q0-15 18 1" fill="none" stroke="#e0fff9" stroke-width="3"/>':role==='ace'?'<path d="M-18-8L-22-20-10-9M18-8L22-20 10-9" fill="'+metal+'"/>':'')+'</g>');
- const component=(kind,x,y,w,color)=>group(kind,x,y,w/44,kind==='core'?
-  '<g stroke="'+ink+'" stroke-width="2"><path d="M-20-10L-12-20H12L20-10V12L12 20H-12L-20 12Z" fill="'+shade+'"/><path d="M-13-10L-6-16H6L13-10V11L6 16H-6L-13 11Z" fill="'+color+'"/><path d="M-5-11H5V11H-5Z" fill="'+highlight+'"/><path d="M-19-3H-14M14-3H19M-19 6H-14M14 6H19" stroke="'+highlight+'"/></g>':
-  kind==='vault'?'<g stroke="'+ink+'" stroke-width="2"><path d="M-22-12L-13-23H13L22-12V16L13 22H-13L-22 16Z" fill="'+shade+'"/><path d="M-16-12H16V15H-16Z" fill="'+metal+'"/><path d="M-12-8H12V10H-12Z" fill="'+color+'"/><path d="M-12-8L0-13 12-8 0-3Z" fill="'+highlight+'"/></g>':
-  kind==='grabber'?'<g stroke="'+ink+'" stroke-width="2.5"><path d="M-15-14H15L20-5 15 9H-15L-20-5Z" fill="'+color+'"/><path d="M-13 4L-22 13-12 27-7 16-11 11M13 4L22 13 12 27 7 16 11 11" fill="'+metal+'"/><path d="M-9-8H9" stroke="'+highlight+'"/></g>':
-  '<g stroke="'+ink+'" stroke-width="2"><path d="M0-23L-30 3-24 12-8 8-7 19H7L8 8 24 12 30 3Z" fill="'+metal+'"/><path d="M0-15L-10 2-4 12H4L10 2Z" fill="'+color+'"/><path d="M-6 14H6V22H-6Z" fill="'+shade+'"/><path d="M-5 23H5" stroke="'+color+'" stroke-width="4"/></g>');
+  image(role,-22,-24,44,48)+reflect(color,0,5,13,8));
+ const component=(kind,x,y,w,color)=>group(kind,x,y,w/44,
+  image(kind,-23,-24,46,48)+reflect(color,0,0,10,8));
  function exhaust([x,y,w],tag,color,layout,index){
   const long=/blackstar|redshift|sunmist/.test(tag),short=/mintwake|static-sprites/.test(tag);
   const len=layout.compact?22:layout.band?35:long?80:short?36:54;
   const half=w*(layout.band ? .48 : .36),tip=len*(.82+(index%2)*.12);
-  const outer='<path d="M'+(-half)+' -3 Q'+(-half*1.15)+' '+(len*.35)+' 0 '+tip+'Q'+(half*1.15)+' '+(len*.35)+' '+half+' -3Z" fill="'+color+'" opacity=".85"/>';
-  const inner='<path d="M'+(-half*.49)+' -2Q'+(-half*.55)+' '+(len*.33)+' 0 '+(tip*.73)+'Q'+(half*.55)+' '+(len*.33)+' '+half*.49+' -2Z" fill="#e6ffff"/>';
+  const outer=image('plume',-half*1.45,-3,half*2.9,tip+5,color,true);
+  const inner='';
   let fx='';
   if(/prism|aurora/.test(tag))fx='<path d="M'+(-half*.7)+' 2L0 '+(len*.78)+'L'+half*.7+' 2" stroke="#b6a1ff" stroke-width="3" fill="none">'+anim('opacity','.2;1;.2',.8,index*.13)+'</path>';
   if(tag==='dust-cubes')fx='<rect x="-5" y="'+len*.48+'" width="10" height="10" fill="#efc17d">'+anim('y','12;'+len+';12',.72,index*.11)+'</rect>';
@@ -60,7 +66,7 @@
  }
  function forwardShot(x,y,r,cadence,delay){
   const end=Math.max(-22,y-200);
-  return '<g class="fitting-action"><ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+(r*2.2)+'" fill="var(--signal)">'+anim('cy',y+';'+end+';'+end,cadence,delay)+anim('opacity','1;.15;0',cadence,delay)+'</ellipse></g>';
+  return '<g class="fitting-action"><image href="./painted-fx/beam.webp" x="'+(x-r*.68)+'" y="'+(y-r*2.2)+'" width="'+(r*1.36)+'" height="'+(r*4.4)+'" preserveAspectRatio="none">'+anim('y',(y-r*2.2)+';'+(end-r*2.2)+';'+(end-r*2.2),cadence,delay)+anim('opacity','1;.15;0',cadence,delay)+'</image></g>';
  }
  function shield(layout,charges,color,opacity){
   const xs=layout.gun.map(p=>p[0]),span=Math.min(270,Math.max(188,(Math.max(...xs)-Math.min(...xs))/2+35));
@@ -95,7 +101,7 @@
     layout.eng.forEach((engine,i)=>{
      extra+=exhaust(engine,tag,effect,layout,i);
      const [x,y,w]=engine;
-     extra+=group('engine-lip',x,y,1,'<ellipse cx="0" cy="0" rx="'+w*.30+'" ry="'+w*.10+'" fill="'+effect+'" fill-opacity=".76"/><ellipse cy="-1" rx="'+w*.18+'" ry="'+w*.07+'" fill="#f6ffff"/>');
+     extra+=group('engine-lip',x,y,1,image('nozzle',-w*.34,-w*.13,w*.68,w*.25,effect,true));
     });
     break;
    }

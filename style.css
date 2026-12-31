@@ -1082,3 +1082,45 @@ body:has(#cabinet[data-view=launch-film]){overflow:hidden}
 .mission .boss-vitals[data-charge-band="hot"] #boss-bar::after{animation-duration:.9s}
 .mission .boss-vitals[data-charge-band="full"] #boss-bar::after{animation-duration:.6s}
 @keyframes phaser-meter-sweep{to{transform:translateX(100%)}}
+
+
+/* Painted cel VFX. The original animation timing and exact mount geometry remain. */
+.painted-exhaust,.painted-nozzle {filter:hue-rotate(var(--plume-turn,0deg));}
+:is(#cabinet,.preview-bay)[data-engine="ember"]{--plume-turn:-28deg}
+:is(#cabinet,.preview-bay)[data-engine="ice"]{--plume-turn:172deg}
+:is(#cabinet,.preview-bay)[data-engine="aurora"]{--plume-turn:108deg}
+:is(#cabinet,.preview-bay)[data-engine="prism"]{--plume-turn:122deg}
+:is(#cabinet,.preview-bay)[data-engine="mintwake"]{--plume-turn:119deg}
+:is(#cabinet,.preview-bay)[data-engine="bubblegum"]{--plume-turn:285deg}
+:is(#cabinet,.preview-bay)[data-engine="sunmist"]{--plume-turn:14deg}
+:is(#cabinet,.preview-bay)[data-engine="violetcomet"]{--plume-turn:225deg}
+:is(#cabinet,.preview-bay)[data-engine="redshift"]{--plume-turn:-37deg}
+:is(#cabinet,.preview-bay)[data-engine="ghostwake"]{--plume-turn:177deg}
+:is(#cabinet,.preview-bay)[data-engine="blackstar"]{--plume-turn:242deg}
+:is(#cabinet,.preview-bay)[data-engine="dust-cubes"]{--plume-turn:-8deg}
+:is(#cabinet,.preview-bay)[data-engine="static-sprites"]{--plume-turn:218deg}
+:is(#cabinet,.preview-bay)[data-engine="gyro-sparks"]{--plume-turn:265deg}
+#cabinet .mission .blast-bloom{
+ background:url("./painted-fx/explosion.webp") center / contain no-repeat;mix-blend-mode:normal;border-radius:0;
+}
+#cabinet .mission[data-finale=detonated] .blast-bloom{animation:painted-burst 2.22s cubic-bezier(.15,.52,.4,1) both}
+@keyframes painted-burst {
+ 0%{transform:translate(-50%,-50%) scale(.18);opacity:.46}
+ 22%{transform:translate(-50%,-50%) scale(.92);opacity:.9}
+ 52%{transform:translate(-50%,-50%) scale(1.18);opacity:.66}
+ 100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}
+}
+#cabinet .live-flight .player:is([data-damage="2"],[data-damage="3"]) .cel-player::after{
+ content:"";position:absolute;pointer-events:none;bottom:-34%;left:43%;width:22%;height:50%;
+ background:url("./painted-fx/smoke.webp") center/contain no-repeat;
+ opacity:.44;animation:painted-smoke 1.8s steps(8,end) infinite;z-index:2;
+}
+#cabinet .live-flight .player[data-damage="3"] .cel-player::after{opacity:.68;width:28%;height:64%;bottom:-45%;left:39%}
+@keyframes painted-smoke{0%{transform:translateY(-10%) scale(.8);opacity:.32}100%{transform:translateY(14%) scale(1.07);opacity:0}}
+#cabinet .mission[data-held=true] .cel-player::after{animation-play-state:paused}
+#cabinet.reduced .mission[data-finale=detonated] .blast-bloom{animation:none;opacity:.43}
+#cabinet.reduced .live-flight .player .cel-player::after{animation:none;opacity:.3}
+@media(prefers-reduced-motion:reduce){
+ #cabinet .mission[data-finale=detonated] .blast-bloom{animation:none;opacity:.43}
+ #cabinet .live-flight .player .cel-player::after{animation:none;opacity:.3}
+}

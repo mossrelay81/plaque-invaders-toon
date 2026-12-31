@@ -17,8 +17,8 @@
  bay.querySelector('h2').after(sign);
  const accolade=document.createElement('div');accolade.className='newyear-accolade';accolade.hidden=true;accolade.setAttribute('aria-label','Seasonal congratulations');debrief.querySelector('h2').after(accolade);
  const finale=document.createElement('div');finale.className='newyear-story-finale';finale.setAttribute('aria-hidden','true');finale.innerHTML='<div class="ny-film-debris"></div><div class="ny-film-signal"></div><div class="ny-film-title">THE MOTHERSHIP<br><b>DEFEATED FOR THE FINAL TIME</b></div><div class="ny-film-cliffhanger"><b>INCOMING SIGNAL…</b><span>Tomorrow: FIRST LIGHT 2027</span></div>';document.querySelector('#mission .flight-stage')?.append(finale);
- const swan='<svg viewBox="0 0 48 32" aria-hidden="true"><path d="M5 24Q17 29 42 25M9 28Q27 32 43 28" fill="none" stroke="#6ed7ee" stroke-width="1.7" stroke-linecap="round"/><path d="M8 21Q7 14 16 15Q21 21 26 15Q19 9 25 5Q31 1 37 6L36 9H32Q30 7 29 10Q28 13 35 16Q44 19 37 23Q26 29 9 24Z" fill="#fff8e9" stroke="#725d96" stroke-width="1.4"/><path d="M11 19Q17 27 28 21" fill="none" stroke="#d0b8e6" stroke-width="1.5"/><circle cx="34" cy="6.5" r="1" fill="#392640"/><path d="M37 7l5 2-6 1" fill="#ffd47b"/></svg>';
- const milk='<svg viewBox="0 0 48 32" aria-hidden="true"><path d="M12 12V10Q12 3 24 3T36 10v2" fill="none" stroke="#ffdc91" stroke-width="2"/><path d="M8 12h32l-5 16H13Z" fill="#b2ace0" stroke="#5e477e" stroke-width="1.7" stroke-linejoin="round"/><ellipse cx="24" cy="12" rx="16" ry="5" fill="#fff8ea" stroke="#5e477e" stroke-width="1.7"/><path d="M17 19l2 6m11-6-2 6" fill="none" stroke="#eee9ff" stroke-width="2"/><path d="M39 4v7m-3-3h6" stroke="#ffdc91" stroke-width="1.7"/></svg>';
+ const swan='<img src="./painted-fx/swan.webp" alt="" aria-hidden="true">';
+ const milk='<img src="./painted-fx/milk.webp" alt="" aria-hidden="true">';
  let previous=null;
  function refresh(now=new Date()){
   const event=eventForDate(now);
