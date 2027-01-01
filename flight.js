@@ -99,11 +99,17 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   let vanishing={x:0,y:0}, focusKey='', focusCache=null;
   let stars=[], rocks=[];
   const rand=(a,b)=>a+(b-a)*Math.random();
-  const poly=[
-    [[-.89,-.2],[-.65,-.76],[.02,-.98],[.71,-.59],[1,-.04],[.69,.79],[-.09,.93],[-.83,.48]],
-    [[-.96,-.06],[-.56,-.77],[.31,-.86],[.93,-.22],[.66,.57],[.22,.87],[-.71,.7]],
-    [[-.98,-.38],[-.2,-.94],[.6,-.73],[.96,-.09],[.7,.66],[-.12,.93],[-.79,.46]]
-  ];
+  // Actual cel-painted effects are preloaded; never show placeholder polygons.
+  const painted=Object.create(null);
+  if(typeof Image==='function')for(const id of ['asteroid','explosion','beam','smoke']){
+   const image=new Image();image.src='./painted-fx/'+id+'.webp';painted[id]=image;
+  }
+  const ready=id=>painted[id]?.complete&&painted[id].naturalWidth>0&&typeof ctx.drawImage==='function';
+  function sprite(id,x,y,w,h,angle=0,alpha=1){
+   if(!ready(id)||!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)return;
+   ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha*=alpha;
+   ctx.drawImage(painted[id],-w/2,-h/2,w,h);ctx.restore();
+  }
   function resize(){
     const nw=Math.round(scene.clientWidth),nh=Math.round(scene.clientHeight);
     if(!nw||!nh)return;
@@ -142,21 +148,8 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
     e.style.width=width+'px';
     e.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) translate(-50%,-50%) rotate('+rot.toFixed(2)+'rad)';
   };
-  const polygon=(points)=>{
-    ctx.beginPath();
-    for(let i=0;i<points.length;i++)i===0?ctx.moveTo(...points[i]):ctx.lineTo(...points[i]);
-    ctx.closePath();
-  };
   function drawRock(r,x,y,s){
-    ctx.save();ctx.translate(x,y);ctx.rotate(r.rot);ctx.scale(s,s);
-    polygon(poly[r.shape]);ctx.fillStyle='#653951';ctx.fill();ctx.lineWidth=.075;ctx.strokeStyle='#1c1732';ctx.stroke();
-    polygon([[-.87,-.26],[-.6,-.67],[.03,-.88],[.65,-.52],[.88,-.07],[.25,.02],[-.19,.37],[-.58,.18]]);
-    ctx.fillStyle='#c28a78';ctx.fill();
-    polygon([[-.65,-.52],[-.19,-.79],[.02,-.67],[-.4,-.21],[-.67,-.05]]);
-    ctx.fillStyle='#edb797';ctx.fill();
-    polygon([[.29,-.22],[.67,-.27],[.79,-.08],[.12,.04],[-.13,.12],[-.2,.4],[-.39,.45],[-.31,.06]]);
-    ctx.fillStyle='#90576a';ctx.fill();
-    ctx.restore();
+   sprite('asteroid',x,y,s*2.75,s*2.4,r.rot,1);
   }
   function drawForward(dt,speed,q,vanishX,vanishY){
     const extent=Math.hypot(w,h)/2;
@@ -599,26 +592,16 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke();
     }
     ctx.restore();
+    const distance=Math.hypot(tx-x,ty-y);
+    sprite('beam',(x+tx)/2,(y+ty)/2,width*1.22,distance,Math.atan2(ty-y,tx-x)+Math.PI/2,calm?.65:.82);
   }
   function drawScoutBlasts(){
-    if(!ctx.arc||!ctx.fillRect)return;
     bursts=bursts.filter(b=>{
-      const t=clock-b.at;if(t>=.68)return false;
-      ctx.save();
-      const s=b.size,k=Math.min(1,t/.48),fade=1-t/.68;
-      ctx.globalAlpha=Math.max(0,fade*.84);ctx.strokeStyle='#ffc173';ctx.lineWidth=Math.max(1,(1-k)*s*.082);
-      ctx.beginPath();ctx.arc(b.x,b.y,Math.max(2,s*(.12+k*.97)),0,2*Math.PI);ctx.stroke();
-      for(let i=0;i<9;i++){
-        const a=i*2.4,d=s*(.12+t*(1.18+i%3*.24)),r=s*(.13+(i%3)*.073)*(1-k*.80);
-        ctx.fillStyle=['#ffe8a4','#f5a355','#ce584e'][i%3];ctx.globalAlpha=Math.max(0,fade*(1-i%3*.16));
-        ctx.beginPath();ctx.arc(b.x+Math.cos(a)*d,b.y+Math.sin(a)*d*.8,Math.max(1.2,r),0,2*Math.PI);ctx.fill();
-      }
-      b.shards.forEach((p,i)=>{
-        ctx.save();ctx.translate(b.x+p.vx*t,b.y+p.vy*t+t*t*25);ctx.rotate(p.spin*t);
-        ctx.globalAlpha=Math.max(0,fade*.94);ctx.fillStyle=['#ffdd86','#ef8252','#9d5266'][i%3];
-        ctx.fillRect(-p.s/2,-p.s/2,p.s*(1+k*.9),p.s*.55);ctx.restore();
-      });
-      ctx.restore();return true;
+     const t=clock-b.at;if(t>=.68)return false;
+     const k=Math.min(1,t/.48),fade=Math.max(0,1-t/.68),size=b.size*(.70+k*2.1);
+     sprite('explosion',b.x,b.y,size,size*.84,(b.x%7)*.13,fade);
+     sprite('smoke',b.x,b.y+t*11,size*.7,size*.6,-.16,fade*.43);
+     return true;
     });
   }
   function explode(x,y,calm){
@@ -632,7 +615,7 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
   function drawBlast(x,y,t){
     const span=Math.max(w,h),unit=Math.min(w,h),fade=clamp(1-t/AFTERSHOCK,0,1);
     ctx.save();
-    // A hot core, an expanding horizontal shockwave and slower glowing wreckage.
+    // A painted fireball, an expanding shockwave and slower glowing wreckage.
     const radius=unit*(.07+.63*Math.min(t*1.25,1))*(1+t*.3);
     const core=ctx.createRadialGradient(x,y,0,x,y,Math.max(1,radius));
     core.addColorStop(0,finishSkin.inner);core.addColorStop(.19,finishSkin.rings[0]);core.addColorStop(.45,finishSkin.hot);core.addColorStop(.74,'#b927714c');core.addColorStop(1,'#41144300');
@@ -645,14 +628,16 @@ window.PlaqueFlight = function (canvas, mission, app, fx=()=>{}) {
       ctx.globalAlpha=a*(.90-i*.16);
       ctx.beginPath();ctx.ellipse(x,y,Math.max(2,r),Math.max(1,r*(i===2?.63:.245)),i===2?-.16:-.08,0,2*Math.PI);ctx.stroke();
     }
-    for(let i=0;i<62;i++){
+    sprite('explosion',x,y,unit*(.25+Math.min(t*1.4,1)*1.25),unit*(.21+Math.min(t*1.4,1)*.95),t*.16,fade*.88);
+    sprite('smoke',x,y+t*12,unit*(.14+t*.35),unit*(.12+t*.28),-.1,fade*.32);
+    for(let i=0;i<42;i++){
       const a=i*2.39996,e=(i*53%101)/101,d=unit*(.032+t*(.17+e*.67));
       const px=x+Math.cos(a)*d,py=y+Math.sin(a)*d*.72+t*t*16;
       const length=unit*(.009+e*.045)*fade;
       ctx.globalAlpha=fade*(.48+e*.50);
       ctx.strokeStyle=(app.dataset?.plaqueNewYear?['#fff0af','#ffd071','#e395ff','#9ddfff']:['#fff0af','#ffb45b','#eb665a','#9d648e'])[i%4];ctx.lineWidth=1+e*4.8;
       ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-Math.cos(a)*length,py-Math.sin(a)*length*.7);ctx.stroke();
-      if(i%7===0){ctx.save();ctx.translate(px,py);ctx.rotate(a+t*(i%3-1)*2);ctx.fillStyle=i%2?'#f89166':'#ffc574';ctx.fillRect(-length*.25,-length*.16,length*.5,length*.32);ctx.restore();}
+
     }
     ctx.restore();
   }

@@ -286,3 +286,12 @@
 :is(#hangar.front-bay,#preview-bay .mini-flight-render) .hangar-flight-cel {z-index:1}
 :is(#hangar.front-bay,#preview-bay .mini-flight-render) .fighter-hardware-front {z-index:2}
 :is(#hangar.front-bay,#preview-bay .mini-flight-render) .engine-exhaust {filter:drop-shadow(0 0 4px var(--signal))}
+
+/* The painted trail is the animated sprite itself, not a filter or line proxy. */
+:is(#hangar.front-bay,#preview-bay .mini-flight-render) .engine-exhaust image{
+ transform-box:fill-box;transform-origin:50% 0%;animation:trail-cels .62s steps(2,end) infinite;
+}
+:is(#hangar.front-bay,#preview-bay .mini-flight-render) .engine-exhaust:nth-child(even) image{animation-delay:-.21s}
+@keyframes trail-cels{0%,100%{transform:scale(.94,.88)}50%{transform:scale(1.04,1.06)}}
+#cabinet.reduced .engine-exhaust image{animation:none!important}
+@media(prefers-reduced-motion:reduce){.engine-exhaust image{animation:none!important}}

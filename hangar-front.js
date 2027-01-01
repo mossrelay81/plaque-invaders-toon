@@ -52,17 +52,20 @@
   image(role,-22,-24,44,48)+reflect(color,0,5,13,8));
  const component=(kind,x,y,w,color)=>group(kind,x,y,w/44,
   image(kind,-23,-24,46,48)+reflect(color,0,0,10,8));
+ // Distinct painted texture per selectable trail. No SVG hue-filter dependency:
+ // WebKit may ignore image CSS filters, so every finish has its own real colour.
+ const trailArt={
+  standard:[54,1],ember:[66,1.12],ice:[59,.96],aurora:[72,1.28],prism:[75,1.36],
+  mintwake:[43,.81],bubblegum:[56,1.12],sunmist:[81,1.05],violetcomet:[65,1.04],
+  redshift:[89,.96],ghostwake:[61,1.12],blackstar:[94,1.18],
+  'dust-cubes':[53,1.18],'static-sprites':[40,1.34],'gyro-sparks':[65,1.4]
+ };
  function exhaust([x,y,w],tag,color,layout,index){
-  const long=/blackstar|redshift|sunmist/.test(tag),short=/mintwake|static-sprites/.test(tag);
-  const len=layout.compact?22:layout.band?35:long?80:short?36:54;
-  const half=w*(layout.band ? .48 : .36),tip=len*(.82+(index%2)*.12);
-  const outer=image('plume',-half*1.45,-3,half*2.9,tip+5,color,true);
-  const inner='';
-  let fx='';
-  if(/prism|aurora/.test(tag))fx='<path d="M'+(-half*.7)+' 2L0 '+(len*.78)+'L'+half*.7+' 2" stroke="#b6a1ff" stroke-width="3" fill="none">'+anim('opacity','.2;1;.2',.8,index*.13)+'</path>';
-  if(tag==='dust-cubes')fx='<rect x="-5" y="'+len*.48+'" width="10" height="10" fill="#efc17d">'+anim('y','12;'+len+';12',.72,index*.11)+'</rect>';
-  if(tag==='static-sprites'||tag==='gyro-sparks')fx='<path d="M-7 7L8 17-5 26 6 36" fill="none" stroke="#fff5a0" stroke-width="2">'+anim('opacity','.2;1;.2',.48,index*.16)+'</path>';
-  return group('engine',x,y,1,outer+inner+fx,'engine-exhaust') ;
+  const id=Object.hasOwn(trailArt,tag)?tag:'standard',[len,spread]=trailArt[id];
+  const scale=layout.compact?.55:layout.band?.74:1,tip=len*scale*(.93+index%2*.07);
+  const wide=Math.max(layout.compact?22:30,w*.9)*spread;
+  const plume='<image data-trail="'+id+'" href="./painted-fx/trail-'+id+'.webp" x="'+(-wide/2)+'" y="-3" width="'+wide+'" height="'+(tip+3)+'" preserveAspectRatio="none"/>';
+  return group('engine',x,y,1,plume,'engine-exhaust trail-'+id);
  }
  function forwardShot(x,y,r,cadence,delay){
   const end=Math.max(-22,y-200);

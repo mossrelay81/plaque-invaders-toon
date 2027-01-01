@@ -27,18 +27,12 @@
  const forSlot=slot=>slot?.day===EVE?(slot.bit===2?'eve-evening':slot.bit===1?'eve-morning':null):slot?.day>=DAY&&[1,2].includes(slot.bit)?'day':null;
  // A chapter ending plays automatically for its first real brush. Subsequent
  // normal missions keep that chapter's battle and rewards, with replay available.
- const autoStory=(slot,ledger={})=>{
-  const key=forSlot(slot);if(!key)return false;
-  if(key!=='day')return true;
-  return !Object.entries(ledger).some(([d,m])=>d>=DAY&&d<=slot.day&&(d<slot.day?m>0:!!(m&(slot.bit===2?1:0))));
- };
+ const autoStory=slot=>slot?.day===EVE&&slot.bit===2;
  const replaySlot=(today,ledger={})=>{
   if(today<EVE)return null;
-  const days=Object.keys(ledger).filter(d=>d>=EVE&&d<=today).sort().reverse();
-  for(const day of days){const mask=ledger[day]||0;if(mask&2)return {day,bit:2};if(mask&1)return {day,bit:1};}
-  // Story archive is read-only. After the New Year, never make the old
-  // cinematic depend on a recent ledger entry or on finishing a new brush.
-  return today>=DAY?{day:EVE,bit:2}:null;
+  if(today>=DAY)return {day:EVE,bit:2};
+  const mask=ledger[EVE]||0;
+  return mask&2?{day:EVE,bit:2}:mask&1?{day:EVE,bit:1}:null;
  };
  const chapterOneArchive=today=>today>=DAY?{day:EVE,bit:2}:null;
  if(typeof module!=='undefined'&&typeof document==='undefined'){module.exports={forSlot,replaySlot,autoStory,chapterOneArchive,stories};return;}
